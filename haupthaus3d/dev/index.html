@@ -1,0 +1,40 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Haupthaus 3D – Testseite</title><style>html,body{margin:0;height:100%;background:#000}</style></head>
+<body>
+<haupthaus-3d-card></haupthaus-3d-card>
+<script type="module">
+// Test page with a fake Home Assistant, so the card can be tried without a real one.
+import '../haupthaus-3d.js';
+const L = (rgb, b = 200) => ({ state: 'on', attributes: { rgb_color: rgb, brightness: b, supported_color_modes: ['xy'] } });
+const OFF = { state: 'off', attributes: { supported_color_modes: ['color_temp'] } };
+const night = !location.search.includes('day');
+const states = {
+  'sun.sun': { state: night ? 'below_horizon' : 'above_horizon', attributes: {} },
+  'lock.front_front_door': { state: 'locked', attributes: {} },
+  'sensor.vvm_500_outdoor_temperature': { state: '3.4', attributes: { unit_of_measurement: '°C' } },
+  'sensor.vvm_500_room_temperature_bt50': { state: '21.6', attributes: { unit_of_measurement: '°C' } },
+  'sensor.vvm_500_current_compressor_frequency_eb101': { state: '48', attributes: {} },
+  'sensor.solar_i1wcztnniafxq203jtcnzjp10aubugde_realtime_power': { state: '2.31', attributes: { unit_of_measurement: 'kW' } },
+  'light.kitchen': L([255, 190, 120]), 'light.hallway': L([255, 214, 170], 120), 'light.dining_room': L([255, 170, 90]),
+  'light.bathroom': L([150, 60, 255]), 'light.schlafzimmer_domi': L([120, 40, 255]), 'light.wled': L([255, 60, 160]),
+  'light.pc_2': { state: 'on', attributes: { supported_color_modes: ['onoff'] } }, 'switch.scheinwerfer_garten': { state: 'off', attributes: {} },
+  'media_player.bathroom_echo_flex': { state: 'playing', attributes: { media_title: 'Radio SRF 3', volume_level: .4 } },
+  'input_select.badezimmer_radio': { state: 'SRF 3', attributes: { options: ['SRF 1', 'SRF 3', 'Energy'] } },
+};
+for (const i of [1, 2, 3, 4, 5, 6]) states['light.kitchen_' + i] = L([255, 190, 120]);
+for (const i of [1, 2, 3]) { states['light.hallway_' + i] = i === 2 ? OFF : L([255, 214, 170], 120); states['light.dining_' + i] = L([255, 170, 90]); }
+states['light.dining_4'] = { state: 'unavailable', attributes: {} };
+states['light.hue_lightstrip_plus_1'] = L([170, 60, 255]); states['light.hue_milliskin_spot_1b'] = L([255, 200, 150], 90); states['light.hue_milliskin_spot_2b'] = OFF; states['light.hue_resonate_outdoor_wall_1'] = L([60, 120, 255]);
+states['light.sonoff_10013810e3'] = L([140, 40, 255]); states['light.sonoff_1001381ef7'] = L([0, 160, 255]); states['light.sonoff_1001381942'] = L([255, 40, 120]);
+states['light.sonoff_1001381873'] = OFF; states['light.sonoff_1001381dc6'] = L([255, 90, 0]); states['light.bedroom'] = OFF;
+const card = document.querySelector('haupthaus-3d-card');
+const hass = () => ({ states: { ...states }, callService: (d, s, data, target) => {
+  console.log('callService', d + '.' + s, JSON.stringify(data), JSON.stringify(target || {}));
+  const e = (data && data.entity_id) || (target && target.entity_id);
+  if (s === 'toggle' && states[e]) { const on = states[e].state === 'on'; states[e] = on ? { ...OFF } : (e.startsWith('light') ? L([255, 214, 170]) : { state: 'on', attributes: {} }); }
+  if (d === 'lock') states['lock.front_front_door'] = { state: s === 'lock' ? 'locked' : 'unlocked', attributes: {} };
+  card.hass = hass(); return Promise.resolve();
+} });
+card.setConfig({}); card.hass = hass(); window.card = card;
+</script></body></html>
