@@ -1,5 +1,5 @@
 /* Haupthaus 3D – custom Lovelace card for Home Assistant. No dependencies. */
-const VERSION = '0.1.1';
+const VERSION = '0.2.0';
 const CUT = 1.2, H = 2.5, T = 0.14, MAXL = 32;
 const SOLAR = 'sensor.solar_i1wcztnniafxq203jtcnzjp10aubugde_';
 const L = (e, n) => ({ t: 'light', e, n });
@@ -42,7 +42,7 @@ const ROOMS = [
       { t: 'head', n: 'Musik' }, { t: 'media', e: 'media_player.domi', n: 'Echo Domi' }] },
   { id: 'tuer', name: 'Haustür', floor: 'eg', pseudo: true, anchor: [8.7, 4.9], ay: 1.3, controls: [{ t: 'lock', e: 'lock.front_front_door' }] },
   { id: 'garten', name: 'Flutlicht', floor: 'out', pseudo: true, anchor: [3, 7.3], ay: 3.4, light: 'switch.scheinwerfer_garten', controls: [] },
-  { id: 'solar', name: 'Solar', floor: 'out', pseudo: true, anchor: [20.2, 1.9], ay: 2.3,
+  { id: 'solar', name: 'Solar', floor: 'og', pseudo: true, hausOnly: true, anchor: [5.5, 3.5], ay: 4.3,
     controls: [V(SOLAR + 'realtime_power', 'Leistung jetzt', 2), V(SOLAR + 'total_current_day_energy', 'Heute', 1), V(SOLAR + 'total_current_month_energy', 'Monat', 0),
       V(SOLAR + 'total_current_year_energy', 'Jahr', 0), V(SOLAR + 'total_lifetime_energy', 'Gesamt', 0), V(SOLAR + 'total_current_month_energy_cost', 'Ertrag Monat', 0)] },
   { id: 'wp', name: 'Wärmepumpe', floor: 'out', pseudo: true, anchor: [19.6, 6.6], ay: 1.9,
@@ -117,9 +117,7 @@ function buildHouse() {
   g.out.box(-3, -.3, -6, 24, -.16, 12, [.16, .21, .17]); g.out.box(-.6, -.18, -.6, 16.6, -.15, 9.2, [.3, .3, .3]);
   g.out.box(7.9, -.16, 4.3, 9.5, -.1, 6.2, [.42, .42, .42]);
   g.out.cyl(3, 7.3, -.16, 2.9, .06, DARK, 8); g.out.box(2.8, 2.9, 7.1, 3.2, 3.15, 7.5, DARK);
-  for (let i = 0; i < 3; i++) { const x = 18.6 + i * 1.15; g.out.hexa([[x, .55, 3.3], [x + 1.05, .55, 3.3], [x + 1.05, 1.75, .6], [x, 1.75, .6], [x, .62, 3.34], [x + 1.05, .62, 3.34], [x + 1.05, 1.82, .64], [x, 1.82, .64]], [.08, .12, .26]); }
-  g.out.box(18.7, -.16, .7, 18.8, 1.7, .8, DARK); g.out.box(21.85, -.16, .7, 21.95, 1.7, .8, DARK); g.out.box(18.7, -.16, 3.1, 18.8, .6, 3.2, DARK); g.out.box(21.85, -.16, 3.1, 21.95, .6, 3.2, DARK);
-  picks.push({ fl: 'out', room: 'solar', min: [18.5, 0, .5], max: [22.1, 1.9, 3.4] });
+  picks.push({ fl: 'og', haus: true, room: 'solar', min: [.2, H, 2.1], max: [10.8, H + 1.9, 4.9] });
   g.out.box(18.9, -.16, 6.2, 20.3, 1.05, 7.0, [.82, .83, .84]); g.out.cyl(19.6, 7.02, .15, .85, .38, DARK, 20, .02); g.out.box(18.8, -.16, 6.1, 20.4, -.06, 7.1, [.4, .4, .4]);
   picks.push({ fl: 'out', room: 'wp', min: [18.8, 0, 6.1], max: [20.4, 1.1, 7.1] });
   picks.push({ fl: 'out', room: 'tuer', min: [8.1, 0, 4.0], max: [9.3, 2.1, 4.5] });
@@ -151,7 +149,9 @@ function buildHouse() {
   // gable roofs (local to OG layer)
   const R = [.22, .21, .22], roofX = (x1, x2, z1, z2, y, h) => { const m = (z1 + z2) / 2; g.roof.quad([x1, y, z1], [x2, y, z1], [x2, y + h, m], [x1, y + h, m], R); g.roof.quad([x1, y, z2], [x2, y, z2], [x2, y + h, m], [x1, y + h, m], R); g.roof.tri([x1, y, z1], [x1, y, z2], [x1, y + h, m], EXT); g.roof.tri([x2, y, z1], [x2, y, z2], [x2, y + h, m], EXT); };
   const roofZ = (x1, x2, z1, z2, y, h) => { const m = (x1 + x2) / 2; g.roof.quad([x1, y, z1], [x1, y, z2], [m, y + h, z2], [m, y + h, z1], R); g.roof.quad([x2, y, z1], [x2, y, z2], [m, y + h, z2], [m, y + h, z1], R); g.roof.tri([x1, y, z1], [x2, y, z1], [m, y + h, z1], EXT); g.roof.tri([x1, y, z2], [x2, y, z2], [m, y + h, z2], EXT); };
-  roofX(-.4, 16.4, -.4, 4.6, H, 1.7); roofZ(11.1, 16.4, 4.2, 9.0, H, 1.7); roofZ(11.4, 16.4, -4.0, 0, H, 1.7);
+  roofX(-.7, 16.7, -.7, 4.9, H, 1.9); roofZ(10.8, 16.7, 4.2, 9.3, H, 1.7); roofZ(11.1, 16.7, -4.3, 0, H, 1.7); g.roof.box(8.6, H + 1.2, 1.2, 9.1, H + 2.5, 1.7, [.5, .45, .42]);
+  const pn = norm([0, 2.8, 1.9]), P = t => [H + 1.9 * t + pn[1] * .05, 4.9 - 2.8 * t + pn[2] * .05]; // solar panels on the front slope
+  for (let x = .2; x < 10.2; x += 1.06) for (const [a, b] of [[.07, .5], [.53, .96]]) { const A = P(a), B = P(b); g.roof.quad([x, A[0], A[1]], [x + 1, A[0], A[1]], [x + 1, B[0], B[1]], [x, B[0], B[1]], [.06, .09, .2], pn); }
   for (const r of ROOMS) if (r.floor === 'og' && !r.pseudo) for (const [x1, z1, x2, z2] of r.rects) g.ogUp.box(x1, H, z1, x2, H + .05, z2, EXT);
   for (const r of ROOMS) if (r.floor === 'eg' && !r.pseudo) for (const [x1, z1, x2, z2] of r.rects) g.egUp.box(x1, H, z1, x2, H + .1, z2, EXT);
   return { layers: Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.data()])), picks };
@@ -272,6 +272,7 @@ class Haupthaus3D extends HTMLElement {
     const o = n('sensor.vvm_500_outdoor_temperature'), i = n('sensor.vvm_500_room_temperature_bt50'), l = this._st('lock.front_front_door');
     const lock = !l ? '' : l.state === 'locked' ? '🔒 Tür zu' : l.state === 'jammed' ? '⚠️ Tür blockiert' : l.state === 'unavailable' ? '' : '🔓 Tür offen';
     this._root.querySelector('.info').innerHTML = `<b>${d.toTimeString().slice(0, 5)}</b><span class="opt">${['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()]}, ${d.getDate()}.${d.getMonth() + 1}.</span>${o ? `<span>🌡️ ${o}°</span>` : ''}${i ? `<span class="opt">🏠 ${i}°</span>` : ''}${lock ? `<span>${lock}</span>` : ''}`;
+    const sp = this._st(SOLAR + 'realtime_power'); if (sp && !isNaN(sp.state)) this._root.querySelector('.info').insertAdjacentHTML('beforeend', `<span data-room="solar" style="cursor:pointer">☀️ ${(+sp.state).toFixed(2)} kW</span>`);
   }
   _labelText() {
     for (const r of ROOMS) {
@@ -359,7 +360,7 @@ class Haupthaus3D extends HTMLElement {
     let best = null, bt = 1e9; const haus = this._mode === 'haus';
     if (!haus) for (const fx of this._fix) { if (!this._vis(fx.room.floor) || !fx.bb) continue; const t = hit(fx.bb[0], fx.bb[1]); if (t >= 0 && t < bt) { bt = t; best = { fix: fx }; } }
     if (best) return best;
-    for (const p of this._picks) { if (!this._vis(p.fl) || (haus && p.fl !== 'out')) continue; const o = this._offs(p.fl), t = hit(add(p.min, o), add(p.max, o)); if (t >= 0 && t < bt) { bt = t; best = { room: p.room }; } }
+    for (const p of this._picks) { if (!this._vis(p.fl) || (haus ? p.fl !== 'out' && !p.haus : p.haus)) continue; const o = this._offs(p.fl), t = hit(add(p.min, o), add(p.max, o)); if (t >= 0 && t < bt) { bt = t; best = { room: p.room }; } }
     return best;
   }
 
@@ -443,7 +444,7 @@ class Haupthaus3D extends HTMLElement {
     }
     const W = this._cv.clientWidth, Hh = this._cv.clientHeight;
     for (const r of ROOMS) {
-      const show = this._vis(r.floor) && !(haus && !r.pseudo); if (!show) { r._lab.style.display = 'none'; continue; }
+      const show = this._vis(r.floor) && !(haus && !r.pseudo) && !(r.hausOnly && !haus); if (!show) { r._lab.style.display = 'none'; continue; }
       const a = r.anchor || [(r.rects[0][0] + r.rects[0][2]) / 2, (r.rects[0][1] + r.rects[0][3]) / 2], o = this._offs(r.floor), p = [a[0] + o[0], (r.ay || 1.5) + o[1], a[1] + o[2]];
       const w = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15], x = (vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12]) / w, y = (vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13]) / w;
       r._lab.style.display = w > 0 ? '' : 'none'; r._lab.style.transform = `translate(-50%,-50%) translate(${((x + 1) / 2 * W).toFixed(1)}px,${((1 - y) / 2 * Hh).toFixed(1)}px)`;
