@@ -1,5 +1,5 @@
 /* Haupthaus 3D – custom Lovelace card for Home Assistant. No dependencies. */
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const CUT = 1.2, H = 2.5, T = 0.14, MAXL = 32;
 const SOLAR = 'sensor.solar_i1wcztnniafxq203jtcnzjp10aubugde_';
 const L = (e, n) => ({ t: 'light', e, n });
@@ -26,7 +26,7 @@ const ROOMS = [
   { id: 'kueche', name: 'Küche', floor: 'eg', rects: [[11.4, 0, 16, 4.2]], spill: [11.4, 0, 16, 8.6], col: [.56, .53, .50], light: 'light.kitchen', via: true,
     controls: [1, 2, 3, 4, 5, 6].map(i => L('light.kitchen_' + i, i === 4 ? 'Waschbecken' : 'Küche ' + i)) },
   { id: 'essen', name: 'Esszimmer', floor: 'eg', rects: [[11.4, 4.2, 16, 8.6]], spill: [11.4, 0, 16, 8.6], col: [.62, .49, .35], light: 'light.dining_room', via: true,
-    controls: [1, 2, 3, 4].map(i => L('light.dining_' + i, 'Esstisch ' + i)) },
+    controls: [1, 2, 3, 4].map(i => L('light.dining_' + i, 'Spot ' + i)) },
   { id: 'nati', name: 'Nati', floor: 'og', rects: [[0, 0, 4.9, 4.2]], col: [.63, .50, .40], light: 'light.wled',
     controls: [{ t: 'head', n: 'Effekte' }, wled('Glitzer Blau', 'mdi:shimmer', '#2196f3', 'Blue sparklys'), wled('Kerzen Lila', 'mdi:candle', '#9c27b0', 'Candle Multi purple'),
       wled('Feuer', 'mdi:fire', '#ff5722', 'Fire'), wled('Pink', 'mdi:heart', '#ec407a', 'Normal Pink'), wled('Lila gedimmt', 'mdi:weather-night', '#673ab7', 'Purple dimmed'),
@@ -56,7 +56,7 @@ const SCENES = [['Normal', 'mdi:lightbulb-on', '#ffd9a0', 'normal'], ['Gedimmt',
 const FIX = [
   ['kueche', 'light.kitchen_1', 's', [11.95, 2.35, 1.5]], ['kueche', 'light.kitchen_2', 's', [13.2, 2.35, 0.95]], ['kueche', 'light.kitchen_3', 's', [15.0, 2.35, 0.95]],
   ['kueche', 'light.kitchen_5', 's', [13.4, 2.35, 3.3]], ['kueche', 'light.kitchen_6', 's', [14.9, 2.35, 3.0]], ['kueche', 'light.kitchen_4', 'l', [15.45, 1.5, 1.35, 15.45, 1.5, 2.15]],
-  ['essen', 'light.dining_1', 'p', [13.6, 1.75, 6.9]], ['essen', 'light.dining_2', 'p', [14.2, 1.75, 6.5]], ['essen', 'light.dining_3', 'p', [14.8, 1.75, 6.1]], ['essen', 'light.dining_4', 's', [12.6, 2.35, 7.6]],
+  ['essen', 'light.dining_1', 's', [13.6, 2.35, 6.9]], ['essen', 'light.dining_2', 's', [14.2, 2.35, 6.5]], ['essen', 'light.dining_3', 's', [14.8, 2.35, 6.1]], ['essen', 'light.dining_4', 's', [12.6, 2.35, 7.6]],
   ['gang', 'light.hallway_1', 's', [5.6, 2.35, 1.05]], ['gang', 'light.hallway_2', 's', [9.0, 2.35, 1.7]], ['gang', 'light.hallway_3', 's', [8.7, 2.35, 3.2]],
   ['bad', 'light.hue_milliskin_spot_1b', 's', [6.1, 2.35, 3.3]], ['bad', 'light.hue_milliskin_spot_2b', 's', [7.1, 2.35, 3.3]],
   ['bad', 'light.hue_lightstrip_plus_1', 'l', [3.8, 1.02, 2.24, 5.2, 1.02, 2.24]], ['bad', 'light.hue_resonate_outdoor_wall_1', 'w', [3.78, 1.05, 3.15]],
@@ -129,7 +129,7 @@ function buildHouse() {
   wall('eg', 3.65, 0, 3.65, 4.2, INT, [[.6, 1.5]]); wall('eg', 3.65, 2.1, 7.8, 2.1, INT); wall('eg', 7.8, 2.1, 7.8, 4.2, INT, [[3.0, 3.85]]); wall('eg', 11.4, 1.9, 11.4, 4.2, INT);
   // EG furniture
   const e = g.eg;
-  for (let i = 0; i < 14; i++) e.box(7 + i * .257, 0, .08, 7.257 + i * .257, (i + 1) * .2, 1.0, WOOD);
+  for (let i = 0; i < 14; i++) e.box(10.343 - i * .257, 0, .08, 10.6 - i * .257, (i + 1) * .2, 1.0, WOOD);
   e.box(.9, 0, .1, 2.7, .42, 2.15, FAB); e.box(1.0, .42, .18, 1.75, .54, .65, WHITE); e.box(1.85, .42, .18, 2.6, .54, .65, WHITE); e.box(.9, 0, .06, 2.7, .9, .12, WOOD);
   e.box(3.76, 0, 2.2, 5.2, .9, 2.85, WHITE); e.box(5.5, 0, 2.2, 5.95, .42, 2.85, WHITE); e.box(6.3, 0, 2.2, 7.4, .85, 2.75, WOOD); e.box(6.55, .85, 2.3, 7.15, .88, 2.65, WHITE);
   e.box(4.4, 0, 3.25, 6.4, .58, 4.1, WHITE); e.cyl(5.4, 3.68, .58, .6, .85, [.72, .82, .88], 24, .32);
