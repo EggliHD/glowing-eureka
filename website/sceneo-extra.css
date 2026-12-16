@@ -45,3 +45,10 @@
 .kside .btn{justify-content:center}
 .kside .btn.plain{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
 .knote{font-size:13px;color:var(--warn);font-weight:600;margin:0}
+.kblock .btn{margin-top:14px}
+.kblock .kstep{margin-top:10px;width:fit-content}
+.kstep button:disabled{opacity:.35;cursor:default}
+.kinfo{margin:10px 0 0;font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;max-width:46em}
+.kin{animation:kin .4s ease both}
+@keyframes kin{from{opacity:0;transform:translateY(12px)}}
+.kside .btn:disabled{opacity:.4;cursor:default;box-shadow:none}
