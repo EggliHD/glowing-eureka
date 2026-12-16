@@ -1,0 +1,47 @@
+/* Sceneo: 3D-Angebot und Konfigurator. Nutzt die Farbvariablen der Hauptseite. */
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:20px}
+.tier{background:var(--card);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.tier .k{font-size:13px;color:var(--teal);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.tier h3{font-size:22px}
+.tier p{margin:0;color:var(--muted)}
+.tier ul{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:15px}
+.kgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:20px;align-items:start}
+@media(min-width:900px){.kgrid{grid-template-columns:minmax(0,1fr) 340px}.kside{position:sticky;top:16px}}
+.ksteps{display:flex;flex-direction:column;gap:26px}
+.ksteps h3{font-size:22px;display:flex;gap:10px;align-items:baseline}
+.ksteps h3 span{font:600 13px Inter,system-ui,sans-serif;color:var(--teal);font-variant-numeric:tabular-nums}
+.ksteps .kt{margin:4px 0 12px;color:var(--muted);font-size:15px}
+.kopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.kopt{position:relative;display:flex;flex-direction:column;gap:4px;background:var(--card);border:2px solid transparent;border-radius:14px;padding:14px 14px 12px;cursor:pointer}
+.kopt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.kopt:hover,.kopt:has(input:checked){border-color:var(--teal)}
+.kopt:has(input:focus-visible){outline:3px solid var(--teal);outline-offset:2px}
+.kopt b{font-weight:600;padding-right:28px}
+.kopt small{color:var(--muted);font-size:14px;line-height:1.4;flex:1}
+.kopt i{font-style:normal;font-weight:600;font-size:14px;margin-top:6px;font-variant-numeric:tabular-nums}
+.kopt::after{content:"";position:absolute;top:14px;right:14px;width:18px;height:18px;border:2px solid var(--line);border-radius:50%;background:var(--bg)}
+.kopt.multi::after{border-radius:5px}
+.kopt:has(input:checked)::after{background:var(--teal);border-color:var(--teal);box-shadow:inset 0 0 0 3px var(--bg)}
+.kcams{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.kcams .kopt{flex:1 1 240px}
+.kstep{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:14px;padding:10px 14px}
+.kstep button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 20px Inter,system-ui,sans-serif;cursor:pointer}
+.kstep button:hover{border-color:var(--teal)}
+.kstep button:focus-visible,.kfix:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.kstep output{font:800 26px "Inter Tight",Inter,sans-serif;min-width:1.4ch;text-align:center;font-variant-numeric:tabular-nums}
+.kstep span{color:var(--muted);font-size:14px}
+.kside{background:var(--card);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.kside h3{font-size:22px}
+.kitems{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.kitems li{display:flex;justify-content:space-between;gap:12px}
+.kitems li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.kitems .g{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:6px}
+.ktotal{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;font-weight:600}
+.ktotal b{font:800 28px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.khints{display:flex;flex-direction:column;gap:8px}
+.khint{border-left:4px solid var(--teal);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14px}
+.khint.w{border-color:var(--warn)}
+.kfix{display:block;margin-top:6px;background:none;border:0;padding:0;color:inherit;font:600 14px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+.kside .btn{justify-content:center}
+.kside .btn.plain{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.knote{font-size:13px;color:var(--warn);font-weight:600;margin:0}
