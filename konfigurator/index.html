@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart-Home-Konfigurator</title>
+<meta name="claude:search" content="Ein Konfigurator, mit dem man sich ein Home-Assistant-Paket zusammenstellt: Zentrale, Speicher, Funk-Sticks, Kameras, Extras und Dienstleistungen wie Dashboard-Design oder ein 3D-Modell vom Haus. Rechts steht die laufende Zusammenstellung mit Beispielpreisen in CHF und Hinweisen, wenn Teile nicht zusammenpassen. Produktkonfigurator, Paketrechner, Angebotsrechner für Smart Home.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: steps in a left column, the running package in a sticky right column; one column on phones. */
+:root {
+  --bg: #f2f5f3; --surface: #ffffff; --ink: #14211d; --muted: #5d6b66; --line: #d6ddd9;
+  --accent: #0d7a5c; --accent-ink: #ffffff; --accent-soft: #e2f1ec; --warn: #9a5b00; --warn-soft: #fdf1dc;
+  --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif; --body: "IBM Plex Sans", "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #101815; --surface: #18231f; --ink: #e9f0ed; --muted: #9aaaa4; --line: #2b3a35; --accent: #3fc79d; --accent-ink: #06261c; --accent-soft: #17342b; --warn: #f0b860; --warn-soft: #3a2c12; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg: #101815; --surface: #18231f; --ink: #e9f0ed; --muted: #9aaaa4; --line: #2b3a35; --accent: #3fc79d; --accent-ink: #06261c; --accent-soft: #17342b; --warn: #f0b860; --warn-soft: #3a2c12; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; }
+.page { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+header { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 0; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); max-width: 62ch; }
+.note { align-self: flex-start; margin-top: 8px; background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 6px 12px; font-size: 14px; font-weight: 500; }
+main { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+section h2 { font-family: var(--display); font-weight: 700; font-size: 22px; margin: 0; display: flex; gap: 10px; align-items: baseline; }
+section h2 span { font-family: var(--body); font-size: 13px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+section > p { margin: 2px 0 12px; color: var(--muted); font-size: 15px; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.opt { position: relative; display: flex; flex-direction: column; gap: 4px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 14px 12px; cursor: pointer; transition: border-color .15s, background .15s; }
+.opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.opt:hover { border-color: var(--accent); }
+.opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.opt:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.opt b { font-weight: 600; padding-right: 26px; }
+.opt small { color: var(--muted); font-size: 14px; line-height: 1.4; flex: 1; }
+.opt i { font-style: normal; font-weight: 600; font-size: 14px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.opt::after { content: ""; position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; border: 1.5px solid var(--line); border-radius: 50%; background: var(--surface); }
+.opt.multi::after { border-radius: 5px; }
+.opt:has(input:checked)::after { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--accent-soft); }
+.cams { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.stepper { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.stepper button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: 600 20px var(--body); cursor: pointer; }
+.stepper button:hover { border-color: var(--accent); }
+.stepper button:focus-visible, .btn:focus-visible, .fix:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.stepper output { font: 700 26px var(--display); min-width: 1.4ch; text-align: center; font-variant-numeric: tabular-nums; }
+.stepper span { color: var(--muted); font-size: 14px; }
+.cams .opt { flex: 1 1 240px; }
+aside { position: sticky; top: 16px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+aside h2 { font-family: var(--display); font-size: 20px; margin: 0; }
+.items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.items li { display: flex; justify-content: space-between; gap: 12px; }
+.items li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+.items .grp { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-top: 6px; }
+.total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1.5px solid var(--line); padding-top: 12px; font-weight: 600; }
+.total b { font: 700 28px var(--display); font-variant-numeric: tabular-nums; }
+.hints { display: flex; flex-direction: column; gap: 8px; }
+.hint { border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 8px 10px; font-size: 14px; }
+.hint.warn { border-color: var(--warn); background: var(--warn-soft); }
+.fix { display: block; margin-top: 6px; background: none; border: 0; padding: 0; color: inherit; font: 600 14px var(--body); text-decoration: underline; cursor: pointer; }
+.btn { border: 0; border-radius: 10px; padding: 12px 14px; background: var(--accent); color: var(--accent-ink); font: 600 15px var(--body); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+.fine { font-size: 13px; color: var(--muted); margin: 0; }
+@media (max-width: 860px) { .page { grid-template-columns: minmax(0, 1fr); } aside { position: static; } }
+@media (prefers-reduced-motion: reduce) { .opt { transition: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Stell dir dein Smart Home zusammen</h1>
+    <p>Wähle, was dein Home Assistant können soll. Rechts siehst du laufend, was dazugehört und was es ungefähr kostet.</p>
+    <div class="note">Beispielpreise in CHF, noch nicht verbindlich</div>
+  </header>
+  <main id="steps"></main>
+  <aside aria-live="polite">
+    <h2>Dein Paket</h2>
+    <ul class="items" id="items"></ul>
+    <div class="total"><span>Richtpreis</span><b id="total"></b></div>
+    <div class="hints" id="hints"></div>
+    <button class="btn" id="copy" type="button">Zusammenstellung kopieren</button>
+    <button class="btn ghost" id="reset" type="button">Zurücksetzen</button>
+    <p class="fine">Kopiere die Zusammenstellung und schick sie mir für ein verbindliches Angebot.</p>
+  </aside>
+</div>
+<script>
+// Everything the configurator offers lives here. Prices (p) are examples in CHF: replace them with real ones.
+const GROUPS = [
+  { id: 'zentrale', title: 'Zentrale', text: 'Das Gerät, auf dem Home Assistant läuft.', one: true, opts: [
+    { id: 'pi5', n: 'Raspberry Pi 5', d: 'Sparsam und leise. Reicht für Licht, Heizung, Sensoren und ein bis zwei Kameras.', p: 140 },
+    { id: 'green', n: 'Home Assistant Green', d: 'Fertiges Gerät: einstecken und loslegen. Für kleinere Wohnungen ohne Videoaufzeichnung.', p: 120 },
+    { id: 'minipc', n: 'Mini-PC', d: 'Deutlich mehr Leistung. Für mehrere Kameras mit Personenerkennung und viele Geräte.', p: 320 } ] },
+  { id: 'speicher', title: 'Speicher', text: 'Hier liegen Einstellungen, Verlauf und auf Wunsch die Videos deiner Kameras.', one: true, opts: [
+    { id: 's128', n: 'SSD 128 GB', d: 'Genug für den Betrieb ohne Videoaufzeichnung.', p: 40 },
+    { id: 's500', n: 'SSD 500 GB', d: 'Für die Aufzeichnung von wenigen Kameras über einige Tage.', p: 70 },
+    { id: 's2000', n: 'SSD 2 TB', d: 'Für viele Kameras oder lange Aufbewahrung.', p: 170 } ] },
+  { id: 'funk', title: 'Funk', text: 'Je nachdem, welche Geräte du einbinden willst. Mehrere sind möglich.', opts: [
+    { id: 'zigbee', n: 'Zigbee-Stick', d: 'Für Zigbee-Geräte: Lampen, Steckdosen, Taster und Sensoren vieler Marken.', p: 35 },
+    { id: 'zwave', n: 'Z-Wave-Stick', d: 'Für Z-Wave-Geräte, oft bei Schaltern, Storen und Türschlössern.', p: 45 },
+    { id: 'thread', n: 'Thread und Matter', d: 'Für neuere Geräte mit dem Matter-Standard.', p: 35 },
+    { id: 'bt', n: 'Bluetooth-Empfänger', d: 'Holt Bluetooth-Sensoren aus entfernten Räumen ins System.', p: 25 } ] },
+  { id: 'kameras', title: 'Kameras', text: 'Livebild auf dem Dashboard, auf Wunsch mit Aufzeichnung.', cam: 90, opts: [
+    { id: 'rec', n: 'Aufzeichnung mit Personenerkennung', d: 'Speichert nur, wenn wirklich jemand zu sehen ist, und meldet es aufs Handy.', p: 150 } ] },
+  { id: 'extras', title: 'Extras', text: 'Was dein Smart Home zusätzlich können soll.', opts: [
+    { id: 'tablet', n: 'Wandtablet mit Halterung', d: 'Fest montierter Bildschirm für das Dashboard.', p: 250 },
+    { id: 'sprache', n: 'Sprachsteuerung ohne Cloud', d: 'Befehle per Stimme, die Verarbeitung bleibt bei dir zu Hause.', p: 80 },
+    { id: 'fern', n: 'Zugriff von unterwegs', d: 'Sicherer Zugang zu deinem Zuhause vom Handy aus.', p: 60 },
+    { id: 'energie', n: 'Energie-Übersicht', d: 'Solaranlage, Wärmepumpe und Stromverbrauch auf einen Blick.', p: 120 },
+    { id: 'backup', n: 'Automatische Backups', d: 'Tägliche Sicherung, damit nach einem Defekt nichts verloren ist.', p: 50 },
+    { id: 'usv', n: 'Notstrom für die Zentrale', d: 'Überbrückt kurze Stromausfälle.', p: 110 } ] },
+  { id: 'service', title: 'Einrichtung und Gestaltung', text: 'Was ich für dich übernehme.', opts: [
+    { id: 'install', n: 'Installation vor Ort', d: 'Ich baue alles auf, binde deine Geräte ein und erkläre dir die Bedienung.', p: 280 },
+    { id: 'dash', n: 'Dashboard-Design', d: 'Ein übersichtliches Dashboard für Tablet und Handy, passend zu deinen Räumen.', p: 350 },
+    { id: 'plan3d', n: '3D-Modell nach Plan', d: 'Dein Haus als drehbares Modell zum Antippen, gebaut nach Grundriss oder Skizze.', p: 600, not: 'ort3d' },
+    { id: 'ort3d', n: '3D-Modell vor Ort', d: 'Nach deinem echten Haus gebaut: Ich komme vorbei, schaue es mir an und mache Fotos.', p: 950, not: 'plan3d' } ] },
+];
+const START = { zentrale: 'pi5', speicher: 's128', picks: ['zigbee', 'install'], cams: 0 };
+const KEY = 'ha-konfigurator-v1';
+let state = JSON.parse(JSON.stringify(START));
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.zentrale && Array.isArray(s.picks)) state = s; } catch (e) {}
+
+const chf = n => 'CHF ' + n.toLocaleString('de-CH');
+const find = id => { for (const g of GROUPS) for (const o of g.opts) if (o.id === id) return o; };
+const has = id => state.picks.includes(id);
+
+function buildSteps() {
+  document.getElementById('steps').innerHTML = GROUPS.map((g, i) => {
+    const opts = g.opts.map(o => `<label class="opt${g.one ? '' : ' multi'}"><input type="${g.one ? 'radio' : 'checkbox'}" name="${g.id}" id="opt-${o.id}" value="${o.id}"><b>${o.n}</b><small>${o.d}</small><i>${chf(o.p)}</i></label>`).join('');
+    const body = g.cam
+      ? `<div class="cams"><div class="stepper"><button type="button" id="cam-minus" aria-label="Eine Kamera weniger">−</button><output id="cam-count">0</output><button type="button" id="cam-plus" aria-label="Eine Kamera mehr">+</button><span>Kameras, je ${chf(g.cam)}</span></div>${opts}</div>`
+      : `<div class="opts">${opts}</div>`;
+    return `<section><h2><span>${i + 1} / ${GROUPS.length}</span>${g.title}</h2><p>${g.text}</p>${body}</section>`;
+  }).join('');
+}
+
+function hints() {
+  const h = [], rec = has('rec') && state.cams > 0;
+  if (has('rec') && state.cams === 0) h.push({ t: 'Für die Aufzeichnung fehlt noch mindestens eine Kamera.', fix: 'Eine Kamera hinzufügen', do: () => { state.cams = 1; } });
+  if (rec && state.zentrale === 'green') h.push({ w: 1, t: 'Home Assistant Green ist für Videoaufzeichnung zu schwach.', fix: 'Auf Mini-PC wechseln', do: () => { state.zentrale = 'minipc'; } });
+  else if (rec && state.cams >= 3 && state.zentrale !== 'minipc') h.push({ w: 1, t: 'Ab drei Kameras mit Personenerkennung empfehle ich den Mini-PC.', fix: 'Auf Mini-PC wechseln', do: () => { state.zentrale = 'minipc'; } });
+  if (rec && state.speicher === 's128') h.push({ w: 1, t: '128 GB sind für Videoaufzeichnung knapp.', fix: '500 GB wählen', do: () => { state.speicher = 's500'; } });
+  if (rec && state.cams >= 5 && state.speicher !== 's2000') h.push({ w: 1, t: 'Bei fünf oder mehr Kameras lohnt sich die grosse SSD.', fix: '2 TB wählen', do: () => { state.speicher = 's2000'; } });
+  if (state.cams > 0 && !has('rec')) h.push({ t: 'Ohne Aufzeichnung siehst du nur das Livebild.' });
+  if (!['zigbee', 'zwave', 'thread', 'bt'].some(has)) h.push({ t: 'Ohne Funk-Stick lassen sich nur Geräte einbinden, die über WLAN oder Netzwerkkabel laufen.' });
+  if ((has('plan3d') || has('ort3d')) && !has('dash')) h.push({ t: 'Das 3D-Modell ersetzt kein Dashboard für Details wie Heizung oder Energie. Beides zusammen ergibt die beste Bedienung.', fix: 'Dashboard-Design dazunehmen', do: () => { state.picks.push('dash'); } });
+  return h;
+}
+
+function lines() {
+  const out = [];
+  for (const g of GROUPS) {
+    const l = [];
+    if (g.one) { const o = find(state[g.id]); if (o) l.push([o.n, o.p]); }
+    if (g.cam && state.cams > 0) l.push([state.cams + ' × Kamera', state.cams * g.cam]);
+    if (!g.one) for (const o of g.opts) if (has(o.id)) l.push([o.n, o.p]);
+    if (l.length) out.push([g.title, l]);
+  }
+  return out;
+}
+
+let fixes = [];
+function render() {
+  for (const g of GROUPS) for (const o of g.opts) document.getElementById('opt-' + o.id).checked = g.one ? state[g.id] === o.id : has(o.id);
+  document.getElementById('cam-count').textContent = state.cams;
+  const ls = lines(); let sum = 0;
+  document.getElementById('items').innerHTML = ls.map(([t, l]) => `<li class="grp">${t}</li>` + l.map(([n, p]) => { sum += p; return `<li><span>${n}</span><span>${chf(p)}</span></li>`; }).join('')).join('');
+  document.getElementById('total').textContent = chf(sum);
+  fixes = hints();
+  document.getElementById('hints').innerHTML = fixes.map((h, i) => `<div class="hint${h.w ? ' warn' : ''}">${h.t}${h.fix ? `<button type="button" class="fix" data-fix="${i}">${h.fix}</button>` : ''}</div>`).join('');
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function summary() {
+  let sum = 0; const t = lines().map(([g, l]) => g + ':\n' + l.map(([n, p]) => { sum += p; return '  - ' + n + ' (' + chf(p) + ')'; }).join('\n')).join('\n');
+  return 'Meine Smart-Home-Zusammenstellung\n\n' + t + '\n\nRichtpreis: ' + chf(sum);
+}
+
+buildSteps();
+document.getElementById('steps').addEventListener('change', e => {
+  const g = GROUPS.find(x => x.id === e.target.name), id = e.target.value; if (!g) return;
+  if (g.one) state[g.id] = id;
+  else if (e.target.checked) { const o = find(id); state.picks = state.picks.filter(p => p !== o.not); state.picks.push(id); }
+  else state.picks = state.picks.filter(p => p !== id);
+  render();
+});
+document.getElementById('cam-minus').addEventListener('click', () => { state.cams = Math.max(0, state.cams - 1); render(); });
+document.getElementById('cam-plus').addEventListener('click', () => { state.cams = Math.min(8, state.cams + 1); render(); });
+document.getElementById('hints').addEventListener('click', e => { const i = e.target.dataset.fix; if (i !== undefined && fixes[i]) { fixes[i].do(); render(); } });
+document.getElementById('reset').addEventListener('click', () => { state = JSON.parse(JSON.stringify(START)); render(); });
+document.getElementById('copy').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(summary()); b.textContent = 'Kopiert'; }
+  catch (err) { b.textContent = 'Kopieren hat nicht geklappt'; }
+  setTimeout(() => { b.textContent = 'Zusammenstellung kopieren'; }, 1800);
+});
+render();
+</script>
+</body>
+</html>
