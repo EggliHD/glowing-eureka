@@ -10,64 +10,74 @@ const TIERS = [
    Optionen, die zur bisherigen Auswahl nicht passen, werden ausgeblendet ("why" erklärt, warum). */
 const isGreen = s => s.zentrale === 'green', isPi = s => s.zentrale === 'pi5', isMini = s => s.zentrale === 'minipc', rec = s => s.kam === 'rec';
 const GROUPS = [
-  { id: 'zentrale', title: 'Zentrale', text: 'Das Gerät, auf dem Home Assistant läuft.', one: true, opts: [
-    { id: 'pi5', n: 'Raspberry Pi 5', d: 'Sparsam und leise. Reicht für Licht, Heizung, Sensoren und ein bis zwei Kameras.', p: 140 },
-    { id: 'green', n: 'Home Assistant Green', d: 'Fertiges Gerät: einstecken und loslegen. Für kleinere Wohnungen ohne Videoaufzeichnung.', p: 120 },
-    { id: 'minipc', n: 'Mini-PC', d: 'Deutlich mehr Leistung. Für mehrere Kameras mit Aufzeichnung und viele Geräte.', p: 320 } ] },
-  { id: 'kam', title: 'Kameras', text: 'Möchten Sie Kameras einbinden?', one: true, cam: 90, opts: [
+  { id: 'zentrale', title: 'Zentrale', text: 'Die Zentrale ist ein kleiner Computer, der bei Ihnen zu Hause steht. Darauf läuft Home Assistant und steuert alle Geräte – auch wenn das Internet einmal ausfällt.', one: true, opts: [
+    { id: 'pi5', n: 'Raspberry Pi 5', d: 'Kleiner, sparsamer Computer, etwa so gross wie eine Zigarettenschachtel. Läuft lautlos und braucht wenig Strom. Den Arbeitsspeicher (4 oder 8 GB) wählen Sie in einem späteren Schritt.', p: 110, ab: true },
+    { id: 'green', n: 'Home Assistant Green', d: 'Fertiges Gerät vom Hersteller von Home Assistant: einstecken und loslegen. 4 GB Arbeitsspeicher und 32 GB Speicher sind fest eingebaut und lassen sich nicht erweitern.', p: 120 },
+    { id: 'minipc', n: 'Mini-PC', d: 'Kleiner, vollwertiger Computer mit 8 GB Arbeitsspeicher und eingebauter SSD. Die richtige Wahl für mehrere Kameras mit Aufzeichnung oder sehr viele Geräte.', p: 320 } ] },
+  { id: 'kam', title: 'Kameras', text: 'Möchten Sie Kameras einbinden? Die Bilder erscheinen auf Ihrem Dashboard.', one: true, cam: 90, opts: [
     { id: 'nein', n: 'Keine Kameras', d: 'Lässt sich später jederzeit nachrüsten.', p: 0 },
-    { id: 'live', n: 'Nur Livebild', d: 'Sie sehen die Kameras auf dem Dashboard, es wird nichts gespeichert.', p: 0 },
-    { id: 'rec', n: 'Mit Aufzeichnung', d: 'Speichert, wenn eine Person zu sehen ist, und meldet es aufs Handy.', p: 150, ok: s => !isGreen(s), why: 'Aufzeichnung: braucht einen Raspberry Pi 5 oder Mini-PC.' } ],
-    note: s => s.kam === 'rec' && isPi(s) ? 'Mit dem Raspberry Pi 5 sind höchstens zwei Kameras mit Aufzeichnung sinnvoll. Für mehr wählen Sie den Mini-PC.' : '' },
-  { id: 'speicher', title: 'Speicher', text: 'Hier liegen Einstellungen, Verlauf und auf Wunsch die Videos Ihrer Kameras.', one: true, opts: [
-    { id: 'g32', n: 'Eingebauter Speicher 32 GB', d: 'Im Gerät fest eingebaut und im Preis enthalten.', p: 0, ok: isGreen },
-    { id: 'sd64', n: 'SD-Karte 64 GB', d: 'Günstigster Einstieg. Für kleine Anlagen ohne Kameras.', p: 15, ok: s => isPi(s) && !rec(s) },
-    { id: 'p256', n: 'SSD 256 GB', d: 'Schneller und langlebiger als eine SD-Karte. Unsere Empfehlung.', p: 60, ok: s => isPi(s) && !rec(s) },
-    { id: 'p500', n: 'SSD 500 GB', d: 'Platz für Videos von ein bis zwei Kameras über einige Tage.', p: 90, ok: s => isPi(s) && rec(s) },
-    { id: 'p1000', n: 'SSD 1 TB', d: 'Für längere Aufbewahrung der Videos.', p: 130, ok: s => isPi(s) && rec(s) },
-    { id: 'm256', n: 'SSD 256 GB', d: 'Eingebaut und im Preis des Mini-PC enthalten.', p: 0, ok: s => isMini(s) && !rec(s) },
-    { id: 'm500', n: 'SSD 500 GB', d: 'Für wenige Kameras über einige Tage.', p: 40, ok: s => isMini(s) && rec(s) },
-    { id: 'm1000', n: 'SSD 1 TB', d: 'Für mehrere Kameras oder längere Aufbewahrung.', p: 90, ok: s => isMini(s) && rec(s) },
+    { id: 'live', n: 'Nur Livebild', d: 'Sie sehen jederzeit, was die Kameras gerade zeigen. Gespeichert wird nichts.', p: 0 },
+    { id: 'rec', n: 'Mit Aufzeichnung', d: 'Die Zentrale erkennt selbst, ob eine Person im Bild ist, speichert nur diese Momente und meldet sie aufs Handy. Die Videos bleiben bei Ihnen zu Hause.', p: 150, ok: s => !isGreen(s), why: 'Aufzeichnung: braucht einen Raspberry Pi 5 oder Mini-PC.' } ],
+    note: s => !(rec(s) && isPi(s)) ? '' : has('coral') ? 'Mit KI-Beschleuniger schafft der Raspberry Pi 5 bis zu fünf Kameras mit Aufzeichnung. Für mehr wählen Sie den Mini-PC.' : 'Der Raspberry Pi 5 schafft allein zwei Kameras mit Aufzeichnung. Mit dem KI-Beschleuniger im nächsten Schritt sind es bis zu fünf.' },
+  { id: 'ki', title: 'Bilderkennung', text: 'Die Personenerkennung ist Rechenarbeit: Jedes Kamerabild wird laufend ausgewertet.', opts: [
+    { id: 'coral', n: 'KI-Beschleuniger', d: 'Ein Zusatzchip, der die Bilderkennung übernimmt und den Raspberry Pi entlastet. Damit sind bis zu fünf statt zwei Kameras mit Aufzeichnung möglich, und die Erkennung reagiert schneller.', p: 80, ok: s => isPi(s) && rec(s) } ] },
+  { id: 'ram', title: 'Arbeitsspeicher', text: 'Der Arbeitsspeicher (RAM) bestimmt, wie viel der Raspberry Pi gleichzeitig erledigen kann – wie die Grösse einer Werkbank.', one: true, opts: [
+    { id: 'r4', n: '4 GB', d: 'Reicht für Licht, Heizung, Sensoren, Energie-Übersicht und Kameras im Livebild.', p: 0, ok: s => !rec(s) },
+    { id: 'r8', n: '8 GB', d: 'Mehr Reserve für Videoaufzeichnung, Sprachsteuerung und viele Zusatzprogramme. Die sichere Wahl, wenn die Anlage wachsen soll.', p: 30 } ],
+    note: s => rec(s) ? 'Für die Aufzeichnung braucht der Raspberry Pi 8 GB Arbeitsspeicher, deshalb wird nur diese Variante angezeigt.' : '' },
+  { id: 'speicher', title: 'Speicher', text: 'Der Speicher ist das Gedächtnis der Zentrale: Einstellungen, der Verlauf Ihrer Messwerte und auf Wunsch die Videos der Kameras.', one: true, opts: [
+    { id: 'g32', n: 'Eingebauter Speicher 32 GB', d: 'Im Gerät fest eingebaut und im Preis enthalten. Reicht für den Betrieb ohne Videoaufzeichnung.', p: 0, ok: isGreen },
+    { id: 'sd64', n: 'SD-Karte 64 GB', d: 'Speicherkarte wie in einer Fotokamera. Günstig, nutzt sich im Dauerbetrieb aber schneller ab.', p: 15, ok: s => isPi(s) && !rec(s) },
+    { id: 'p256', n: 'SSD 256 GB', d: 'Festplatte ohne bewegliche Teile: schneller und deutlich langlebiger als eine SD-Karte. Unsere Empfehlung.', p: 60, ok: s => isPi(s) && !rec(s) },
+    { id: 'p500', n: 'SSD 500 GB', d: 'Platz für die Videos von ein bis zwei Kameras über etwa eine Woche.', p: 90, ok: s => isPi(s) && rec(s) },
+    { id: 'p1000', n: 'SSD 1 TB', d: 'Doppelt so viel Platz: für mehr Kameras oder längere Aufbewahrung der Videos.', p: 130, ok: s => isPi(s) && rec(s) },
+    { id: 'm256', n: 'SSD 256 GB', d: 'Festplatte ohne bewegliche Teile, eingebaut und im Preis des Mini-PC enthalten.', p: 0, ok: s => isMini(s) && !rec(s) },
+    { id: 'm500', n: 'SSD 500 GB', d: 'Platz für die Videos von wenigen Kameras über etwa eine Woche.', p: 40, ok: s => isMini(s) && rec(s) },
+    { id: 'm1000', n: 'SSD 1 TB', d: 'Für mehrere Kameras oder längere Aufbewahrung der Videos.', p: 90, ok: s => isMini(s) && rec(s) },
     { id: 'm2000', n: 'SSD 2 TB', d: 'Für viele Kameras oder mehrere Wochen Aufbewahrung.', p: 170, ok: s => isMini(s) && rec(s) } ],
     note: s => isGreen(s) ? 'Der Home Assistant Green hat 32 GB fest eingebaut. Eine SSD lässt sich darin nicht einbauen.' : rec(s) ? 'Für die Videoaufzeichnung zeigen wir nur Speicher, der gross genug ist.' : '' },
-  { id: 'funk', title: 'Funk', text: 'Je nachdem, welche Geräte Sie einbinden möchten. Mehrere sind möglich.', opts: [
-    { id: 'zigbee', n: 'Zigbee-Stick', d: 'Für Zigbee-Geräte: Lampen, Steckdosen, Taster und Sensoren vieler Marken.', p: 35 },
-    { id: 'zwave', n: 'Z-Wave-Stick', d: 'Für Z-Wave-Geräte, oft bei Schaltern, Storen und Türschlössern.', p: 45 },
-    { id: 'thread', n: 'Thread und Matter', d: 'Für neuere Geräte mit dem Matter-Standard.', p: 35 },
-    { id: 'bt', n: 'Bluetooth-Empfänger', d: 'Holt Bluetooth-Sensoren aus entfernten Räumen ins System.', p: 25 } ] },
+  { id: 'funk', title: 'Funk', text: 'Smarte Geräte sprechen verschiedene Funksprachen. Für jede braucht die Zentrale einen passenden Empfänger, der wie ein USB-Stick eingesteckt wird. Mehrere sind möglich; wir beraten Sie, welche Sie brauchen.', opts: [
+    { id: 'zigbee', n: 'Zigbee', d: 'Die verbreitetste Funksprache für Lampen, Steckdosen, Taster und Sensoren, zum Beispiel von Philips Hue, IKEA oder Aqara. Sehr sparsam: Batterien halten oft Jahre.', p: 35 },
+    { id: 'zwave', n: 'Z-Wave', d: 'Besonders zuverlässiger Funk mit grosser Reichweite. Häufig bei Schaltern, Storensteuerungen und Türschlössern.', p: 45 },
+    { id: 'thread', n: 'Thread und Matter', d: 'Der neue gemeinsame Standard der grossen Hersteller. Nötig für neuere Geräte mit dem Matter-Logo auf der Verpackung.', p: 35 },
+    { id: 'bt', n: 'Bluetooth-Empfänger', d: 'Kleiner Zusatzempfänger für Bluetooth-Geräte in entfernten Räumen, etwa Pflanzen- oder Temperatursensoren.', p: 25 } ] },
   { id: 'extras', title: 'Extras', text: 'Was Ihr Smart Home zusätzlich können soll.', opts: [
-    { id: 'tablet', n: 'Wandtablet mit Halterung', d: 'Fest montierter Bildschirm für das Dashboard.', p: 250 },
-    { id: 'sprache', n: 'Sprachsteuerung ohne Cloud', d: 'Befehle per Stimme, die Verarbeitung bleibt bei Ihnen zu Hause.', p: 80, ok: s => !isGreen(s), why: 'Sprachsteuerung ohne Cloud: dafür ist der Home Assistant Green zu langsam.' },
-    { id: 'fern', n: 'Zugriff von unterwegs', d: 'Sicherer Zugang zu Ihrem Zuhause vom Handy aus.', p: 60 },
-    { id: 'energie', n: 'Energie-Übersicht', d: 'Solaranlage, Wärmepumpe und Stromverbrauch auf einen Blick.', p: 120 },
-    { id: 'backup', n: 'Automatische Backups', d: 'Tägliche Sicherung, damit nach einem Defekt nichts verloren ist.', p: 50 },
-    { id: 'usv', n: 'Notstrom für die Zentrale', d: 'Überbrückt kurze Stromausfälle.', p: 110 } ] },
+    { id: 'tablet', n: 'Wandtablet mit Halterung', d: 'Fest montierter Bildschirm, auf dem Ihr Dashboard immer sichtbar ist – zum Beispiel im Gang oder in der Küche.', p: 250 },
+    { id: 'sprache', n: 'Sprachsteuerung ohne Cloud', d: 'Befehle per Stimme. Ihre Sprache wird bei Ihnen zu Hause verarbeitet und nicht an einen Internetdienst geschickt.', p: 80, ok: s => !isGreen(s), why: 'Sprachsteuerung ohne Cloud: dafür ist der Home Assistant Green zu langsam.' },
+    { id: 'fern', n: 'Zugriff von unterwegs', d: 'Verschlüsselter Zugang vom Handy aus, ohne dass Ihr Heimnetz offen im Internet steht.', p: 60 },
+    { id: 'energie', n: 'Energie-Übersicht', d: 'Solaranlage, Wärmepumpe und Stromverbrauch auf einen Blick: Was wird gerade produziert, was verbraucht?', p: 120 },
+    { id: 'backup', n: 'Automatische Backups', d: 'Die Zentrale sichert sich jede Nacht selbst an einen zweiten Ort. Nach einem Defekt ist alles rasch wiederhergestellt.', p: 50 },
+    { id: 'usv', n: 'Notstrom (USV)', d: 'Eine kleine Batterie überbrückt kurze Stromausfälle, damit die Zentrale ohne Unterbruch weiterläuft.', p: 110 } ] },
   { id: 'service', title: 'Einrichtung und Gestaltung', text: 'Was wir für Sie übernehmen.', opts: [
     { id: 'install', n: 'Einrichtung vor Ort', d: 'Wir bauen alles auf, binden Ihre Geräte ein und erklären Ihnen die Bedienung.', p: 280 },
     { id: 'dash', n: 'Dashboard-Design', d: 'Ein übersichtliches Dashboard für Tablet und Handy, passend zu Ihren Räumen.', p: 350 },
     { id: 'plan3d', n: '3D-Modell nach Plan', d: 'Ihr Haus als drehbares Modell, gebaut nach Grundriss oder Skizze.', p: 600, not: 'ort3d' },
     { id: 'ort3d', n: '3D-Modell vor Ort', d: 'Nach Ihrem echten Haus gebaut: Wir kommen vorbei und machen Fotos.', p: 950, not: 'plan3d' } ] },
 ];
-const START = { zentrale: null, kam: null, cams: 1, speicher: null, picks: [], reached: 0 };
+const START = { zentrale: null, kam: null, cams: 1, ram: null, speicher: null, picks: [], reached: 0 };
 let state = JSON.parse(JSON.stringify(START));
 const $ = id => document.getElementById(id);
 const chf = n => n ? 'CHF ' + n.toLocaleString('de-CH') : 'inklusive';
 const has = id => state.picks.includes(id);
 const avail = g => g.opts.filter(o => !o.ok || o.ok(state));
 const group = id => GROUPS.find(g => g.id === id);
-const camMax = () => rec(state) && isPi(state) ? 2 : isGreen(state) ? 4 : 8;
+const camMax = () => rec(state) && isPi(state) ? (has('coral') ? 5 : 2) : isGreen(state) ? 4 : 8;
 /* Which steps are visible: each one appears once the one before it is answered. */
-const visible = g => ({ zentrale: true, kam: !!state.zentrale, speicher: !!state.kam, funk: !!state.speicher,
+const visible = g => ({ zentrale: true, kam: !!state.zentrale, ki: isPi(state) && rec(state), ram: isPi(state) && !!state.kam, speicher: !!state.kam && (!isPi(state) || !!state.ram), funk: !!state.speicher,
   extras: !!state.speicher && state.reached >= 1, service: !!state.speicher && state.reached >= 2 })[g.id];
 
 /* After every change: drop choices that no longer fit. */
 function normalize() {
   if (state.kam && !avail(group('kam')).some(o => o.id === state.kam)) state.kam = 'live';
-  state.cams = Math.min(Math.max(1, state.cams), camMax());
-  if (state.kam) { const a = avail(group('speicher')); if (!a.some(o => o.id === state.speicher)) state.speicher = a.length === 1 ? a[0].id : null; }
-  else state.speicher = null;
   const ok = new Set(GROUPS.filter(g => !g.one).flatMap(g => avail(g).map(o => o.id)));
   state.picks = state.picks.filter(p => ok.has(p));
+  state.cams = Math.min(Math.max(1, state.cams), camMax());
+  for (const id of ['ram', 'speicher']) {
+    const g = group(id);
+    if (!visible(g)) { state[id] = null; continue; }
+    const a = avail(g);
+    if (!a.some(o => o.id === state[id])) state[id] = a.length === 1 ? a[0].id : null;
+  }
 }
 
 const modell = $('modell');
@@ -103,7 +113,7 @@ function render(scrollTo) {
   const vis = GROUPS.filter(visible);
   $('ksteps').innerHTML = vis.map((g, i) => {
     const a = avail(g), hidden = g.opts.filter(o => !a.includes(o) && o.why);
-    const opts = a.map(o => `<label class="kopt${g.one ? '' : ' multi'}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}><b>${o.n}</b><small>${o.d}</small><i>${chf(o.p)}</i></label>`).join('');
+    const opts = a.map(o => `<label class="kopt${g.one ? '' : ' multi'}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}><b>${o.n}</b><small>${o.d}</small><i>${o.ab ? 'ab ' : ''}${chf(o.p)}</i></label>`).join('');
     const cams = g.cam && state.kam && state.kam !== 'nein' ? `<div class="kstep"><button type="button" id="kminus" aria-label="Eine Kamera weniger"${state.cams <= 1 ? ' disabled' : ''}>−</button><output id="kcount">${state.cams}</output><button type="button" id="kplus" aria-label="Eine Kamera mehr"${state.cams >= camMax() ? ' disabled' : ''}>+</button><span>Kameras, je CHF ${g.cam}</span></div>` : '';
     const note = [g.note ? g.note(state) : '', ...hidden.map(o => 'Nicht verfügbar – ' + o.why)].filter(Boolean).map(t => `<p class="kinfo">${t}</p>`).join('');
     const next = (g.id === 'funk' && state.reached < 1) || (g.id === 'extras' && state.reached < 2) ? `<button class="btn" type="button" data-next="${g.id === 'funk' ? 1 : 2}">Weiter</button>` : '';
