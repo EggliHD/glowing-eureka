@@ -34,6 +34,8 @@ const ART = {
   energy: svg('<circle cx="40" cy="32" r="14" fill="#ffc531"/><path d="M40 8v6M40 50v6M16 32h6M58 32h6M23 15l4 4M53 45l4 4M23 49l4-4M53 19l4-4" stroke="#ffc531" stroke-width="3.5" stroke-linecap="round"/><path class="ka" d="M70 86h66l-12-44H82z"/><path class="ks" d="M76 64h54M103 42v44" opacity=".7"/><path class="kc" d="M98 10 84 34h12l-4 18 16-26H96z"/>'),
   backup: svg('<ellipse class="ka" cx="60" cy="70" rx="34" ry="11"/><path class="ka" d="M26 46v24h68V46z"/><ellipse class="kg" cx="60" cy="46" rx="34" ry="11"/><path class="ka" d="M26 24v22h68V24z"/><ellipse class="kg" cx="60" cy="24" rx="34" ry="11"/><path class="ks" d="M112 34a20 20 0 1 1 6 30M112 20v14h14"/>'),
   usv: svg('<rect class="kd" x="132" y="38" width="10" height="24" rx="3"/><rect class="kb" x="20" y="22" width="112" height="56" rx="10" stroke="#8fa69b" stroke-width="3"/><rect class="kc" x="30" y="32" width="56" height="36" rx="4"/><path class="kb" d="M62 36 48 52h10l-4 12 14-16H58z"/>'),
+  walld: svg('<rect class="kd" x="44" y="12" width="72" height="76" rx="10"/><rect class="kb" x="50" y="18" width="60" height="64" rx="6"/><rect class="kc" x="56" y="24" width="22" height="16" rx="3"/><rect class="ka" x="82" y="24" width="22" height="16" rx="3"/><rect class="ka" x="56" y="44" width="48" height="14" rx="3"/><circle class="kc" cx="66" cy="70" r="6"/><circle class="ka" cx="94" cy="70" r="6"/>'),
+  mount: svg('<path class="ks" d="M30 22v56M130 22v56M30 22h14M30 78h14M130 22h-14M130 78h-14"/><rect class="kd" x="40" y="28" width="80" height="44" rx="6" opacity=".35"/><path class="ks" d="M80 72v10h30"/><rect class="kc" x="110" y="76" width="16" height="12" rx="3"/>'),
   bt: svg('<ellipse class="kd" cx="80" cy="80" rx="40" ry="7"/><rect class="ka" x="44" y="18" width="72" height="62" rx="24"/><path class="ks" d="M68 38l24 22-12 10V28l12 10-24 22"/>'),
 };
 const GROUPS = [
@@ -68,8 +70,12 @@ const GROUPS = [
     { id: 'zwave', art: 'zwave', n: 'Z-Wave', d: 'Besonders zuverlässiger Funk mit grosser Reichweite. Häufig bei Schaltern, Storensteuerungen und Türschlössern.', p: 45 },
     { id: 'thread', art: 'thread', n: 'Thread und Matter', d: 'Der neue gemeinsame Standard der grossen Hersteller. Nötig für neuere Geräte mit dem Matter-Logo auf der Verpackung.', p: 35 },
     { id: 'bt', art: 'bt', n: 'Bluetooth-Empfänger', d: 'Kleiner Zusatzempfänger für Bluetooth-Geräte in entfernten Räumen, etwa Pflanzen- oder Temperatursensoren.', p: 25 } ] },
+  { id: 'wand', title: 'Bedienung an der Wand', text: 'Ein fester Bildschirm an der Wand zeigt Ihr Dashboard – für alle im Haushalt, ohne Handy. Sie können mehrere Geräte wählen, zum Beispiel eines pro Stockwerk.', qty: true, opts: [
+    { id: 'shelly', art: 'walld', n: 'Shelly Wall Display X2i', d: 'Kleines Touch-Display, das fest in der Wand sitzt. Es kann anstelle eines Lichtschalters montiert werden und braucht einen festen Stromanschluss (230 V). Preis pro Gerät.', p: 180 },
+    { id: 'ipadset', art: 'mount', n: 'Ihr altes iPad an die Wand', d: 'Sie haben noch ein iPad, das Sie nicht mehr brauchen? Sie erhalten von uns Wandhalterung, Netzteil und Kabel. Preis ohne iPad.', p: 100 },
+    { id: 'ipadneu', art: 'tablet', n: 'iPad mit Wandhalterung', d: 'Wir liefern das iPad gleich mit: iPad, Wandhalterung, Netzteil und Kabel als Paket.', p: 380 } ],
+    note: s => s.qty.shelly ? 'Den Anschluss an den festen Stromanschluss führt eine bewilligte Fachperson aus.' : '' },
   { id: 'extras', title: 'Extras', text: 'Was Ihr Smart Home zusätzlich können soll.', opts: [
-    { id: 'tablet', art: 'tablet', n: 'Wandtablet mit Halterung', d: 'Fest montierter Bildschirm, auf dem Ihr Dashboard immer sichtbar ist – zum Beispiel im Gang oder in der Küche.', p: 250 },
     { id: 'sprache', art: 'mic', n: 'Sprachsteuerung ohne Cloud', d: 'Befehle per Stimme. Ihre Sprache wird bei Ihnen zu Hause verarbeitet und nicht an einen Internetdienst geschickt.', p: 80, ok: s => !isGreen(s), why: 'Sprachsteuerung ohne Cloud: dafür ist der Home Assistant Green zu langsam.' },
     { id: 'fern', art: 'phone', n: 'Zugriff von unterwegs', d: 'Verschlüsselter Zugang vom Handy aus, ohne dass Ihr Heimnetz offen im Internet steht.', p: 60 },
     { id: 'energie', art: 'energy', n: 'Energie-Übersicht', d: 'Solaranlage, Wärmepumpe und Stromverbrauch auf einen Blick: Was wird gerade produziert, was verbraucht?', p: 120 },
@@ -81,7 +87,7 @@ const GROUPS = [
     { id: 'plan3d', n: '3D-Modell nach Plan', d: 'Ihr Haus als drehbares Modell, gebaut nach Grundriss oder Skizze.', p: 600, not: 'ort3d' },
     { id: 'ort3d', n: '3D-Modell vor Ort', d: 'Nach Ihrem echten Haus gebaut: Wir kommen vorbei und machen Fotos.', p: 950, not: 'plan3d' } ] },
 ];
-const START = { zentrale: null, kam: null, cams: 1, ram: null, speicher: null, picks: [], reached: 0 };
+const START = { zentrale: null, kam: null, cams: 1, ram: null, speicher: null, picks: [], qty: {}, reached: 0 };
 let state = JSON.parse(JSON.stringify(START));
 const $ = id => document.getElementById(id);
 const chf = n => n ? 'CHF ' + n.toLocaleString('de-CH') : 'inklusive';
@@ -91,7 +97,7 @@ const group = id => GROUPS.find(g => g.id === id);
 const camMax = () => rec(state) && isPi(state) ? (has('coral') ? 5 : 2) : isGreen(state) ? 4 : 8;
 /* Which steps are visible: each one appears once the one before it is answered. */
 const visible = g => ({ zentrale: true, kam: !!state.zentrale, ki: isPi(state) && rec(state), ram: isPi(state) && !!state.kam, speicher: !!state.kam && (!isPi(state) || !!state.ram), funk: !!state.speicher,
-  extras: !!state.speicher && state.reached >= 1, service: !!state.speicher && state.reached >= 2 })[g.id];
+  wand: !!state.speicher && state.reached >= 1, extras: !!state.speicher && state.reached >= 2, service: !!state.speicher && state.reached >= 3 })[g.id];
 
 /* After every change: drop choices that no longer fit. */
 function normalize() {
@@ -127,6 +133,7 @@ function lines() {
     if (!visible(g)) continue;
     const l = [];
     if (g.cam) { if (state.kam && state.kam !== 'nein') { l.push([state.cams + ' × Kamera', state.cams * g.cam]); if (rec(state)) l.push(['Aufzeichnung', g.opts[2].p]); } }
+    else if (g.qty) { for (const o of g.opts) { const n = state.qty[o.id] || 0; if (n) l.push([n + ' × ' + o.n, n * o.p]); } }
     else if (g.one) { const o = g.opts.find(o => o.id === state[g.id]); if (o) l.push([o.n, o.p]); }
     else for (const o of g.opts) if (has(o.id)) l.push([o.n, o.p]);
     if (l.length) out.push([g.title, l]);
@@ -140,10 +147,11 @@ function render(scrollTo) {
   const vis = GROUPS.filter(visible);
   $('ksteps').innerHTML = vis.map((g, i) => {
     const a = avail(g), hidden = g.opts.filter(o => !a.includes(o) && o.why);
-    const opts = a.map(o => `<label class="kopt${g.one ? '' : ' multi'}${o.art ? ' fig' : ''}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}>${o.art ? `<span class="kfig">${ART[o.art]}</span>` : ''}<span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${o.ab ? 'ab ' : ''}${chf(o.p)}</i></span></label>`).join('');
+    const opts = g.qty ? a.map(o => { const n = state.qty[o.id] || 0; return `<div class="kopt fig q${n ? ' on' : ''}"><span class="kfig">${ART[o.art]}</span><span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${chf(o.p)}</i><span class="kq"><button type="button" id="q-${o.id}-m" data-q="${o.id}" data-d="-1" aria-label="${o.n}: eines weniger"${n ? '' : ' disabled'}>−</button><output>${n}</output><button type="button" id="q-${o.id}-p" data-q="${o.id}" data-d="1" aria-label="${o.n}: eines mehr"${n >= 6 ? ' disabled' : ''}>+</button><em>Stück</em></span></span></div>`; }).join('') : a.map(o => `<label class="kopt${g.one ? '' : ' multi'}${o.art ? ' fig' : ''}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}>${o.art ? `<span class="kfig">${ART[o.art]}</span>` : ''}<span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${o.ab ? 'ab ' : ''}${chf(o.p)}</i></span></label>`).join('');
     const cams = g.cam && state.kam && state.kam !== 'nein' ? `<div class="kstep"><button type="button" id="kminus" aria-label="Eine Kamera weniger"${state.cams <= 1 ? ' disabled' : ''}>−</button><output id="kcount">${state.cams}</output><button type="button" id="kplus" aria-label="Eine Kamera mehr"${state.cams >= camMax() ? ' disabled' : ''}>+</button><span>Kameras, je CHF ${g.cam}</span></div>` : '';
     const note = [g.note ? g.note(state) : '', ...hidden.map(o => 'Nicht verfügbar – ' + o.why)].filter(Boolean).map(t => `<p class="kinfo">${t}</p>`).join('');
-    const next = (g.id === 'funk' && state.reached < 1) || (g.id === 'extras' && state.reached < 2) ? `<button class="btn" type="button" data-next="${g.id === 'funk' ? 1 : 2}">Weiter</button>` : '';
+    const step = { funk: 1, wand: 2, extras: 3 }[g.id];
+    const next = step && state.reached < step ? `<button class="btn" type="button" data-next="${step}">Weiter</button>` : '';
     return `<div class="kblock${shown.has(g.id) ? '' : ' kin'}" id="kb-${g.id}"><h3><span>Schritt ${i + 1}</span>${g.title}</h3><p class="kt">${g.text}</p><div class="kopts">${opts}</div>${cams}${note}${next}</div>`;
   }).join('');
   const fresh = vis.filter(g => !shown.has(g.id)).map(g => g.id);
@@ -172,6 +180,7 @@ $('ksteps').addEventListener('change', e => {
 $('ksteps').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'kminus') state.cams--; else if (b.id === 'kplus') state.cams++;
+  else if (b.dataset.q) state.qty[b.dataset.q] = Math.min(6, Math.max(0, (state.qty[b.dataset.q] || 0) + +b.dataset.d));
   else if (b.dataset.next) state.reached = +b.dataset.next; else return;
   render(!!b.dataset.next);
 });
