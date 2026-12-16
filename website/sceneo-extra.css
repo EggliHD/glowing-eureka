@@ -81,3 +81,5 @@
 .kq button:disabled{opacity:.35;cursor:default}
 .kq output{font:800 24px "Inter Tight",Inter,sans-serif;min-width:1.2ch;text-align:center;font-variant-numeric:tabular-nums}
 .kq em{font-style:normal;color:var(--muted);font-size:14px}
+.kcat{grid-column:1/-1;margin:10px 0 0;font:700 17px "Inter Tight",Inter,sans-serif}
+.kcat:first-child{margin-top:0}

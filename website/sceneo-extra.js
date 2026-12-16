@@ -36,6 +36,19 @@ const ART = {
   usv: svg('<rect class="kd" x="132" y="38" width="10" height="24" rx="3"/><rect class="kb" x="20" y="22" width="112" height="56" rx="10" stroke="#8fa69b" stroke-width="3"/><rect class="kc" x="30" y="32" width="56" height="36" rx="4"/><path class="kb" d="M62 36 48 52h10l-4 12 14-16H58z"/>'),
   walld: svg('<rect class="kd" x="44" y="12" width="72" height="76" rx="10"/><rect class="kb" x="50" y="18" width="60" height="64" rx="6"/><rect class="kc" x="56" y="24" width="22" height="16" rx="3"/><rect class="ka" x="82" y="24" width="22" height="16" rx="3"/><rect class="ka" x="56" y="44" width="48" height="14" rx="3"/><circle class="kc" cx="66" cy="70" r="6"/><circle class="ka" cx="94" cy="70" r="6"/>'),
   mount: svg('<path class="ks" d="M30 22v56M130 22v56M30 22h14M30 78h14M130 22h-14M130 78h-14"/><rect class="kd" x="40" y="28" width="80" height="44" rx="6" opacity=".35"/><path class="ks" d="M80 72v10h30"/><rect class="kc" x="110" y="76" width="16" height="12" rx="3"/>'),
+  bulb: svg('<path class="ks" d="M80 6v8M44 22l6 6M116 22l-6 6M34 48h8M118 48h8" stroke="#ffe08a"/><circle cx="80" cy="46" r="24" fill="#ffe08a"/><path d="M68 62h24v8H68z" fill="#ffe08a"/><rect class="kd" x="67" y="68" width="26" height="18" rx="4"/><path d="M67 75h26M67 81h26" stroke="#06170f" stroke-width="2"/>'),
+  spot: svg('<path class="kd" d="M52 26h56l-10 44H62z"/><ellipse cx="80" cy="26" rx="28" ry="9" fill="#ffe08a"/><rect class="kd" x="64" y="70" width="8" height="16" rx="3"/><rect class="kd" x="88" y="70" width="8" height="16" rx="3"/>'),
+  strip: svg('<path d="M14 62c22-44 44 44 66 0s44-44 66 0" fill="none" stroke="#1f7a55" stroke-width="16" stroke-linecap="round"/><g fill="#ffe08a"><circle cx="22" cy="50" r="4"/><circle cx="40" cy="38" r="4"/><circle cx="58" cy="52" r="4"/><circle cx="80" cy="62" r="4"/><circle cx="102" cy="48" r="4"/><circle cx="120" cy="38" r="4"/><circle cx="138" cy="50" r="4"/></g>'),
+  plug: svg('<rect class="kw" x="46" y="16" width="68" height="68" rx="16"/><circle class="kb" cx="80" cy="50" r="22"/><circle class="kc" cx="68" cy="50" r="3.5"/><circle class="kc" cx="80" cy="54" r="3.5"/><circle class="kc" cx="92" cy="50" r="3.5"/><path class="ks" d="M126 30a26 26 0 0 1 0 40M136 22a40 40 0 0 1 0 56" opacity=".7"/>'),
+  relay: svg('<rect class="ka" x="40" y="30" width="80" height="50" rx="9"/><g class="kd"><rect x="48" y="22" width="10" height="12" rx="2"/><rect x="62" y="22" width="10" height="12" rx="2"/><rect x="76" y="22" width="10" height="12" rx="2"/><rect x="90" y="22" width="10" height="12" rx="2"/><rect x="104" y="22" width="10" height="12" rx="2"/></g><path class="ks" d="M64 66a22 22 0 0 1 32 0M71 72a12 12 0 0 1 18 0"/><circle class="kc" cx="80" cy="50" r="4"/>'),
+  meter: svg('<rect class="kd" x="40" y="12" width="80" height="76" rx="7"/><rect class="kb" x="50" y="22" width="60" height="28" rx="4"/><path class="ks" d="M56 40l10-8 8 10 10-14 8 10 10-6"/><g class="kb"><rect x="52" y="62" width="10" height="16" rx="2"/><rect x="68" y="62" width="10" height="16" rx="2"/><rect x="84" y="62" width="10" height="16" rx="2"/><rect x="100" y="62" width="10" height="16" rx="2"/></g>'),
+  motion: svg('<path class="kw" d="M50 62a30 30 0 0 1 60 0v8H50z"/><circle class="kb" cx="80" cy="56" r="13"/><circle class="kc" cx="80" cy="56" r="5"/><path class="ks" d="M36 34a50 50 0 0 0-8 28M124 34a50 50 0 0 1 8 28M80 14v8"/>'),
+  door: svg('<rect class="kw" x="48" y="14" width="34" height="72" rx="8"/><rect class="kw" x="96" y="30" width="18" height="40" rx="6"/><circle class="kc" cx="65" cy="30" r="5"/><path class="ks" d="M84 50h10"/>'),
+  temp: svg('<rect class="kw" x="68" y="8" width="24" height="60" rx="12"/><circle cx="80" cy="72" r="18" fill="#f2f7f4"/><circle cx="80" cy="72" r="11" fill="#ff5a4d"/><rect x="76" y="30" width="8" height="42" rx="4" fill="#ff5a4d"/><path class="ks" d="M104 24h12M104 38h8M104 52h12"/>'),
+  water: svg('<path d="M80 10c18 24 28 36 28 50a28 28 0 0 1-56 0c0-14 10-26 28-50z" fill="#4db8ff"/><path d="M66 62a14 14 0 0 0 12 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path class="ks" d="M24 84c8-6 16 6 24 0M112 84c8-6 16 6 24 0"/>'),
+  smoke: svg('<ellipse class="kw" cx="80" cy="68" rx="46" ry="16"/><ellipse class="kb" cx="80" cy="66" rx="20" ry="6"/><circle cx="112" cy="66" r="4" fill="#ff5a4d"/><path class="ks" d="M64 42c-8-8 8-12 0-22M82 40c-8-10 8-14 0-26M100 42c-8-8 8-12 0-22" opacity=".8"/>'),
+  button: svg('<rect class="kw" x="46" y="16" width="68" height="68" rx="14"/><path d="M80 22v56" stroke="#8fa69b" stroke-width="2"/><circle class="kc" cx="63" cy="50" r="6"/><circle class="ka" cx="97" cy="50" r="6"/>'),
+  trv: svg('<rect class="kd" x="110" y="36" width="26" height="28" rx="4"/><rect class="kw" x="32" y="22" width="82" height="56" rx="14"/><rect class="kb" x="46" y="34" width="44" height="32" rx="5"/><path class="ks" d="M56 44v12M66 44h10v12H66zM82 44h0"/>'),
   bt: svg('<ellipse class="kd" cx="80" cy="80" rx="40" ry="7"/><rect class="ka" x="44" y="18" width="72" height="62" rx="24"/><path class="ks" d="M68 38l24 22-12 10V28l12 10-24 22"/>'),
 };
 const GROUPS = [
@@ -75,6 +88,21 @@ const GROUPS = [
     { id: 'ipadset', art: 'mount', n: 'Ihr altes iPad an die Wand', d: 'Sie haben noch ein iPad, das Sie nicht mehr brauchen? Sie erhalten von uns Wandhalterung, Netzteil und Kabel. Preis ohne iPad.', p: 100 },
     { id: 'ipadneu', art: 'tablet', n: 'iPad mit Wandhalterung', d: 'Wir liefern das iPad gleich mit: iPad, Wandhalterung, Netzteil und Kabel als Paket.', p: 380 } ],
     note: s => s.qty.shelly ? 'Den festen Stromanschluss erstellt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Richtpreis nicht enthalten.' : '' },
+  { id: 'geraete', title: 'Geräte', text: 'Womit Ihr Smart Home sieht, fühlt und schaltet. Wählen Sie, was Sie brauchen – wir bringen die Geräte mit, binden sie ein und benennen sie nach Ihren Räumen. Nachrüsten ist jederzeit möglich.', qty: true, max: 30, opts: [
+    { id: 'bulb', cat: 'Licht', art: 'bulb', n: 'Smarte Glühbirne E27', d: 'Passt in jede normale Lampenfassung. Helligkeit und Lichtfarbe von warm bis kühl stellen Sie per Handy, Taster oder automatisch ein.', p: 25, ok: s => has('zigbee') },
+    { id: 'spot', cat: 'Licht', art: 'spot', n: 'Smarter Spot GU10', d: 'Für Einbau- und Deckenspots mit GU10-Sockel. Dimmbar, Lichtfarbe einstellbar.', p: 22, ok: s => has('zigbee') },
+    { id: 'strip', cat: 'Licht', art: 'strip', n: 'LED-Streifen 2 m', d: 'Indirektes Licht hinter Möbeln, unter Küchenschränken oder an der Treppe. Farbe und Helligkeit frei wählbar.', p: 60 },
+    { id: 'plug', cat: 'Schalten und Strom messen', art: 'plug', n: 'Zwischenstecker mit Strommessung', d: 'Kommt zwischen Steckdose und Gerät. Schaltet das Gerät ein und aus und zeigt, wie viel Strom es braucht. Mit Schweizer Stecker, ohne Installation.', p: 30 },
+    { id: 'aktor', cat: 'Schalten und Strom messen', art: 'relay', n: 'Unterputz-Schalter', d: 'Kleines Modul hinter dem bestehenden Lichtschalter oder der Storentaste. Ihre Schalter bleiben, werden aber smart. Einbau durch unseren Elektroinstallateur.', p: 35 },
+    { id: 'zaehler', cat: 'Schalten und Strom messen', art: 'meter', n: 'Strommesser für den Verteiler', d: 'Misst im Sicherungskasten den Verbrauch des ganzen Hauses und die Einspeisung der Solaranlage. Die Grundlage für die Energie-Übersicht. Einbau durch unseren Elektroinstallateur.', p: 150 },
+    { id: 'motion', cat: 'Sensoren', art: 'motion', n: 'Bewegungsmelder', d: 'Schaltet das Licht ein, wenn jemand den Raum betritt, und wieder aus, wenn niemand mehr da ist. Mit Batterie, ohne Kabel.', p: 30, ok: s => has('zigbee') },
+    { id: 'door', cat: 'Sensoren', art: 'door', n: 'Tür- und Fensterkontakt', d: 'Meldet offene Fenster und Türen – zum Beispiel, wenn Sie das Haus verlassen oder die Heizung läuft.', p: 20, ok: s => has('zigbee') },
+    { id: 'temp', cat: 'Sensoren', art: 'temp', n: 'Temperatur- und Feuchtesensor', d: 'Zeigt das Raumklima und warnt vor zu hoher Luftfeuchtigkeit, etwa im Bad oder Keller.', p: 20, ok: s => has('zigbee') },
+    { id: 'water', cat: 'Sensoren', art: 'water', n: 'Wassermelder', d: 'Liegt am Boden bei Waschmaschine, Boiler oder im Keller und schlägt sofort Alarm aufs Handy, wenn Wasser austritt.', p: 25, ok: s => has('zigbee') },
+    { id: 'smoke', cat: 'Sensoren', art: 'smoke', n: 'Rauchmelder', d: 'Alarmiert im Raum und zusätzlich auf dem Handy – auch wenn niemand zu Hause ist.', p: 45, ok: s => has('zigbee') },
+    { id: 'taster', cat: 'Bedienen und Heizen', art: 'button', n: 'Funktaster', d: 'Schalter zum Aufkleben, ohne Kabel. Ein Druck startet eine Szene, zum Beispiel «Alles aus» an der Haustür.', p: 25, ok: s => has('zigbee') },
+    { id: 'trv', cat: 'Bedienen und Heizen', art: 'trv', n: 'Heizkörperthermostat', d: 'Ersetzt den Drehknopf am Heizkörper. Heizt nach Zeitplan und dreht automatisch zurück, wenn ein Fenster offen ist.', p: 60, ok: s => has('zigbee') } ],
+    note: s => [has('zigbee') ? '' : 'Smarte Lampen, Sensoren, Funktaster und Thermostate erscheinen hier, sobald Sie im Schritt «Funk» Zigbee wählen.', s.qty.aktor || s.qty.zaehler ? 'Den Einbau übernimmt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Richtpreis nicht enthalten.' : ''].filter(Boolean).join(' ') },
   { id: 'extras', title: 'Extras', text: 'Was Ihr Smart Home zusätzlich können soll.', opts: [
     { id: 'sprache', art: 'mic', n: 'Sprachsteuerung ohne Cloud', d: 'Befehle per Stimme. Ihre Sprache wird bei Ihnen zu Hause verarbeitet und nicht an einen Internetdienst geschickt.', p: 80, ok: s => !isGreen(s), why: 'Sprachsteuerung ohne Cloud: dafür ist der Home Assistant Green zu langsam.' },
     { id: 'fern', art: 'phone', n: 'Zugriff von unterwegs', d: 'Verschlüsselter Zugang vom Handy aus, ohne dass Ihr Heimnetz offen im Internet steht.', p: 60 },
@@ -97,13 +125,14 @@ const group = id => GROUPS.find(g => g.id === id);
 const camMax = () => rec(state) && isPi(state) ? (has('coral') ? 5 : 2) : isGreen(state) ? 4 : 8;
 /* Which steps are visible: each one appears once the one before it is answered. */
 const visible = g => ({ zentrale: true, kam: !!state.zentrale, ki: isPi(state) && rec(state), ram: isPi(state) && !!state.kam, speicher: !!state.kam && (!isPi(state) || !!state.ram), funk: !!state.speicher,
-  wand: !!state.speicher && state.reached >= 1, extras: !!state.speicher && state.reached >= 2, service: !!state.speicher && state.reached >= 3 })[g.id];
+  wand: !!state.speicher && state.reached >= 1, geraete: !!state.speicher && state.reached >= 2, extras: !!state.speicher && state.reached >= 3, service: !!state.speicher && state.reached >= 4 })[g.id];
 
 /* After every change: drop choices that no longer fit. */
 function normalize() {
   if (state.kam && !avail(group('kam')).some(o => o.id === state.kam)) state.kam = 'live';
   const ok = new Set(GROUPS.filter(g => !g.one).flatMap(g => avail(g).map(o => o.id)));
   state.picks = state.picks.filter(p => ok.has(p));
+  for (const g of GROUPS.filter(g => g.qty)) for (const o of g.opts) if (o.ok && !o.ok(state)) delete state.qty[o.id];
   state.cams = Math.min(Math.max(1, state.cams), camMax());
   for (const id of ['ram', 'speicher']) {
     const g = group(id);
@@ -133,11 +162,12 @@ function lines() {
     if (!visible(g)) continue;
     const l = [];
     if (g.cam) { if (state.kam && state.kam !== 'nein') { l.push([state.cams + ' × Kamera', state.cams * g.cam]); if (rec(state)) l.push(['Aufzeichnung', g.opts[2].p]); } }
-    else if (g.qty) { for (const o of g.opts) { const n = state.qty[o.id] || 0; if (n) l.push([n + ' × ' + o.n, n * o.p]); } if (state.qty.shelly) l.push(['Elektroarbeiten', null]); }
+    else if (g.qty) { for (const o of g.opts) { const n = state.qty[o.id] || 0; if (n) l.push([n + ' × ' + o.n, n * o.p]); } }
     else if (g.one) { const o = g.opts.find(o => o.id === state[g.id]); if (o) l.push([o.n, o.p]); }
     else for (const o of g.opts) if (has(o.id)) l.push([o.n, o.p]);
     if (l.length) out.push([g.title, l]);
   }
+  if (state.qty.shelly || state.qty.aktor || state.qty.zaehler) out.push(['Elektroarbeiten', [['Fester Anschluss und Einbau', null]]]);
   return out;
 }
 let fixes = [], shown = new Set();
@@ -147,10 +177,10 @@ function render(scrollTo) {
   const vis = GROUPS.filter(visible);
   $('ksteps').innerHTML = vis.map((g, i) => {
     const a = avail(g), hidden = g.opts.filter(o => !a.includes(o) && o.why);
-    const opts = g.qty ? a.map(o => { const n = state.qty[o.id] || 0; return `<div class="kopt fig q${n ? ' on' : ''}"><span class="kfig">${ART[o.art]}</span><span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${chf(o.p)}</i><span class="kq"><button type="button" id="q-${o.id}-m" data-q="${o.id}" data-d="-1" aria-label="${o.n}: eines weniger"${n ? '' : ' disabled'}>−</button><output>${n}</output><button type="button" id="q-${o.id}-p" data-q="${o.id}" data-d="1" aria-label="${o.n}: eines mehr"${n >= 6 ? ' disabled' : ''}>+</button><em>Stück</em></span></span></div>`; }).join('') : a.map(o => `<label class="kopt${g.one ? '' : ' multi'}${o.art ? ' fig' : ''}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}>${o.art ? `<span class="kfig">${ART[o.art]}</span>` : ''}<span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${o.ab ? 'ab ' : ''}${chf(o.p)}</i></span></label>`).join('');
+    const opts = g.qty ? a.map((o, j) => { const n = state.qty[o.id] || 0; return `${o.cat && (!j || a[j - 1].cat !== o.cat) ? `<h4 class="kcat">${o.cat}</h4>` : ''}<div class="kopt fig q${n ? ' on' : ''}"><span class="kfig">${ART[o.art]}</span><span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${chf(o.p)}</i><span class="kq"><button type="button" id="q-${o.id}-m" data-q="${o.id}" data-d="-1" aria-label="${o.n}: eines weniger"${n ? '' : ' disabled'}>−</button><output>${n}</output><button type="button" id="q-${o.id}-p" data-q="${o.id}" data-d="1" aria-label="${o.n}: eines mehr"${n >= (g.max || 6) ? ' disabled' : ''}>+</button><em>Stück</em></span></span></div>`; }).join('') : a.map(o => `<label class="kopt${g.one ? '' : ' multi'}${o.art ? ' fig' : ''}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}>${o.art ? `<span class="kfig">${ART[o.art]}</span>` : ''}<span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${o.ab ? 'ab ' : ''}${chf(o.p)}</i></span></label>`).join('');
     const cams = g.cam && state.kam && state.kam !== 'nein' ? `<div class="kstep"><button type="button" id="kminus" aria-label="Eine Kamera weniger"${state.cams <= 1 ? ' disabled' : ''}>−</button><output id="kcount">${state.cams}</output><button type="button" id="kplus" aria-label="Eine Kamera mehr"${state.cams >= camMax() ? ' disabled' : ''}>+</button><span>Kameras, je CHF ${g.cam}</span></div>` : '';
     const note = [g.note ? g.note(state) : '', ...hidden.map(o => 'Nicht verfügbar – ' + o.why)].filter(Boolean).map(t => `<p class="kinfo">${t}</p>`).join('');
-    const step = { funk: 1, wand: 2, extras: 3 }[g.id];
+    const step = { funk: 1, wand: 2, geraete: 3, extras: 4 }[g.id];
     const next = step && state.reached < step ? `<button class="btn" type="button" data-next="${step}">Weiter</button>` : '';
     return `<div class="kblock${shown.has(g.id) ? '' : ' kin'}" id="kb-${g.id}"><h3><span>Schritt ${i + 1}</span>${g.title}</h3><p class="kt">${g.text}</p><div class="kopts">${opts}</div>${cams}${note}${next}</div>`;
   }).join('');
@@ -180,7 +210,7 @@ $('ksteps').addEventListener('change', e => {
 $('ksteps').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'kminus') state.cams--; else if (b.id === 'kplus') state.cams++;
-  else if (b.dataset.q) state.qty[b.dataset.q] = Math.min(6, Math.max(0, (state.qty[b.dataset.q] || 0) + +b.dataset.d));
+  else if (b.dataset.q) state.qty[b.dataset.q] = Math.min(GROUPS.find(g => g.qty && g.opts.some(o => o.id === b.dataset.q)).max || 6, Math.max(0, (state.qty[b.dataset.q] || 0) + +b.dataset.d));
   else if (b.dataset.next) state.reached = +b.dataset.next; else return;
   render(!!b.dataset.next);
 });
