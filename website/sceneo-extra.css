@@ -52,13 +52,21 @@
 .kin{animation:kin .4s ease both}
 @keyframes kin{from{opacity:0;transform:translateY(12px)}}
 .kside .btn:disabled{opacity:.4;cursor:default;box-shadow:none}
-.kart{display:block;width:100%;height:88px;margin-bottom:8px}
-.kstep .kart{width:64px;height:44px;margin:0;flex:none}
-.kart .ka{fill:light-dark(#0d4a30,#1f6e4c)}
-.kart .kb{fill:light-dark(#04120b,#123524)}
+/* Karten mit Bild: dunkle Bildfläche oben wie im Kopfbereich der Seite, Illustration darauf. */
+.kbody{display:flex;flex-direction:column;gap:4px;flex:1}
+.kopt.fig{padding:0;overflow:hidden}
+.kopt.fig .kbody{padding:14px 14px 12px}
+.kopt.fig b{padding-right:0}
+.kfig{display:grid;place-items:center;height:128px;background:radial-gradient(circle at 50% 60%,#0f5a3a 0%,#062014 60%,#030d08 100%)}
+.kart{display:block;height:96px;width:auto;max-width:86%;filter:drop-shadow(0 6px 14px rgb(0 0 0/.45))}
+.kopt.fig::after{background:rgb(4 18 11/.55);border-color:rgb(255 255 255/.55)}
+.kopt.fig:has(input:checked)::after{background:#2bffa0;border-color:#2bffa0;box-shadow:inset 0 0 0 3px #04120b}
+.kopt.fig:has(input:checked) .kfig{background:radial-gradient(circle at 50% 60%,#168a58 0%,#0a3322 60%,#04120b 100%)}
+.kart .ka{fill:#1f7a55}
+.kart .kb{fill:#06170f}
 .kart .kc{fill:#2bffa0}
-.kart .kd{fill:light-dark(#b9cac1,#4a6357)}
-.kart .kg{fill:light-dark(#1f9d68,#2bbf82)}
-.kart .kl{fill:light-dark(#dfeee7,#8fb3a2);fill-opacity:.55;stroke:light-dark(#9fbdaf,#b9d6c9);stroke-width:2}
-.kart .kw{fill:light-dark(#ffffff,#dfe7e3);stroke:light-dark(#b9cac1,#4a6357);stroke-width:2}
+.kart .kd{fill:#8fa69b}
+.kart .kg{fill:#2bbf82}
+.kart .kl{fill:#fff;fill-opacity:.2;stroke:#fff;stroke-opacity:.6;stroke-width:2}
+.kart .kw{fill:#f2f7f4}
 .kart .ks{fill:none;stroke:#2bffa0;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
