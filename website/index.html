@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#04120b">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22bg%22%20gradientUnits%3D%22userSpaceOnUse%22%20cx%3D%2232.0%22%20cy%3D%2232.0%22%20r%3D%2245.3%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230d4a30%22/%3E%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%2304120b%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23020806%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22url%28%23bg%29%22/%3E%3Crect%20x%3D%224.00%22%20y%3D%2216.50%22%20width%3D%2256.00%22%20height%3D%2231.00%22%20rx%3D%2215.50%22%20fill%3D%22%232bffa0%22/%3E%0A%3Ccircle%20cx%3D%2244.50%22%20cy%3D%2232.00%22%20r%3D%2211.47%22%20fill%3D%22%23ffffff%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<title>Sceneo – Smart Home mit Home Assistant</title>
+<meta name="claude:search" content="Webseite von Sceneo, einem Zweierteam für Home Assistant aus der Schweiz: Einrichtung vor Ort, Installation von Sensoren und Geräten, Dashboards, Automationen und Fernbetreuung. Besucher sehen ein illustriertes Haus mit Solardach, die Leistungen, den Ablauf, geplante Anleitungen, empfohlene Ausrüstung und können ihre Wünsche für eine Anfrage zusammenstellen. Dunkelgrüner Kopfbereich mit leuchtendem Schalter-Logo, darunter helle Abschnitte mit grünen Akzenten; auch Dienstleistungsseite oder Smart-Home-Service.">
+<link rel="stylesheet" href="sceneo-extra.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#030a06);--ink:light-dark(#0a1510,#eafff4);--muted:light-dark(#4a5d54,#9fbfb0);--sky:#04120b;--sky2:#020806;--card:light-dark(#f1f7f4,#0a1d14);--line:light-dark(#d5e6dd,#1d3d2d);--sun:#2bffa0;--teal:light-dark(#00a866,#2bffa0);--warn:light-dark(#b42318,#ff8a7e);--wall:light-dark(#ffffff,#dfe7f1);--grass:light-dark(#3d9a68,#1f5a40);--glow:radial-gradient(circle at 78% 30%,#0d4a30 0%,#04120b 55%,#020806 100%)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+.sub{color:var(--muted);margin:8px 0 0;max-width:42em}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;background:var(--sun);color:#04120b;box-shadow:0 0 18px rgb(43 255 160/.35);font-weight:600;text-decoration:none;border:0;font-size:16px;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.hero{background:var(--glow);color:#fff;padding-bottom:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;color:#fff;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:800;font-size:22px;letter-spacing:-.01em;text-decoration:none}
+.brand svg.logo{height:30px;width:auto;overflow:visible;flex:none}
+.brand small{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:13px;opacity:.75;letter-spacing:0;padding-left:12px;border-left:1px solid rgb(255 255 255/.25)}
+nav.scroll{display:flex;gap:6px}
+nav a{flex:none;padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;background:rgb(255 255 255/.14)}
+nav a:hover,nav a:focus-visible{background:rgb(255 255 255/.28);outline:none}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:end;margin-top:28px}
+@media(min-width:860px){.heroGrid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.hero h1{font-size:clamp(34px,5.6vw,52px);font-weight:800}
+.lead{font-size:clamp(17px,2vw,19px);max-width:34em;margin:14px 0 20px;color:rgb(255 255 255/.92)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+.btn.ghost{background:rgb(255 255 255/.16);color:#fff}
+.scene{display:block;width:100%;height:auto}
+.flow{stroke-dasharray:6 12;animation:run 1.6s linear infinite}
+@keyframes run{to{stroke-dashoffset:-36}}
+</style>
+<header class="hero band">
+ <div class="wrap">
+  <div class="top">
+   <a class="brand" href="#start" aria-label="Sceneo, Startseite"><svg class="logo" viewBox="2.5 -58.1 388.5 62.0" aria-hidden="true"><defs><filter id="lgGlow" x="-60%" y="-120%" width="220%" height="340%"><feGaussianBlur stdDeviation="9"/></filter></defs><path d="M27.6 1.4Q17.9 1.4 11.7 -2.8Q5.5 -7 4.2 -14.8L15.8 -17.8Q16.5 -14.3 18.1 -12.3Q19.8 -10.3 22.2 -9.4Q24.7 -8.6 27.6 -8.6Q32 -8.6 34.1 -10.2Q36.2 -11.7 36.2 -14Q36.2 -16.3 34.2 -17.6Q32.2 -18.8 27.8 -19.6L25 -20.1Q19.8 -21.1 15.5 -22.9Q11.2 -24.6 8.6 -27.7Q6 -30.8 6 -35.7Q6 -43.1 11.4 -47Q16.8 -51 25.6 -51Q33.9 -51 39.4 -47.3Q44.9 -43.6 46.6 -37.6L34.9 -34Q34.1 -37.8 31.7 -39.4Q29.2 -41 25.6 -41Q22 -41 20.1 -39.8Q18.2 -38.5 18.2 -36.3Q18.2 -33.9 20.2 -32.8Q22.2 -31.6 25.6 -31L28.4 -30.5Q34 -29.5 38.5 -27.9Q43.1 -26.2 45.8 -23.2Q48.4 -20.1 48.4 -14.9Q48.4 -7.1 42.8 -2.9Q37.1 1.4 27.6 1.4Z M79.7 1.4Q72.5 1.4 66.7 -1.6Q60.8 -4.6 57.4 -10.3Q54 -16 54 -24.1V-25.5Q54 -33.6 57.4 -39.3Q60.8 -45 66.7 -48Q72.5 -51 79.7 -51Q86.8 -51 91.9 -48.5Q97 -46 100.2 -41.7Q103.3 -37.3 104.3 -31.8L92.1 -29.2Q91.7 -32.2 90.3 -34.6Q88.9 -37 86.4 -38.4Q83.8 -39.8 80 -39.8Q76.2 -39.8 73.2 -38.2Q70.1 -36.5 68.4 -33.2Q66.6 -30 66.6 -25.3V-24.3Q66.6 -19.6 68.4 -16.4Q70.1 -13.1 73.2 -11.5Q76.2 -9.8 80 -9.8Q85.7 -9.8 88.7 -12.8Q91.6 -15.7 92.4 -20.5L104.6 -17.6Q103.3 -12.3 100.2 -8Q97 -3.6 91.9 -1.1Q86.8 1.4 79.7 1.4Z M134.6 1.4Q127.2 1.4 121.6 -1.8Q115.9 -4.9 112.8 -10.7Q109.6 -16.4 109.6 -24.2V-25.4Q109.6 -33.2 112.7 -39Q115.8 -44.7 121.4 -47.9Q127 -51 134.4 -51Q141.7 -51 147.1 -47.8Q152.5 -44.5 155.5 -38.8Q158.5 -33 158.5 -25.4V-21.1H122.4Q122.6 -16 126.2 -12.8Q129.8 -9.6 135 -9.6Q140.3 -9.6 142.8 -11.9Q145.3 -14.2 146.6 -17L156.9 -11.6Q155.5 -9 152.8 -6Q150.2 -2.9 145.8 -0.8Q141.4 1.4 134.6 1.4ZM122.5 -30.5H145.7Q145.3 -34.8 142.2 -37.4Q139.2 -40 134.3 -40Q129.2 -40 126.2 -37.4Q123.2 -34.8 122.5 -30.5Z M166.7 0V-49.6H179.1V-43.1H180.9Q182.1 -45.7 185.4 -48.1Q188.7 -50.4 195.4 -50.4Q201.2 -50.4 205.5 -47.8Q209.9 -45.1 212.3 -40.5Q214.7 -35.8 214.7 -29.6V0H202.1V-28.6Q202.1 -34.2 199.3 -37Q196.6 -39.8 191.5 -39.8Q185.7 -39.8 182.5 -36Q179.3 -32.1 179.3 -25.2V0Z M247.9 1.4Q240.5 1.4 234.8 -1.8Q229.2 -4.9 226 -10.7Q222.9 -16.4 222.9 -24.2V-25.4Q222.9 -33.2 226 -39Q229.1 -44.7 234.7 -47.9Q240.3 -51 247.7 -51Q255 -51 260.4 -47.8Q265.8 -44.5 268.8 -38.8Q271.8 -33 271.8 -25.4V-21.1H235.7Q235.9 -16 239.5 -12.8Q243.1 -9.6 248.3 -9.6Q253.6 -9.6 256.1 -11.9Q258.6 -14.2 259.9 -17L270.2 -11.6Q268.8 -9 266.1 -6Q263.5 -2.9 259.1 -0.8Q254.7 1.4 247.9 1.4ZM235.8 -30.5H259Q258.6 -34.8 255.5 -37.4Q252.5 -40 247.6 -40Q242.5 -40 239.5 -37.4Q236.5 -34.8 235.8 -30.5Z" fill="currentColor"/><rect x="283.0" y="-57.1" width="107.0" height="59.0" rx="29.5" fill="#2bffa0" opacity=".7" filter="url(#lgGlow)"/><rect x="283.0" y="-57.1" width="107.0" height="59.0" rx="29.5" fill="#2bffa0"/><circle cx="360.5" cy="-27.6" r="22.4" fill="#fff"/></svg><small>Smart Home mit Home Assistant</small></a>
+   <nav class="scroll" aria-label="Bereiche">
+    <a href="#leistungen">Leistungen</a><a href="#modell">3D-Modell</a><a href="#konfigurator">Konfigurator</a><a href="#ablauf">Ablauf</a><a href="#fern">Fernbetreuung</a><a href="#anleitungen">Anleitungen</a><a href="#ausruestung">Ausrüstung</a><a href="#kontakt">Kontakt</a>
+   </nav>
+  </div>
+  <div class="heroGrid" id="start">
+   <div>
+    <h1>Ihr Smart Home, eingerichtet und betreut</h1>
+    <p class="lead">Wir sind Sceneo, ein Zweierteam für Home Assistant. Wir kommen zu Ihnen, richten alles ein, installieren Sensoren und Geräte und setzen danach Ihre Wünsche auf Wunsch aus der Ferne um.</p>
+    <div class="cta"><a class="btn" href="#kontakt">Termin anfragen</a><a class="btn ghost" href="#leistungen">Leistungen ansehen</a></div>
+   </div>
+   <svg class="scene" viewBox="0 0 640 440" role="img" aria-label="Haus mit Solardach und Zentrale, verbunden mit Boiler, Wärmepumpe, Speicher, E-Auto und einem Tablet für die Fernbetreuung">
+    <circle cx="96" cy="84" r="58" fill="#ffc531" opacity=".22"/>
+    <circle cx="96" cy="84" r="38" fill="#ffc531"/>
+    <g stroke="#ffc531" stroke-width="6" stroke-linecap="round"><path d="M96 22v-12M96 146v12M34 84H22M158 84h12M52 40l-9-9M140 128l9 9M52 128l-9 9M140 40l9-9"/></g>
+    <path d="M0 362 C150 330 420 340 640 352 V440 H0Z" fill="var(--grass)"/>
+    <path d="M0 380 C200 360 440 372 640 384 V440 H0Z" fill="#000" opacity=".12"/>
+    <path class="flow" d="M436 146 C476 118 520 104 552 100" fill="none" stroke="#2bffa0" stroke-width="5" stroke-linecap="round"/>
+    <rect x="552" y="44" width="66" height="96" rx="11" fill="#0f2a44"/>
+    <rect x="559" y="52" width="52" height="78" rx="6" fill="#16365e"/>
+    <path d="M572 112v-18l13-11 13 11v18z" fill="none" stroke="#2bffa0" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="566" y="60" width="38" height="8" rx="3" fill="#ffc531"/>
+    <text x="540" y="92" text-anchor="end" font-size="24" font-weight="700" fill="#fff" font-family="Inter Tight,Inter,sans-serif">Fernbetreuung</text>
+    <ellipse cx="362" cy="366" rx="132" ry="10" fill="#000" opacity=".18"/>
+    <rect x="262" y="226" width="200" height="140" fill="var(--wall)"/>
+    <rect x="440" y="226" width="22" height="140" fill="#000" opacity=".1"/>
+    <path d="M240 228 H484 L458 140 H266Z" fill="#2c3852"/>
+    <path d="M262 218 H462 L442 150 H282Z" fill="#1c5aa8"/>
+    <g stroke="#9cc3f5" stroke-width="2.4" opacity=".75"><path d="M302 218 318 150M342 218 354 150M382 218 390 150M422 218 426 150M272 184H452"/></g>
+    <path d="M300 218 H330 L352 150 H322Z" fill="#fff" opacity=".22"/>
+    <text x="362" y="194" text-anchor="middle" font-size="24" font-weight="700" fill="#fff" font-family="Inter Tight,Inter,sans-serif">PV</text>
+    <rect x="292" y="258" width="56" height="56" rx="14" fill="#0f2a44"/>
+    <path d="M306 300v-18l14-12 14 12v18z" fill="none" stroke="#2bffa0" stroke-width="4" stroke-linejoin="round"/>
+    <text x="358" y="294" font-size="24" font-weight="700" fill="#0f1b2d" font-family="Inter Tight,Inter,sans-serif">Zentrale</text>
+    <rect x="400" y="312" width="34" height="54" rx="4" fill="#8a6448"/>
+    <g fill="none" stroke="#ffc531" stroke-width="5" stroke-linecap="round">
+     <path class="flow" d="M362 214 V240 H320 V258"/>
+     <path class="flow" d="M292 300 H230 V310"/>
+     <path class="flow" d="M292 314 C250 390 150 392 120 372"/>
+     <path class="flow" d="M348 340 C420 392 480 380 512 346"/>
+     <path class="flow" d="M462 338 C520 330 560 340 578 352"/>
+    </g>
+    <rect x="198" y="248" width="56" height="112" rx="28" fill="#f97316"/>
+    <rect x="198" y="248" width="56" height="54" rx="28" fill="#ff9a4a"/>
+    <rect x="208" y="262" width="8" height="84" rx="4" fill="#fff" opacity=".3"/>
+    <text x="226" y="236" text-anchor="middle" font-size="24" font-weight="700" fill="#fff" font-family="Inter Tight,Inter,sans-serif">Boiler</text>
+    <rect x="28" y="318" width="112" height="62" rx="8" fill="var(--wall)"/>
+    <circle cx="62" cy="349" r="22" fill="#2c3852"/>
+    <path d="M62 349c-2-14 10-18 14-12M62 349c14-2 18 10 12 14M62 349c2 14-10 18-14 12M62 349c-14 2-18-10-12-14" fill="none" stroke="#2bffa0" stroke-width="5" stroke-linecap="round"/>
+    <path d="M96 334h32M96 346h32M96 358h32" stroke="#9aa8bd" stroke-width="5" stroke-linecap="round"/>
+    <text x="84" y="306" text-anchor="middle" font-size="24" font-weight="700" fill="#fff" font-family="Inter Tight,Inter,sans-serif">Wärmepumpe</text>
+    <rect x="490" y="290" width="46" height="72" rx="8" fill="var(--wall)"/>
+    <rect x="497" y="318" width="32" height="38" rx="4" fill="#2bffa0"/>
+    <rect x="504" y="284" width="18" height="8" rx="2" fill="var(--wall)"/>
+    <text x="513" y="276" text-anchor="middle" font-size="24" font-weight="700" fill="#fff" font-family="Inter Tight,Inter,sans-serif">Speicher</text>
+    <path d="M552 392 v-22 q0-10 10-12 l10-16 q4-6 12-6 h26 q8 0 12 6 l10 16 q8 2 8 12 v22z" fill="var(--wall)"/>
+    <path d="M578 358 l8-12 h18 l6 12z" fill="#2c4a73"/>
+    <circle cx="570" cy="394" r="10" fill="#1a2233"/><circle cx="620" cy="394" r="10" fill="#1a2233"/>
+    <text x="596" y="330" text-anchor="middle" font-size="24" font-weight="700" fill="#fff" font-family="Inter Tight,Inter,sans-serif">E-Auto</text>
+   </svg>
+  </div>
+ </div>
+</header>
+
+<style>
+.svc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:20px}
+.svc article{background:var(--card);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.svc svg{width:44px;height:44px}
+.svc h3{font-size:22px}
+.svc p{margin:0;color:var(--muted)}
+.svc small{font-size:14px;color:var(--warn);font-weight:600}
+</style>
+<section class="band" id="leistungen">
+ <div class="wrap">
+  <h2>Was wir für Sie machen</h2>
+  <p class="sub">Vom ersten Sensor bis zum fertigen Wandpanel: Wir richten Home Assistant so ein, dass es im Alltag einfach funktioniert.</p>
+  <div class="svc" id="svc"></div>
+ </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:20px}
+.step{background:var(--card);border-radius:16px;padding:18px;display:flex;gap:14px;align-items:flex-start}
+.step span{flex:none;width:40px;height:40px;border-radius:50%;background:var(--sun);color:#04120b;display:grid;place-items:center;font:800 20px "Inter Tight",Inter,sans-serif}
+.step h3{font-size:20px;margin-bottom:4px}
+.step p{margin:0;color:var(--muted);font-size:15px}
+</style>
+<section class="band" id="modell" style="padding-top:0"></section>
+<section class="band" id="ablauf" style="padding-top:0">
+ <div class="wrap">
+  <h2>So läuft es ab</h2>
+  <div class="steps">
+   <div class="step"><span>1</span><div><h3>Wünsche klären</h3><p>Sie schicken uns Ihre Wünsche. Wir melden uns mit einem Vorschlag und einem Termin.</p></div></div>
+   <div class="step"><span>2</span><div><h3>Termin vor Ort</h3><p>Wir richten Home Assistant ein, installieren Sensoren und Geräte und binden alles ein.</p></div></div>
+   <div class="step"><span>3</span><div><h3>Fernverbindung</h3><p>Mit Ihrer Zustimmung richten wir einen sicheren Fernzugang ein.</p></div></div>
+   <div class="step"><span>4</span><div><h3>Betreuung</h3><p>Neue Automationen, Dashboards oder Geräte setzen wir danach aus der Ferne um.</p></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.fern{background:var(--sky);color:#fff}
+.fern .sub{color:rgb(255 255 255/.85)}
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:18px}
+.trust div{background:rgb(255 255 255/.1);border-radius:16px;padding:18px}
+.trust h3{font-size:20px;margin-bottom:6px;color:var(--sun)}
+.trust p{margin:0;color:rgb(255 255 255/.9);font-size:15px}
+</style>
+<section class="band fern" id="fern">
+ <div class="wrap">
+  <h2>Fernbetreuung, sicher und auf Ihren Wunsch</h2>
+  <p class="sub">Viele Wünsche lassen sich ohne zweiten Termin umsetzen: eine neue Automation, ein angepasstes Dashboard, ein zusätzlicher Sensor.</p>
+  <div class="trust">
+   <div><h3>Nur mit Zustimmung</h3><p>Der Zugang läuft über ein eigenes Benutzerkonto für uns. Sie können es jederzeit sperren.</p></div>
+   <div><h3>Verschlüsselt</h3><p>Die Verbindung zu Ihrem Home Assistant ist verschlüsselt, zum Beispiel über Home Assistant Cloud oder ein VPN.</p></div>
+   <div><h3>Backup vor jeder Änderung</h3><p>Vor jedem Eingriff sichern wir Ihre Konfiguration, damit sich alles zurücksetzen lässt.</p></div>
+   <div><h3>Nachvollziehbar</h3><p>Sie bekommen nach jedem Eingriff eine kurze Notiz, was wir geändert haben.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.guides{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:18px}
+.guides div{border:1px solid var(--line);border-radius:16px;padding:18px}
+.guides h3{font-size:19px;margin-bottom:6px}
+.guides p{margin:0;color:var(--muted);font-size:15px}
+.soon{display:inline-block;margin-top:10px;font-size:13px;font-weight:600;color:var(--teal)}
+</style>
+<section class="band" id="anleitungen">
+ <div class="wrap">
+  <h2>Anleitungen für Home Assistant</h2>
+  <p class="sub">Für alle, die selbst weiterbauen möchten: Schritt-für-Schritt-Anleitungen und kurze Videos.</p>
+  <div class="guides">
+   <div><h3>Erste Schritte mit Home Assistant</h3><p>Installation, Räume, Benutzer und die wichtigsten Einstellungen.</p><span class="soon">Erscheint bald</span></div>
+   <div><h3>Dashboard fürs Wandpanel</h3><p>Ein übersichtliches Dashboard für Tablet oder Wanddisplay bauen.</p><span class="soon">Erscheint bald</span></div>
+   <div><h3>Solarüberschuss nutzen</h3><p>Geräte automatisch einschalten, wenn die Solaranlage mehr liefert als das Haus braucht.</p><span class="soon">Erscheint bald</span></div>
+   <div><h3>Zigbee-Sensoren einbinden</h3><p>Temperatur, Türkontakte und Bewegungsmelder richtig anlernen und benennen.</p><span class="soon">Erscheint bald</span></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.ad{background:var(--card);border-radius:14px;padding:12px 16px;font-size:15px;margin-top:14px;max-width:46em}
+.ad b{color:var(--warn)}
+.cat{margin-top:34px;scroll-margin-top:20px}
+.cat h3.ch{display:flex;align-items:center;gap:12px;font-size:24px}
+.cat h3.ch svg{width:36px;height:36px;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.card{background:var(--card);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.card h4{font:700 21px/1.1 "Inter Tight",Inter,sans-serif;margin:0}
+.card p{margin:0;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.tag.w{color:var(--warn);border-color:currentColor}
+.card .btn{margin-top:auto;align-self:flex-start}
+</style>
+<section class="band" id="ausruestung" style="padding-top:0">
+ <div class="wrap">
+  <h2>Ausrüstung, die wir empfehlen</h2>
+  <p class="ad"><b>Werbung:</b> Die Links in diesem Abschnitt sind Partnerlinks. Kaufen Sie darüber ein, erhalten wir eine kleine Provision. Am Preis ändert sich für Sie nichts.</p>
+  <div id="list"></div>
+ </div>
+</section>
+
+<style>
+.ch2{background:var(--card)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:18px}
+.note{background:var(--bg);border-radius:16px;padding:18px}
+.note h3{font-size:19px;margin-bottom:6px}
+.note p{margin:0;color:var(--muted);font-size:15px}
+</style>
+<section class="band ch2" id="schweiz">
+ <div class="wrap">
+  <h2>Gut zu wissen in der Schweiz</h2>
+  <div class="notes">
+   <div class="note"><h3>Feste Installation</h3><p>Arbeiten an der festen 230-V-Installation braucht in der Schweiz eine Installationsbewilligung des ESTI. Solche Arbeiten führt bei uns eine bewilligte Fachperson aus.</p></div>
+   <div class="note"><h3>Schweizer Stecker</h3><p>Zwischenstecker brauchen die Schweizer Variante. Ausländische Stecker sind hier nicht zulässig.</p></div>
+   <div class="note"><h3>Steckersolar bis 600 W</h3><p>Der Wechselrichter darf höchstens 600 W liefern, die Anlage wird dem Netzbetreiber gemeldet, und ein Fehlerstromschutz vom Typ B ist Pflicht.</p></div>
+   <div class="note"><h3>Ab 2027 zählt der Mittag</h3><p>Netzbetreiber dürfen Solarstrom nach dem Marktpreis beim Einspeisen vergüten. Selbst nutzen lohnt sich damit noch mehr.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.contact{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:20px}
+@media(min-width:860px){.contact{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
+legend{font-weight:600;margin-bottom:8px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--card);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--teal)}
+label.f{display:block;font-weight:600;margin:16px 0 6px}
+input.t,textarea{width:100%;font:16px/1.4 Inter,system-ui,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.out{background:var(--card);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.out textarea{min-height:200px}
+.msg{font-size:14px;color:var(--teal);min-height:1.4em;margin:0}
+.info{font-size:15px;color:var(--muted);margin:0}
+</style>
+<section class="band" id="konfigurator"></section>
+<section class="band" id="kontakt" style="padding-top:0">
+ <div class="wrap">
+  <h2>Wünsche zusammenstellen und Termin anfragen</h2>
+  <p class="sub">Kreuzen Sie an, was Sie interessiert. Daraus entsteht eine fertige Nachricht, die Sie uns per E-Mail oder Nachricht schicken können.</p>
+  <div class="contact">
+   <form id="f" novalidate>
+    <fieldset>
+     <legend>Was wünschen Sie sich?</legend>
+     <label class="chk"><input type="checkbox" id="w1" value="Home Assistant einrichten">Home Assistant einrichten</label>
+     <label class="chk"><input type="checkbox" id="w2" value="Sensoren installieren und einbinden">Sensoren installieren</label>
+     <label class="chk"><input type="checkbox" id="w3" value="Dashboard für Handy, Tablet oder Wandpanel">Dashboard erstellen</label>
+     <label class="chk"><input type="checkbox" id="w4" value="Automationen (Licht, Heizung, Benachrichtigungen)">Automationen</label>
+     <label class="chk"><input type="checkbox" id="w5" value="Solarüberschuss nutzen (Boiler, Wärmepumpe, E-Auto)">Solarüberschuss nutzen</label>
+     <label class="chk"><input type="checkbox" id="w6" value="Fernbetreuung einrichten">Fernbetreuung</label>
+    </fieldset>
+    <label class="f" for="ort">Ort oder PLZ</label>
+    <input class="t" id="ort" autocomplete="postal-code">
+    <label class="f" for="termin">Wunschtermin</label>
+    <input class="t" id="termin" placeholder="z. B. Samstagvormittag">
+    <label class="f" for="bem">Was soll Ihr Smart Home können?</label>
+    <textarea id="bem" rows="4"></textarea>
+   </form>
+   <div class="out">
+    <h3 style="font-size:22px">Ihre Anfrage</h3>
+    <textarea id="txt" readonly aria-label="Fertige Anfrage"></textarea>
+    <button class="btn" id="copy" type="button">Anfrage kopieren</button>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <p class="info"><b>E-Mail:</b> <a href="mailto:info@sceneo.ch">info@sceneo.ch</a><br><b>Telefon:</b> bitte ergänzen</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+footer{font-size:14px;color:var(--muted)}
+footer .wrap{display:grid;gap:10px}
+footer b{color:var(--ink)}
+</style>
+<footer class="band">
+ <div class="wrap">
+  <p><b>Sceneo</b> ist ein Zweierteam aus der Schweiz für Home Assistant und Smart Home.</p>
+  <p><b>Folgen Sie uns:</b> @sceneo.ch auf YouTube, TikTok und Instagram · <a href="https://sceneo.ch">sceneo.ch</a></p>
+  <p><b>Impressum:</b> Sceneo, Adresse bitte ergänzen · E-Mail: info@sceneo.ch</p>
+  <p>Angaben ohne Gewähr, Stand Dezember 2026. Preise und Verfügbarkeit der Produkte sehen Sie beim jeweiligen Shop.</p>
+ </div>
+</footer>
+
+<script>
+{
+const I={
+ vorort:'<svg viewBox="0 0 44 44"><rect x="6" y="14" width="32" height="24" rx="4" fill="#0d4a30"/><path d="M4 16 22 4l18 12" fill="none" stroke="#2bffa0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 38V27h12v11" fill="#2bffa0"/></svg>',
+ sensor:'<svg viewBox="0 0 44 44"><circle cx="22" cy="25" r="13" fill="#0d4a30"/><circle cx="22" cy="25" r="5" fill="#2bffa0"/><path d="M9 12a18 18 0 0 1 26 0M14 17a11 11 0 0 1 16 0" fill="none" stroke="#2bffa0" stroke-width="3" stroke-linecap="round"/></svg>',
+ dash:'<svg viewBox="0 0 44 44"><rect x="4" y="7" width="36" height="28" rx="5" fill="#04120b"/><rect x="9" y="12" width="12" height="9" rx="2" fill="#2bffa0"/><rect x="23" y="12" width="12" height="9" rx="2" fill="#2bffa0"/><rect x="9" y="23" width="26" height="7" rx="2" fill="#0d4a30"/><path d="M16 39h12" stroke="#04120b" stroke-width="4" stroke-linecap="round"/></svg>',
+ auto:'<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="17" fill="#0d4a30"/><path d="M22 12v10l7 5" fill="none" stroke="#2bffa0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ fern:'<svg viewBox="0 0 44 44"><rect x="12" y="4" width="20" height="36" rx="5" fill="#04120b"/><path d="M17 30v-8l5-4 5 4v8z" fill="none" stroke="#2bffa0" stroke-width="3" stroke-linejoin="round"/><circle cx="22" cy="10" r="2" fill="#2bffa0"/></svg>',
+ guide:'<svg viewBox="0 0 44 44"><path d="M6 8h13a5 5 0 0 1 3 1v28a5 5 0 0 0-3-1H6z" fill="#0d4a30"/><path d="M38 8H25a5 5 0 0 0-3 1v28a5 5 0 0 1 3-1h13z" fill="#2bffa0"/><path d="M10 15h7M10 21h7M27 15h7M27 21h7" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>'
+};
+const svc=[
+ {i:'vorort',h:'Einrichtung vor Ort',p:'Wir installieren Home Assistant, verbinden Ihre Geräte und bauen ein stabiles Funknetz mit WLAN oder Zigbee auf.'},
+ {i:'sensor',h:'Sensoren und Geräte',p:'Temperatur, Fenster, Bewegung, Wasser, Energiezähler: Wir montieren die Geräte und binden sie sauber ein.',n:'Arbeiten an der festen 230-V-Installation übernimmt eine bewilligte Fachperson.'},
+ {i:'dash',h:'Dashboards',p:'Übersichtliche Oberflächen für Handy, Tablet oder Wandpanel, abgestimmt auf Ihren Alltag.'},
+ {i:'auto',h:'Automationen',p:'Licht, Heizung, Boiler mit Solarüberschuss, Benachrichtigungen: Ihr Zuhause reagiert von selbst.'},
+ {i:'fern',h:'Fernbetreuung',p:'Neue Wünsche, Updates und Anpassungen erledigen wir aus der Ferne, ohne dass Sie auf einen Termin warten.'},
+ {i:'guide',h:'Anleitungen',p:'Schritt-für-Schritt-Anleitungen und Videos, damit Sie selbst weiterbauen können.'}
+];
+document.getElementById('svc').innerHTML=svc.map(s=>`<article>${I[s.i]}<h3>${s.h}</h3><p>${s.p}</p>${s.n?`<small>${s.n}</small>`:''}</article>`).join('');
+
+/* Partnerlinks: hier die url-Felder durch Ihre Partnerlinks ersetzen. */
+const icons={
+ messen:'<svg viewBox="0 0 40 40"><rect x="6" y="4" width="28" height="32" rx="6" fill="#0d4a30"/><path d="M12 24a8 8 0 0 1 16 0" fill="none" stroke="#2bffa0" stroke-width="3"/><path d="M20 24l5-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+ steuern:'<svg viewBox="0 0 40 40"><rect x="10" y="4" width="20" height="32" rx="4" fill="#0d4a30"/><rect x="14" y="10" width="12" height="8" rx="2" fill="#2bffa0"/><circle cx="20" cy="27" r="4" fill="#2bffa0"/></svg>',
+ zentrale:'<svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="9" fill="#04120b"/><path d="M12 30V20l8-7 8 7v10z" fill="none" stroke="#2bffa0" stroke-width="3" stroke-linejoin="round"/></svg>',
+ speicher:'<svg viewBox="0 0 40 40"><rect x="9" y="8" width="22" height="28" rx="4" fill="#0d4a30"/><rect x="15" y="4" width="10" height="5" rx="1" fill="#0d4a30"/><rect x="13" y="18" width="14" height="14" rx="2" fill="#2bffa0"/></svg>',
+ sensoren:'<svg viewBox="0 0 40 40"><circle cx="20" cy="22" r="12" fill="#0d4a30"/><circle cx="20" cy="22" r="4" fill="#2bffa0"/><path d="M8 10a17 17 0 0 1 24 0M12 14a11 11 0 0 1 16 0" fill="none" stroke="#2bffa0" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+const cats=[
+ {id:'messen',name:'Energie messen',items:[
+  {n:'Shelly Pro 3EM',d:'Dreiphasiger Energiezähler für den Verteiler. Er misst Einspeisung und Bezug in Echtzeit und ist die Grundlage für jede Überschusssteuerung.',t:['Hutschiene','Home Assistant'],w:['Einbau durch bewilligte Fachperson'],url:'https://www.shelly.com'},
+  {n:'Shelly EM Gen4',d:'Energiezähler mit Stromklemme, die induktiv misst. Er unterstützt Matter und passt, wenn nur ein Stromkreis gemessen werden soll.',t:['Matter','Stromklemme'],w:['Einbau durch bewilligte Fachperson'],url:'https://www.shelly.com'}
+ ]},
+ {id:'steuern',name:'Steuern',items:[
+  {n:'Shelly Pro 1PM 40A Gen4',d:'Schaltaktor mit Leistungsmessung für die Hutschiene. Damit lassen sich zum Beispiel Boiler oder Wärmepumpe bei Überschuss schalten.',t:['Hutschiene','Matter'],w:['Einbau durch bewilligte Fachperson'],url:'https://www.shelly.com'},
+  {n:'Shelly Plug M Gen3',d:'Zwischenstecker mit Messung für Geräte bis 13 A. Damit starten Waschmaschine oder Geschirrspüler mittags automatisch.',t:['Ohne Installation'],w:['Auf CH-Stecker achten'],url:'https://www.shelly.com'}
+ ]},
+ {id:'zentrale',name:'Zentrale',items:[
+  {n:'Home Assistant Green',d:'Fertiger kleiner Server für Home Assistant. Messwerte, Automationen und Dashboards laufen hier lokal zusammen.',t:['Lokal','Einsteigerfreundlich'],w:[],url:'https://www.home-assistant.io'},
+  {n:'Shelly Wall Display X1i',d:'Wandpanel für die zentrale Bedienung. Eigene Home-Assistant-Dashboards lassen sich direkt darauf anzeigen.',t:['Wandmontage','Home Assistant'],w:['Einbau durch bewilligte Fachperson'],url:'https://www.shelly.com'}
+ ]},
+ {id:'speicher',name:'Speicher und Solar',items:[
+  {n:'Anker SOLIX Solarbank',d:'Batteriespeicher für Steckersolar. Er hebt den Mittagsstrom für den Abend auf, statt ihn günstig einzuspeisen.',t:['Steckersolar'],w:['In der Schweiz max. 600 W'],url:'https://www.ankersolix.com'}
+ ]},
+ {id:'sensoren',name:'Zigbee und Sensoren',items:[
+  {n:'Sonoff Zigbee-Stick und Sensoren',d:'Günstiger Einstieg in Zigbee für Home Assistant: Temperatur, Türkontakte und Bewegung ohne WLAN-Last.',t:['Zigbee','Batterie'],w:[],url:'https://sonoff.tech'}
+ ]}
+];
+document.getElementById('list').innerHTML=cats.map(c=>`<div class="cat"><h3 class="ch">${icons[c.id]}${c.name}</h3><div class="grid">${c.items.map(i=>`<article class="card"><h4>${i.n}</h4><p>${i.d}</p><div class="tags">${i.t.map(x=>`<span class="tag">${x}</span>`).join('')}${i.w.map(x=>`<span class="tag w">${x}</span>`).join('')}</div><a class="btn" href="${i.url}" target="_blank" rel="noopener sponsored">Ansehen <span aria-hidden="true">→</span></a></article>`).join('')}</div></div>`).join('');
+
+const f=document.getElementById('f'),txt=document.getElementById('txt'),msg=document.getElementById('msg');
+const v=id=>document.getElementById(id).value.trim();
+function build(){
+ const w=[...f.querySelectorAll('input[type=checkbox]:checked')].map(x=>'- '+x.value);
+ let t='Grüezi Sceneo-Team\n\nWir interessieren uns für ein Smart Home mit Home Assistant.\n';
+ t+=w.length?'\nUnsere Wünsche:\n'+w.join('\n')+'\n':'\nUnsere Wünsche: (bitte oben ankreuzen)\n';
+ if(window.sceneoKonfigText)t+='\nUnsere Zusammenstellung:\n'+window.sceneoKonfigText+'\n';
+ if(v('bem'))t+='\nDetails:\n'+v('bem')+'\n';
+ if(v('ort'))t+='\nOrt: '+v('ort');
+ if(v('termin'))t+='\nWunschtermin: '+v('termin');
+ t+='\n\nFreundliche Grüsse';
+ txt.value=t;
+}
+f.addEventListener('input',build);f.addEventListener('change',build);
+f.addEventListener('submit',e=>e.preventDefault());
+document.getElementById('copy').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(txt.value);msg.textContent='Kopiert. Fügen Sie die Anfrage in Ihre E-Mail oder Nachricht ein.'}
+ catch(e){txt.focus();txt.select();msg.textContent='Text ist markiert. Kopieren Sie ihn mit Strg+C oder lange drücken.'}
+});
+build();
+}
+</script>
+<script src="sceneo-extra.js"></script>
+</body>
+</html>
