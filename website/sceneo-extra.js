@@ -74,7 +74,7 @@ const GROUPS = [
     { id: 'shelly', art: 'walld', n: 'Shelly Wall Display X2i', d: 'Kleines Touch-Display, das fest in der Wand sitzt. Es kann anstelle eines Lichtschalters montiert werden und braucht einen festen Stromanschluss (230 V). Preis pro Gerät.', p: 180 },
     { id: 'ipadset', art: 'mount', n: 'Ihr altes iPad an die Wand', d: 'Sie haben noch ein iPad, das Sie nicht mehr brauchen? Sie erhalten von uns Wandhalterung, Netzteil und Kabel. Preis ohne iPad.', p: 100 },
     { id: 'ipadneu', art: 'tablet', n: 'iPad mit Wandhalterung', d: 'Wir liefern das iPad gleich mit: iPad, Wandhalterung, Netzteil und Kabel als Paket.', p: 380 } ],
-    note: s => s.qty.shelly ? 'Den Anschluss an den festen Stromanschluss führt eine bewilligte Fachperson aus.' : '' },
+    note: s => s.qty.shelly ? 'Den festen Stromanschluss erstellt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Richtpreis nicht enthalten.' : '' },
   { id: 'extras', title: 'Extras', text: 'Was Ihr Smart Home zusätzlich können soll.', opts: [
     { id: 'sprache', art: 'mic', n: 'Sprachsteuerung ohne Cloud', d: 'Befehle per Stimme. Ihre Sprache wird bei Ihnen zu Hause verarbeitet und nicht an einen Internetdienst geschickt.', p: 80, ok: s => !isGreen(s), why: 'Sprachsteuerung ohne Cloud: dafür ist der Home Assistant Green zu langsam.' },
     { id: 'fern', art: 'phone', n: 'Zugriff von unterwegs', d: 'Verschlüsselter Zugang vom Handy aus, ohne dass Ihr Heimnetz offen im Internet steht.', p: 60 },
@@ -90,7 +90,7 @@ const GROUPS = [
 const START = { zentrale: null, kam: null, cams: 1, ram: null, speicher: null, picks: [], qty: {}, reached: 0 };
 let state = JSON.parse(JSON.stringify(START));
 const $ = id => document.getElementById(id);
-const chf = n => n ? 'CHF ' + n.toLocaleString('de-CH') : 'inklusive';
+const chf = n => n === null ? 'nach Aufwand' : n ? 'CHF ' + n.toLocaleString('de-CH') : 'inklusive';
 const has = id => state.picks.includes(id);
 const avail = g => g.opts.filter(o => !o.ok || o.ok(state));
 const group = id => GROUPS.find(g => g.id === id);
@@ -133,7 +133,7 @@ function lines() {
     if (!visible(g)) continue;
     const l = [];
     if (g.cam) { if (state.kam && state.kam !== 'nein') { l.push([state.cams + ' × Kamera', state.cams * g.cam]); if (rec(state)) l.push(['Aufzeichnung', g.opts[2].p]); } }
-    else if (g.qty) { for (const o of g.opts) { const n = state.qty[o.id] || 0; if (n) l.push([n + ' × ' + o.n, n * o.p]); } }
+    else if (g.qty) { for (const o of g.opts) { const n = state.qty[o.id] || 0; if (n) l.push([n + ' × ' + o.n, n * o.p]); } if (state.qty.shelly) l.push(['Elektroarbeiten', null]); }
     else if (g.one) { const o = g.opts.find(o => o.id === state[g.id]); if (o) l.push([o.n, o.p]); }
     else for (const o of g.opts) if (has(o.id)) l.push([o.n, o.p]);
     if (l.length) out.push([g.title, l]);
@@ -167,7 +167,7 @@ function render(scrollTo) {
 }
 function summary() {
   let sum = 0;
-  const t = lines().map(([g, l]) => g + ': ' + l.map(([n, p]) => { sum += p; return n; }).join(', ')).join('\n');
+  const t = lines().map(([g, l]) => g + ': ' + l.map(([n, p]) => { sum += p; return p === null ? n + ' (nach Aufwand)' : n; }).join(', ')).join('\n');
   return t + '\nRichtpreis laut Konfigurator: CHF ' + sum.toLocaleString('de-CH');
 }
 $('ksteps').addEventListener('change', e => {
