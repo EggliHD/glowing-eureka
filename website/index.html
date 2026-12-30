@@ -9,9 +9,7 @@
 <title>Sceneo – Smart Home mit Home Assistant</title>
 <meta name="claude:search" content="Webseite von Sceneo, einem Zweierteam für Home Assistant aus der Schweiz: Einrichtung vor Ort, Installation von Sensoren und Geräten, Dashboards, Automationen und Fernbetreuung. Besucher sehen ein illustriertes Haus mit Solardach, die Leistungen, den Ablauf, geplante Anleitungen, empfohlene Ausrüstung und können ihre Wünsche für eine Anfrage zusammenstellen. Dunkelgrüner Kopfbereich mit leuchtendem Schalter-Logo, darunter helle Abschnitte mit grünen Akzenten; auch Dienstleistungsseite oder Smart-Home-Service.">
 <link rel="stylesheet" href="sceneo-extra.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="sceneo-basis.css">
 </head>
 <body>
@@ -268,7 +266,7 @@ legend{font-weight:600;margin-bottom:8px}
 label.f{display:block;font-weight:600;margin:16px 0 6px}
 input.t,textarea{width:100%;font:16px/1.4 Inter,system-ui,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
-.out{background:var(--card);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.out{align-self:start;background:var(--card);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
 .out textarea{min-height:200px}
 .msg{font-size:14px;color:var(--teal);min-height:1.4em;margin:0}
 .info{font-size:15px;color:var(--muted);margin:0}
@@ -277,24 +275,35 @@ input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outli
 <section class="band" id="kontakt" style="padding-top:0">
  <div class="wrap">
   <h2>Wünsche zusammenstellen und Termin anfragen</h2>
-  <p class="sub">Kreuzen Sie an, was Sie interessiert. Daraus entsteht eine fertige Nachricht, die Sie uns per E-Mail oder Nachricht schicken können.</p>
+  <p class="sub">Kreuzen Sie an, was Sie interessiert. Senden Sie uns die Anfrage direkt über das Formular, oder kopieren Sie die fertige Nachricht und schicken sie uns per E-Mail.</p>
   <div class="contact">
-   <form id="f" novalidate>
+   <form id="f" name="anfrage" method="POST" action="/danke.html" data-netlify="true" netlify-honeypot="bot-field">
+    <input type="hidden" name="form-name" value="anfrage">
+    <input type="hidden" name="zusammenstellung" id="zus">
+    <p hidden><label>Bitte leer lassen: <input name="bot-field"></label></p>
     <fieldset>
      <legend>Was wünschen Sie sich?</legend>
-     <label class="chk"><input type="checkbox" id="w1" value="Home Assistant einrichten">Home Assistant einrichten</label>
-     <label class="chk"><input type="checkbox" id="w2" value="Sensoren installieren und einbinden">Sensoren installieren</label>
-     <label class="chk"><input type="checkbox" id="w3" value="Dashboard für Handy, Tablet oder Wandpanel">Dashboard erstellen</label>
-     <label class="chk"><input type="checkbox" id="w4" value="Automationen (Licht, Heizung, Benachrichtigungen)">Automationen</label>
-     <label class="chk"><input type="checkbox" id="w5" value="Solarüberschuss nutzen (Wassererwärmer, Wärmepumpe, E-Auto)">Solarüberschuss nutzen</label>
-     <label class="chk"><input type="checkbox" id="w6" value="Fernbetreuung einrichten">Fernbetreuung</label>
+     <label class="chk"><input type="checkbox" id="w1" name="wunsch_1" value="Home Assistant einrichten">Home Assistant einrichten</label>
+     <label class="chk"><input type="checkbox" id="w2" name="wunsch_2" value="Sensoren installieren und einbinden">Sensoren installieren</label>
+     <label class="chk"><input type="checkbox" id="w3" name="wunsch_3" value="Dashboard für Handy, Tablet oder Wandpanel">Dashboard erstellen</label>
+     <label class="chk"><input type="checkbox" id="w4" name="wunsch_4" value="Automationen (Licht, Heizung, Benachrichtigungen)">Automationen</label>
+     <label class="chk"><input type="checkbox" id="w5" name="wunsch_5" value="Solarüberschuss nutzen (Wassererwärmer, Wärmepumpe, E-Auto)">Solarüberschuss nutzen</label>
+     <label class="chk"><input type="checkbox" id="w6" name="wunsch_6" value="Fernbetreuung einrichten">Fernbetreuung</label>
     </fieldset>
     <label class="f" for="ort">Ort oder PLZ</label>
-    <input class="t" id="ort" autocomplete="postal-code">
+    <input class="t" id="ort" name="ort" autocomplete="postal-code">
     <label class="f" for="termin">Wunschtermin</label>
-    <input class="t" id="termin" placeholder="z. B. Samstagvormittag">
+    <input class="t" id="termin" name="termin" placeholder="z. B. Samstagvormittag">
     <label class="f" for="bem">Was soll Ihr Smart Home können?</label>
-    <textarea id="bem" rows="4"></textarea>
+    <textarea id="bem" name="nachricht" rows="4"></textarea>
+    <label class="f" for="name">Ihr Name</label>
+    <input class="t" id="name" name="name" autocomplete="name" required>
+    <label class="f" for="mail">E-Mail</label>
+    <input class="t" id="mail" name="email" type="email" autocomplete="email" required>
+    <label class="f" for="tel">Telefon (freiwillig)</label>
+    <input class="t" id="tel" name="telefon" type="tel" autocomplete="tel">
+    <p class="info" style="margin:16px 0">Mit dem Senden bearbeiten wir Ihre Angaben, um Ihre Anfrage zu beantworten. Mehr dazu in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+    <button class="btn" type="submit">Anfrage senden <span aria-hidden="true">→</span></button>
    </form>
    <div class="out">
     <h3 style="font-size:22px">Ihre Anfrage</h3>
@@ -311,7 +320,7 @@ input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outli
  <div class="wrap">
   <p><b>Sceneo</b> ist ein Zweierteam aus der Schweiz für Home Assistant und Smart Home.</p>
   <p><b>Folgen Sie uns:</b> @sceneo.ch auf YouTube, TikTok und Instagram · <a href="https://sceneo.ch">sceneo.ch</a></p>
-  <p><a href="ueber-uns.html">Über uns</a> · <a href="impressum.html">Impressum</a> · <a href="mailto:info@sceneo.ch">info@sceneo.ch</a></p>
+  <p><a href="ueber-uns.html">Über uns</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="mailto:info@sceneo.ch">info@sceneo.ch</a></p>
   <p>Angaben ohne Gewähr, Stand Dezember 2026. Preise und Verfügbarkeit der Produkte sehen Sie beim jeweiligen Shop.</p>
  </div>
 </footer>
@@ -378,9 +387,9 @@ function build(){
  if(v('termin'))t+='\nWunschtermin: '+v('termin');
  t+='\n\nFreundliche Grüsse';
  txt.value=t;
+ document.getElementById('zus').value=window.sceneoKonfigText||'';
 }
 f.addEventListener('input',build);f.addEventListener('change',build);
-f.addEventListener('submit',e=>e.preventDefault());
 document.getElementById('copy').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(txt.value);msg.textContent='Kopiert. Fügen Sie die Anfrage in Ihre E-Mail oder Nachricht ein.'}
  catch(e){txt.focus();txt.select();msg.textContent='Text ist markiert. Kopieren Sie ihn mit Strg+C oder lange drücken.'}
