@@ -197,20 +197,21 @@
 
 <style>
 .guides{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:18px}
-.guides div{border:1px solid var(--line);border-radius:16px;padding:18px}
+.guides a{border:1px solid var(--line);border-radius:16px;padding:18px;text-decoration:none}
+.guides a:hover,.guides a:focus-visible{border-color:var(--teal);outline:none;box-shadow:0 0 0 2px var(--teal)}
 .guides h3{font-size:19px;margin-bottom:6px}
 .guides p{margin:0;color:var(--muted);font-size:15px}
-.soon{display:inline-block;margin-top:10px;font-size:13px;font-weight:600;color:var(--teal)}
+.more{display:inline-block;margin-top:10px;font-size:15px;font-weight:600;color:var(--teal)}
 </style>
 <section class="band" id="anleitungen">
  <div class="wrap">
   <h2>Anleitungen für Home Assistant</h2>
-  <p class="sub">Für alle, die selbst weiterbauen möchten: Schritt-für-Schritt-Anleitungen und kurze Videos.</p>
+  <p class="sub">Für alle, die selbst weiterbauen möchten: Schritt für Schritt erklärt, auch für Einsteiger.</p>
   <div class="guides">
-   <div><h3>Erste Schritte mit Home Assistant</h3><p>Installation, Räume, Benutzer und die wichtigsten Einstellungen.</p><span class="soon">Erscheint bald</span></div>
-   <div><h3>Dashboard fürs Wandpanel</h3><p>Ein übersichtliches Dashboard für Tablet oder Wanddisplay bauen.</p><span class="soon">Erscheint bald</span></div>
-   <div><h3>Solarüberschuss nutzen</h3><p>Geräte automatisch einschalten, wenn die Solaranlage mehr liefert als das Haus braucht.</p><span class="soon">Erscheint bald</span></div>
-   <div><h3>Zigbee-Sensoren einbinden</h3><p>Temperatur, Türkontakte und Bewegungsmelder richtig anlernen und benennen.</p><span class="soon">Erscheint bald</span></div>
+   <a href="anleitung-erste-schritte.html"><h3>Erste Schritte mit Home Assistant</h3><p>Installation, Räume, Benutzer und die wichtigsten Einstellungen.</p><span class="more">Anleitung lesen</span></a>
+   <a href="anleitung-wandpanel.html"><h3>Dashboard fürs Wandpanel</h3><p>Ein übersichtliches Dashboard für Tablet oder Wanddisplay bauen.</p><span class="more">Anleitung lesen</span></a>
+   <a href="anleitung-solarueberschuss.html"><h3>Solarüberschuss nutzen</h3><p>Geräte automatisch einschalten, wenn die Solaranlage mehr liefert als das Haus braucht.</p><span class="more">Anleitung lesen</span></a>
+   <a href="anleitung-zigbee-sensoren.html"><h3>Zigbee-Sensoren einbinden</h3><p>Temperatur, Türkontakte und Bewegungsmelder richtig anlernen und benennen.</p><span class="more">Anleitung lesen</span></a>
   </div>
  </div>
 </section>
