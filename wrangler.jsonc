@@ -1,0 +1,18 @@
+{
+	// Website auf Cloudflare Workers: Ordner website als statische Seiten, worker/index.js nur für das Anfrageformular.
+	"$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+	"name": "sceneo",
+	"main": "worker/index.js",
+	"compatibility_date": "2026-12-28",
+	"assets": {
+		"directory": "website",
+		"binding": "ASSETS",
+		"not_found_handling": "404-page",
+		"run_worker_first": ["/api/*"]
+	},
+	// Gratis, weil nur an die eigene, in Cloudflare bestätigte Adresse gesendet wird.
+	"send_email": [
+		{ "name": "EMAIL", "destination_address": "info@sceneo.ch" }
+	],
+	"observability": { "enabled": true }
+}
