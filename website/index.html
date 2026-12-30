@@ -276,8 +276,7 @@ input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outli
   <h2>Wünsche zusammenstellen und Termin anfragen</h2>
   <p class="sub">Kreuzen Sie an, was Sie interessiert. Senden Sie uns die Anfrage direkt über das Formular, oder kopieren Sie die fertige Nachricht und schicken sie uns per E-Mail.</p>
   <div class="contact">
-   <form id="f" name="anfrage" method="POST" action="/danke.html" data-netlify="true" netlify-honeypot="bot-field">
-    <input type="hidden" name="form-name" value="anfrage">
+   <form id="f" name="anfrage" method="POST" action="/api/anfrage">
     <input type="hidden" name="zusammenstellung" id="zus">
     <p hidden><label>Bitte leer lassen: <input name="bot-field"></label></p>
     <fieldset>
