@@ -88,11 +88,11 @@ const GROUPS = [
     { id: 'm1000', art: 'ssd', n: 'SSD 1 TB', d: 'Für mehrere Kameras oder längere Aufbewahrung der Videos.', p: 90, ok: s => isMini(s) && rec(s) },
     { id: 'm2000', art: 'ssd', n: 'SSD 2 TB', d: 'Für viele Kameras oder mehrere Wochen Aufbewahrung.', p: 170, ok: s => isMini(s) && rec(s) } ],
     note: s => isGreen(s) ? 'Der Home Assistant Green hat 32 GB fest eingebaut. Eine SSD lässt sich darin nicht einbauen.' : rec(s) ? 'Für die Videoaufzeichnung zeigen wir nur Speicher, der gross genug ist.' : '' },
-  { id: 'funk', title: 'Funk', text: 'Smarte Geräte sprechen verschiedene Funksprachen. Für jede braucht die Zentrale einen passenden Empfänger, der wie ein USB-Stick eingesteckt wird. Mehrere sind möglich; wir beraten Sie, welche Sie brauchen.', opts: [
-    { id: 'zigbee', art: 'zigbee', n: 'Zigbee', d: 'Die verbreitetste Funksprache für Lampen, Steckdosen, Taster und Sensoren, zum Beispiel von Philips Hue, IKEA oder Aqara. Sehr sparsam: Batterien halten oft Jahre.', p: 35 },
-    { id: 'zwave', art: 'zwave', n: 'Z-Wave', d: 'Besonders zuverlässiger Funk mit grosser Reichweite. Häufig bei Schaltern, Storensteuerungen und Türschlössern.', p: 45 },
-    { id: 'thread', art: 'thread', n: 'Thread und Matter', d: 'Der neue gemeinsame Standard der grossen Hersteller. Nötig für neuere Geräte mit dem Matter-Logo auf der Verpackung.', p: 35 },
-    { id: 'bt', art: 'bt', n: 'Bluetooth-Empfänger', d: 'Kleiner Zusatzempfänger für Bluetooth-Geräte in entfernten Räumen, etwa Pflanzen- oder Temperatursensoren.', p: 25 } ] },
+  { id: 'funk', title: 'Funkmodule', text: 'Damit die Zentrale mit Ihren Geräten sprechen kann. Wir haben alle vier für Sie ausgewählt: So passt später fast jedes Gerät. Was Sie sicher nicht brauchen, können Sie abwählen.', opts: [
+    { id: 'zigbee', art: 'zigbee', n: 'Zigbee', d: 'Für Lampen, Taster und Sensoren.', p: 35 },
+    { id: 'zwave', art: 'zwave', n: 'Z-Wave', d: 'Für Storen, Schalter und Türschlösser.', p: 45 },
+    { id: 'thread', art: 'thread', n: 'Thread und Matter', d: 'Für neue Geräte mit dem Matter-Logo.', p: 35 },
+    { id: 'bt', art: 'bt', n: 'Bluetooth', d: 'Für kleine Fühler, zum Beispiel bei Pflanzen.', p: 25 } ] },
   { id: 'wand', title: 'Bedienung an der Wand', text: 'Ein fester Bildschirm an der Wand zeigt Ihr Dashboard – für alle im Haushalt, ohne Handy. Sie können mehrere Geräte wählen, zum Beispiel eines pro Stockwerk.', qty: true, opts: [
     { id: 'shelly', elektro: true, art: 'walld', n: 'Shelly Wall Display X2i', d: 'Kleines Touch-Display, das fest in der Wand sitzt. Es kann anstelle eines Lichtschalters montiert werden und braucht einen festen Stromanschluss (230 V). Preis pro Gerät.', p: 180 },
     { id: 'ipadset', art: 'mount', n: 'Ihr altes iPad an die Wand', d: 'Sie haben noch ein iPad, das Sie nicht mehr brauchen? Sie erhalten von uns Wandhalterung, Netzteil und Kabel. Preis ohne iPad.', p: 100 },
@@ -118,7 +118,7 @@ const GROUPS = [
     { id: 'garage', cat: 'Storen, Türen und Tore', elektro: true, art: 'garage', n: 'Garagentor-Steuerung', d: 'Öffnet und schliesst das Tor per Handy und zeigt, ob es offen steht. Modul und Torkontakt für Ihren bestehenden Torantrieb mit Tastereingang. Einbau durch unseren Elektroinstallateur.', p: 60 },
     { id: 'taster', cat: 'Bedienen und Heizen', art: 'button', n: 'Funktaster', d: 'Schalter zum Aufkleben, ohne Kabel. Ein Druck startet eine Szene, zum Beispiel «Alles aus» an der Haustür.', p: 25, ok: s => has('zigbee') },
     { id: 'trv', cat: 'Bedienen und Heizen', art: 'trv', n: 'Heizkörperthermostat', d: 'Ersetzt den Drehknopf am Heizkörper. Heizt nach Zeitplan und dreht automatisch zurück, wenn ein Fenster offen ist.', p: 60, ok: s => has('zigbee') } ],
-    note: s => [has('zigbee') ? '' : 'Smarte Lampen, Sensoren, Funktaster und Thermostate erscheinen hier, sobald Sie im Schritt «Funk» Zigbee wählen.', has('thread') ? '' : 'Der Luftqualitätssensor erscheint, sobald Sie im Schritt «Funk» «Thread und Matter» wählen.', needsElektro('geraete') ? 'Den Einbau übernimmt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Richtpreis nicht enthalten.' : ''].filter(Boolean).join(' ') },
+    note: s => [has('zigbee') ? '' : 'Smarte Lampen, Sensoren, Funktaster und Thermostate erscheinen hier, sobald Sie im Schritt «Funkmodule» Zigbee wählen.', has('thread') ? '' : 'Der Luftqualitätssensor erscheint, sobald Sie im Schritt «Funkmodule» «Thread und Matter» wählen.', needsElektro('geraete') ? 'Den Einbau übernimmt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Richtpreis nicht enthalten.' : ''].filter(Boolean).join(' ') },
   { id: 'extras', title: 'Extras', text: 'Was Ihr Smart Home zusätzlich können soll.', opts: [
     { id: 'sprache', art: 'mic', n: 'Sprachsteuerung ohne Cloud', d: 'Befehle per Stimme. Ihre Sprache wird bei Ihnen zu Hause verarbeitet und nicht an einen Internetdienst geschickt.', p: 80, ok: s => !isGreen(s), why: 'Sprachsteuerung ohne Cloud: dafür ist der Home Assistant Green zu langsam.' },
     { id: 'fern', art: 'phone', n: 'Zugriff von unterwegs', d: 'Verschlüsselter Zugang vom Handy aus, ohne dass Ihr Heimnetz offen im Internet steht.', p: 60 },
@@ -131,7 +131,7 @@ const GROUPS = [
     { id: 'plan3d', art: 'plan', n: '3D-Modell nach Plan', d: 'Ihr Haus als drehbares Modell, gebaut nach Grundriss oder Skizze.', p: 600, not: 'ort3d' },
     { id: 'ort3d', art: 'visit', n: '3D-Modell vor Ort', d: 'Nach Ihrem echten Haus gebaut: Wir kommen vorbei und machen Fotos.', p: 950, not: 'plan3d' } ] },
 ];
-const START = { zentrale: null, kam: null, cams: 1, ram: null, speicher: null, picks: [], qty: {}, reached: 0 };
+const START = { zentrale: null, kam: null, cams: 1, ram: null, speicher: null, picks: ['zigbee', 'zwave', 'thread', 'bt'], qty: {}, reached: 0 };
 let state = JSON.parse(JSON.stringify(START));
 const $ = id => document.getElementById(id);
 const chf = n => n === null ? 'nach Aufwand' : n ? 'CHF ' + n.toLocaleString('de-CH') : 'inklusive';
@@ -170,7 +170,7 @@ root.innerHTML = `<div class="wrap"><h2>Stellen Sie Ihr Smart Home zusammen</h2>
 function hints() {
   const h = [];
   if (!state.zentrale) return [{ t: 'Wählen Sie zuerst eine Zentrale. Danach erscheinen die nächsten Schritte.' }];
-  if (state.reached >= 1 && !['zigbee', 'zwave', 'thread', 'bt'].some(has)) h.push({ t: 'Ohne Funk-Stick lassen sich nur Geräte einbinden, die über WLAN oder Netzwerkkabel laufen.' });
+  if (state.reached >= 1 && !['zigbee', 'zwave', 'thread', 'bt'].some(has)) h.push({ t: 'Ohne Funkmodul lassen sich nur Geräte einbinden, die über WLAN oder Netzwerkkabel laufen.' });
   if ((has('plan3d') || has('ort3d')) && !has('dash')) h.push({ t: 'Das 3D-Modell ersetzt kein Dashboard für Details wie Heizung oder Energie. Beides zusammen ergibt die beste Bedienung.', fix: 'Dashboard-Design dazunehmen', do: () => { state.picks.push('dash'); } });
   return h;
 }

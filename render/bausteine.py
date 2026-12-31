@@ -43,9 +43,10 @@ def quader(name, x0, x1, y0, y1, z0, z1, m, fase=0.0, seg=3):
         for p in me.polygons: p.use_smooth = True
         w = o.modifiers.new('wn', 'WEIGHTED_NORMAL'); w.keep_sharp = False
     return o
+ECKEN = lambda r: 48
 def rohr(name, a, b, r, m):
     a, b = Vector(a), Vector(b); d = b - a
-    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=d.length, vertices=48, location=(a+b)/2)
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=d.length, vertices=ECKEN(r), location=(a+b)/2)
     o = bpy.context.object; o.name = name
     o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = d.to_track_quat('Z', 'Y')
     for p in o.data.polygons: p.use_smooth = len(p.vertices) == 4

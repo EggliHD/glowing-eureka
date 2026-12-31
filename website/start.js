@@ -1,115 +1,83 @@
-/* Sceneo: Startseite. Bühne mit dem 3D-Haus, drehbares Modell, Umschalter «Was fällt aus?», Tiefe beim Scrollen.
+/* Sceneo: Startseite. Bühne mit dem Haus, Modell zum Steuern, Umschalter «Was fällt aus?», Tiefe beim Scrollen.
    Die Bilder stammen aus Blender, siehe Ordner render. */
 (() => {
 const $ = (s, w = document) => w.querySelector(s), $$ = (s, w = document) => [...w.querySelectorAll(s)];
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const klemm = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), gl = (a, b, x) => { x = klemm((x - a) / (b - a)); return x * x * (3 - 2 * x); };
-const lade = src => new Promise((ok, nein) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = nein; i.src = src; });
+const klemm = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
-/* ---------- Bühne ---------- */
-const buehne = $('.buehne'), halt = $('.halt'), cv = $('#haus'), cx = cv.getContext('2d'), leiste = $('.leiste .glas');
-if (ruhig) document.documentElement.classList.add('ruhig');
-const N = 60, klein = innerWidth < 860, ordner = 'bilder/haus/' + (klein ? 'm/' : 'g/');
-const BW = 1280, BH = 960;
-const GRUPPEN = ['wohnen', 'kueche', 'schlafen', 'buero', 'aussen'], schichten = {}, bilder = new Array(N);
-const soll = Object.fromEntries(GRUPPEN.map(g => [g, 0])), ist = { ...soll };   // Helligkeit jeder Lampengruppe, 0 bis 1
-const nacht = document.createElement('canvas'); nacht.width = BW; nacht.height = BH; const nx = nacht.getContext('2d');
-let anker = null, neu = true, p = 0, fertig = false;
+/* ---------- Bühne: vier Halte, dazwischen kurze Filme. Ein Wisch, eine Fahrt. ---------- */
+const buehne = $('.buehne'), halt = $('.halt'), film = $('.film'), leiste = $('.leiste .glas'), wurzel = document.documentElement;
+if (ruhig) wurzel.classList.add('ruhig');
+const GRUPPEN = ['wohnen', 'kueche', 'schlafen', 'buero', 'aussen'], hochkant = matchMedia('(max-aspect-ratio:9/10)');
+let fmt, abend, lichter, standbild, filme, stand = 0, will = 0, laeuft = null, lauf = 0;
+const pfad = n => `bilder/film/${fmt}-${n}`;
+function neuesBild(name, klasse) { const i = new Image(); i.alt = ''; i.decoding = 'async'; i.className = klasse; if (name) i.src = pfad(name) + '.webp'; return i; }
+function baueFilm() {
+  const mein = ++lauf; fmt = hochkant.matches ? 'hoch' : 'quer'; laeuft = null; filme = {};
+  $$('.abend,.stand,video,svg', film).forEach(e => e.remove());
+  standbild = [0, 1, 2, 3].map(() => { const i = neuesBild('', 'stand'); film.append(i); return i; });
+  // Der Abend liegt in Schichten: Haus ohne Licht, darüber jede Lampengruppe einzeln
+  abend = document.createElement('div'); abend.className = 'abend'; const aus = neuesBild('aus', ''); lichter = {}; abend.append(aus);
+  for (const g of GRUPPEN) { lichter[g] = neuesBild(g, 'licht'); abend.append(lichter[g]); }
+  Promise.all([aus, ...Object.values(lichter)].map(i => i.decode())).then(() => {
+    if (mein !== lauf) return; film.append(abend); if (ruhig) { zeigeLicht(); return; }
+    ['aussen', 'wohnen', 'kueche', 'schlafen', 'buero'].forEach((g, n) => setTimeout(() => { if (mein === lauf) zeigeLicht(g); }, 350 + n * 260));
+  }).catch(() => {});
+  if (ruhig) return;
+  // Filme ganz laden, damit die Fahrt ohne Warten beginnt
+  [['0v'], ['1v'], ['2v'], ['0r', '1r', '2r']].reduce((vorher, namen) => vorher.then(() => Promise.all(namen.map(n => fetch(pfad(n) + '.mp4').then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
+    if (mein !== lauf) return; const v = document.createElement('video'); v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.disableRemotePlayback = true; v.tabIndex = -1;
+    v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); v.load(); film.append(v); filme[n] = v;
+  }, () => {})))), Promise.resolve()).then(() => { if (mein === lauf) [1, 2, 3].forEach(k => { standbild[k].src = pfad('halt' + k) + '.webp'; }); });
+  netz(); setzeHalt(stand);
+}
+const zeigeLicht = nur => { for (const g of nur ? [nur] : GRUPPEN) lichter[g].style.opacity = +($(`[data-l="${g === 'buero' ? 'schlafen' : g}"]`).getAttribute('aria-pressed') === 'true'); };
+const oben = e => { for (const k of $$('.oben', film)) if (k !== e) k.classList.remove('oben'); if (e) e.classList.add('oben'); };
+const setzeHalt = n => { halt.dataset.halt = n; nav(); };
+function springe(n) { stand = n; if (!standbild[n].src) standbild[n].src = pfad('halt' + n) + '.webp'; oben(n ? standbild[n] : null); setzeHalt(n); }
+function fahre() {
+  if (laeuft || will === stand || !buehne.getBoundingClientRect) return;
+  const vor = will > stand, nach = stand + (vor ? 1 : -1), v = filme[(vor ? stand : nach) + (vor ? 'v' : 'r')], mein = lauf;
+  if (!v || Math.abs(will - stand) > 1) { springe(v ? will : nach); if (will !== stand) setTimeout(fahre, 350); return; }
+  laeuft = v; v.currentTime = 0; v.playbackRate = 1; setzeHalt(nach);
+  let fertig = false; const ende = ok => {
+    if (fertig || mein !== lauf) return; fertig = true; clearTimeout(wache); v.onended = null; laeuft = null; stand = nach;
+    if (ok === false) springe(nach); else if (!nach) oben(null);   // zurück am Anfang: wieder die schaltbaren Lampen
+    fahre();
+  };
+  const wache = setTimeout(() => ende(false), 2600); v.onended = ende;
+  const zeig = () => oben(v); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(zeig); else v.addEventListener('playing', zeig, { once: true });
+  v.play().catch(() => ende(false));   // Stromsparmodus: weich überblenden statt Film
+}
+let letztes = scrollY, richtung = 1;
+function rolle() {
+  const y = scrollY, h = halt.clientHeight, r = buehne.getBoundingClientRect(), pos = -r.top / h;
+  if (Math.abs(y - letztes) > 1) { richtung = y > letztes ? 1 : -1; letztes = y; }
+  if (r.bottom < h * .5) wurzel.classList.remove('rastet'); nav();
+  if (r.bottom < 0) { if (stand !== 3 && !laeuft) springe(will = 3); return; }
+  const n = klemm(richtung > 0 ? Math.ceil(pos - .06) : Math.floor(pos + .06), 0, 3);
+  if (n !== will) { will = n; if (laeuft) laeuft.playbackRate = 1.8; fahre(); }
+}
+/* Einrasten nur beim Wischen und Drehen am Rad. Sprünge über Links dürfen frei durchlaufen. */
+const raste = () => { if (!ruhig && buehne.getBoundingClientRect().bottom > halt.clientHeight * .5) wurzel.classList.add('rastet'); };
+for (const e of ['touchstart', 'wheel']) addEventListener(e, raste, { passive: true });
+addEventListener('keydown', e => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) raste(); else if (['Home', 'End', 'Tab'].includes(e.key)) wurzel.classList.remove('rastet'); });
+addEventListener('click', e => { if (e.target.closest?.('a[href*="#"]')) wurzel.classList.remove('rastet'); }, true);
+function nav() { const r = buehne.getBoundingClientRect(); leiste.classList.toggle('hell', r.bottom < 90 || (!ruhig && +halt.dataset.halt === 3)); leiste.classList.toggle('tagfilm', !ruhig && r.bottom >= 90 && +halt.dataset.halt === 3); }
+$$('.lampen button').forEach(b => b.addEventListener('click', () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); zeigeLicht(); }));
+/* Funknetz über dem offenen Haus */
+const PUNKTE = {hoch: {zentrale: [269, 887], panel: [618, 852], klima: [606, 631], fenster: [220, 572], stecker: [707, 697]}, quer: {zentrale: [888, 780], panel: [1252, 744], klima: [1240, 513], fenster: [836, 451], stecker: [1346, 582]}};
+function netz() {
+  const P = PUNKTE[fmt]; if (!P) return; const [w, h] = fmt === 'hoch' ? [1080, 1920] : [1920, 1200];
+  const linie = ([a, b, bug]) => { const [x0, y0] = P[a], [x1, y1] = P[b], d = `M${x0} ${y0}Q${(x0 + x1) / 2} ${(y0 + y1) / 2 + bug * w} ${x1} ${y1}`; return `<path d="${d}"/><path class="p" pathLength="100" d="${d}"/>`; };
+  film.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${[['zentrale', 'panel', -.05], ['zentrale', 'klima', -.03], ['zentrale', 'fenster', .03], ['panel', 'stecker', -.04]].map(linie).join('')}${Object.values(P).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7"/>`).join('')}</svg>`);
+}
+baueFilm(); hochkant.addEventListener('change', baueFilm);
+if (ruhig) { addEventListener('scroll', nav, { passive: true }); nav(); } else { addEventListener('scroll', rolle, { passive: true }); addEventListener('resize', rolle); rolle(); }
 
-function mischeNacht() {
-  nx.globalCompositeOperation = 'source-over'; nx.globalAlpha = 1; nx.clearRect(0, 0, BW, BH);
-  if (schichten.aus) nx.drawImage(schichten.aus, 0, 0, BW, BH);
-  nx.globalCompositeOperation = 'lighter';
-  const zu = gl(0, .032, p);   // vor der Fahrt gehen alle Lampen wieder an
-  for (const g of GRUPPEN) { const v = ist[g] + (1 - ist[g]) * zu; if (v > .004 && schichten[g]) { nx.globalAlpha = v; nx.drawImage(schichten[g], 0, 0, BW, BH); } }
-}
-/* Scrollweg p (0 bis 1) in Filmzeit t (0 bis 1): bei jeder Karte wird die Fahrt langsamer */
-const WEG = [[0, 0], [.03, 0], [.24, .34], [.37, .40], [.54, .63], [.70, .69], [.93, 1], [1, 1]];
-const film = q => { for (let i = 1; i < WEG.length; i++) if (q <= WEG[i][0]) { const [a, u] = WEG[i - 1], [b, v] = WEG[i]; return u + (v - u) * (q - a) / (b - a); } return 1; };
-/* Breite und Mittelpunkt des Bildes im Fenster, je Filmzeit */
-function lage(t) {
-  const w = halt.clientWidth, h = halt.clientHeight, m = w < 860;
-  const L = m ? [[0, Math.min(1.62 * w, 1.0 * h), .5, .68], [.36, 1.72 * w, .5, .42], [.66, Math.max(1.2 * w, 1.15 * h), .5, .47], [1, 1.5 * w, .5, .42]]
-    : [[0, Math.min(.93 * w, 1.46 * h), .705, .53], [.36, Math.min(1.05 * w, 1.62 * h), .6, .52], [.66, Math.max(1.17 * w, 1.17 * h * BW / BH), .5, .5], [1, Math.min(.95 * w, 1.42 * h), .62, .53]];
-  let i = 1; while (i < L.length - 1 && t > L[i][0]) i++;
-  const a = L[i - 1], b = L[i], k = gl(a[0], b[0], t), z = [1, 2, 3].map(j => a[j] + (b[j] - a[j]) * k);
-  return { b: z[0], x: z[1] * w - z[0] / 2, y: z[2] * h - z[0] * BH / BW / 2 };
-}
-const nah = i => { for (let d = 0; d < N; d++) { if (bilder[i - d]) return bilder[i - d]; if (bilder[i + d]) return bilder[i + d]; } return null; };
-const NETZ = [['zentrale', 'panel', -.05], ['zentrale', 'klima', -.03], ['zentrale', 'fenster', .03], ['panel', 'stecker', -.04]];
-function funk(t, zeit) {
-  const a = gl(.27, .335, t) * (1 - gl(.41, .47, t)); if (a < .01 || !anker) return;
-  const A = anker[Math.round(t * (N - 1))], o = k => [A[k][0] * BW, A[k][1] * BH];
-  cx.save(); cx.lineCap = 'round';
-  NETZ.forEach(([von, nach, bug], n) => {
-    const [x0, y0] = o(von), [x1, y1] = o(nach), mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + bug * BW * 1.4, q = s => [(1 - s) ** 2 * x0 + 2 * s * (1 - s) * mx + s * s * x1, (1 - s) ** 2 * y0 + 2 * s * (1 - s) * my + s * s * y1];
-    cx.globalAlpha = a * .85; cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.shadowColor = '#ffcf96'; cx.shadowBlur = 12;
-    cx.beginPath(); cx.moveTo(x0, y0); cx.quadraticCurveTo(mx, my, x1, y1); cx.stroke();
-    const [px, py] = q((zeit / 1500 + n * .27) % 1); cx.globalAlpha = a; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(px, py, 4.5, 0, 7); cx.fill();
-    for (const [x, y] of [[x0, y0], [x1, y1]]) { cx.beginPath(); cx.arc(x, y, 6, 0, 7); cx.fill(); cx.globalAlpha = a * .35; cx.beginPath(); cx.arc(x, y, 8 + 14 * ((zeit / 1400 + n * .2) % 1), 0, 7); cx.stroke(); cx.globalAlpha = a; }
-  });
-  cx.restore();
-}
-function male(t, zeit) {
-  const i = Math.round(t * (N - 1));   // ein Bild nach dem andern, Überblenden gäbe Doppelkanten
-  cx.clearRect(0, 0, BW, BH); cx.globalAlpha = 1;
-  if (i === 0) { mischeNacht(); cx.drawImage(nacht, 0, 0); } else { const b = nah(i); if (b) cx.drawImage(b, 0, 0, BW, BH); }
-  funk(t, zeit);
-}
-const szenen = $$('.szene').map(e => ({ e, von: +e.dataset.von, bis: +e.dataset.bis })), auftakt = $('.auftakt'), lampen = $('.lampen');
-const zeige = (e, a, y) => { e.style.opacity = a; e.style.transform = `translateY(${y}px)`; e.style.visibility = a < .01 ? 'hidden' : 'visible'; };
-let maus = [0, 0], mausIst = [0, 0], alt = '', auftritt = 0;
-function bild(zeit) {
-  requestAnimationFrame(bild);
-  const weg = buehne.offsetHeight - halt.clientHeight, q = klemm(-buehne.getBoundingClientRect().top / weg);
-  const drin = buehne.getBoundingClientRect().bottom > 0;
-  leiste.classList.toggle('hell', gl(.74, .97, film(q)) > .55 || !drin);
-  if (!drin) return;
-  p += (q - p) * .16; if (Math.abs(q - p) < .0002) p = q;
-  let lebt = false;
-  for (const g of GRUPPEN) { const d = soll[g] - ist[g]; if (Math.abs(d) > .003) { ist[g] += d * .11; lebt = true; } else ist[g] = soll[g]; }
-  if (fertig && auftritt < 1) { auftritt = Math.min(1, auftritt + .016); lebt = true; }
-  mausIst = mausIst.map((v, k) => v + (maus[k] - v) * .06);
-  const t = film(p), netz = t > .27 && t < .47, k = [p, ...mausIst.map(v => v.toFixed(3)), halt.clientWidth, halt.clientHeight].join();
-  if (!neu && !lebt && !netz && k === alt) return; alt = k; neu = false;
-  male(t, zeit);
-  const l = lage(t), a = 1 - (1 - auftritt) ** 3, ruhe = 1 - gl(0, .3, t) * .6;
-  cv.style.width = BW + 'px'; cv.style.height = BH + 'px'; cv.style.opacity = a;
-  cv.style.transform = `translate3d(${l.x + mausIst[0] * -14 * ruhe}px,${l.y + mausIst[1] * -9 * ruhe + (1 - a) * 50}px,0) scale(${l.b / BW})`;
-  halt.style.setProperty('--tag', gl(.74, .97, t)); halt.style.setProperty('--nah', gl(.4, .6, t));
-  const weg0 = gl(.015, .11, p); zeige(auftakt, 1 - weg0, -60 * weg0); auftakt.inert = lampen.inert = weg0 > .6; lampen.style.opacity = 1 - weg0; lampen.style.visibility = weg0 > .99 ? 'hidden' : 'visible';
-  for (const s of szenen) { const e = gl(s.von, s.von + .045, p), w = gl(s.bis, s.bis + .04, p); zeige(s.e, e * (1 - w), 46 * (1 - e) - 46 * w); s.e.inert = e * (1 - w) < .5; }
-}
-$$('button', lampen).forEach(b => b.addEventListener('click', () => {
-  const an = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', an);
-  for (const g of b.dataset.l === 'schlafen' ? ['schlafen', 'buero'] : [b.dataset.l]) { soll[g] = +an; if (ruhig) ist[g] = +an; }
-  if (ruhig) male(0, 0);
-}));
-if (matchMedia('(hover:hover)').matches) halt.addEventListener('pointermove', e => { maus = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; });
-Promise.all(['aus', ...GRUPPEN].map(g => lade(`bilder/haus/licht-${g}.webp`).then(i => { schichten[g] = i; }))).then(() => {
-  if (ruhig) { for (const g of GRUPPEN) soll[g] = ist[g] = 1; male(0, 0); return; }
-  fertig = true; neu = true; ['aussen', 'wohnen', 'kueche', 'schlafen', 'buero'].forEach((g, i) => setTimeout(() => { const b = $(`[data-l="${g === 'buero' ? 'schlafen' : g}"]`, lampen); soll[g] = b.getAttribute('aria-pressed') === 'true' ? 1 : 0; }, 500 + i * 380));
-  // Erst jedes vierte Bild, damit die Fahrt sofort geht, dann die übrigen
-  const reihe = [...Array(N).keys()].sort((a, b) => (a % 4 ? a % 2 ? 2 : 1 : 0) - (b % 4 ? b % 2 ? 2 : 1 : 0) || a - b);
-  let n = 0; const holen = () => { if (n < reihe.length) { const i = reihe[n++]; lade(`${ordner}${String(i).padStart(3, '0')}.webp`).then(b => { bilder[i] = b; neu = true; }, () => {}).then(holen); } };
-  for (let i = 0; i < 6; i++) holen();
-  fetch('bilder/haus/anker.json').then(r => r.json()).then(a => { anker = a; });
-}).catch(() => { cv.style.opacity = 1; });
-if (!ruhig) requestAnimationFrame(bild);
-
-/* ---------- Drehbares Modell ---------- */
-const dreh = $('#dreh');
-if (dreh) {
-  const c = $('canvas', dreh), x = c.getContext('2d'), regler = $('input', dreh), n = 72, teile = []; let w = 4, v = 0, zieht = null, selbst = !ruhig, sicht = false, zuletzt = -1;
-  const setze = () => { const i = ((Math.round(w) % n) + n) % n; let b = teile[i]; for (let d = 1; !b && d < n; d++) b = teile[(i + d) % n]; if (b && (zuletzt !== i || teile[i] !== c.b)) { x.clearRect(0, 0, 960, 720); x.drawImage(b, 0, 0, 960, 720); zuletzt = i; c.b = b; if (document.activeElement !== regler || zieht) regler.value = i; } };
-  const lauf = () => { if (sicht) requestAnimationFrame(lauf); if (zieht === null) { if (selbst) w += .07; else if (Math.abs(v) > .01) { w += v; v *= .94; } } setze(); };
-  let geladen = false;
-  new IntersectionObserver(([e]) => { const vor = sicht; sicht = e.isIntersecting; if (sicht && !geladen) { geladen = true; [...Array(n).keys()].sort((a, b) => a % 6 - b % 6).forEach(i => lade(`bilder/dreh/${String(i).padStart(3, '0')}.webp`).then(b => { teile[i] = b; }, () => {})); } if (sicht && !vor) lauf(); }, { rootMargin: '300px' }).observe(dreh);
-  c.addEventListener('pointerdown', e => { zieht = e.clientX; selbst = false; v = 0; c.setPointerCapture(e.pointerId); });
-  c.addEventListener('pointermove', e => { if (zieht === null) return; const d = (e.clientX - zieht) * -72 / c.clientWidth * .75; w += d; v = d; zieht = e.clientX; });
-  for (const a of ['pointerup', 'pointercancel']) c.addEventListener(a, () => { zieht = null; });
-  regler.addEventListener('input', () => { selbst = false; v = 0; w = +regler.value; });
-}
+/* ---------- Haus zum Steuern: erst laden, wenn es in die Nähe kommt ---------- */
+const h3 = $('#haus3d');
+if (h3) new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); import('./haus3d.js').then(m => m.start(h3)).catch(e => console.warn('Haus 3D:', e)); } }, { rootMargin: '900px' }).observe(h3);
 
 /* ---------- Was fällt aus? ---------- */
 const wahl = $('#wahl');
