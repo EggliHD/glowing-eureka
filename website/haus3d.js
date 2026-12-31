@@ -164,8 +164,9 @@ export async function start(host) {
     }
     feld.classList.toggle('imraum', !!r); anzeige();
   }
+  let massNeu = true, massArt = '', massBr = 0;   // Breite der Beschriftungen: nur neu messen, wenn sich Ansicht, Türtext oder Bühne ändern
   function anzeige() {
-    host.dataset.ansicht = Z.raum ? 'raum' : Z.sicht;
+    host.dataset.ansicht = Z.raum ? 'raum' : Z.sicht; { const m = host.dataset.ansicht + +Z.tuer; if (m !== massArt) { massArt = m; massNeu = true; } }
     $('[data-uhr]').textContent = uhr(Z.std); $('[data-temp]').textContent = 'Draussen ' + grad(draussen(Z.std)); const kw = solar(Z.std), so = $('[data-solar]'); so.hidden = kw < .05; so.textContent = 'Solar ' + kw.toFixed(1) + ' kW'; const tl = $('[data-tuerlage]'); tl.textContent = Z.tuer ? 'Tür offen' : Z.zu ? 'Tür verriegelt' : 'Tür zu'; tl.dataset.w = Z.tuer;
     for (const b of $$('[data-sicht]')) b.setAttribute('aria-pressed', b.dataset.sicht === Z.sicht); const zr = $('[data-std]'); if (document.activeElement !== zr) zr.value = Z.std; zr.parentElement.style.setProperty('--v', Z.std / 23.9); zr.setAttribute('aria-valuetext', uhr(Z.std) + ' Uhr');
     for (const p of PILLEN) {
@@ -174,13 +175,13 @@ export async function start(host) {
     }
   }
   host.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return; const d = b.dataset, r = Z.raum, imFeld = feld.contains(b);
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset, r = Z.raum, fok = feld.contains(b) && document.activeElement === b;   // fok: der Knopf hatte den Fokus. Safari gibt ihn beim Tippen nicht, dort bliebe sonst ein Fokusrahmen stehen
     if (d.sicht) { Z.raum = null; sicht(d.sicht); } else if (d.zoom) { K.zd = klemm(K.zd * d.zoom, 3.2, 46); frei = true; }
-    else if ('spiel' in d) return spiele(!spielt); else if (d.plan) { halt_(); stunde(TAG[d.plan][0] + .05); } else if (d.raum) { waehle(RAEUME[d.raum]); $('[data-reiter][aria-pressed=true]', feld)?.focus({ preventScroll: true }); return wach(); } else if ('zurueck' in d) { const von = RAEUME.indexOf(r); Z.raum = null; sicht('haus'); zeichneFeld(); $(`[data-raum="${von}"]`, feld)?.focus({ preventScroll: true }); return wach(); }
+    else if ('spiel' in d) return spiele(!spielt); else if (d.plan) { halt_(); stunde(TAG[d.plan][0] + .05); } else if (d.raum) { waehle(RAEUME[d.raum]); if (fok) $('[data-reiter][aria-pressed=true]', feld)?.focus({ preventScroll: true }); return wach(); } else if ('zurueck' in d) { const von = RAEUME.indexOf(r); Z.raum = null; sicht('haus'); zeichneFeld(); if (fok) $(`[data-raum="${von}"]`, feld)?.focus({ preventScroll: true }); return wach(); }
     else if (d.reiter) reiter = d.reiter; else if (d.szene) { const [, L, st, nur] = SZENEN[d.szene]; for (const l of LAMPEN) { l.an = L[l.nr] > 0; if (l.an) l.hell = L[l.nr]; } RAEUME.forEach((q, i) => { q.stor = !nur || nur.includes(i) ? st : 0; }); if (d.szene === '3') { Z.tuer = false; Z.zu = true; for (const q of RAEUME) for (const w of q.fluegel) { w.auf = false; w.f.kippSoll = 0; } } halt_(); melde('Szene «' + SZENEN[d.szene][0] + '»', ['Warmes Licht im ganzen Haus', 'Alle Lichter sind an', 'Licht gedimmt, Storen im Wohnzimmer zu', 'Storen zu, Tür verriegelt, Nachttischlicht', 'Alle Lichter sind aus'][d.szene]); }
     else if (d.an) { const l = LAMPEN[d.an - 1]; l.an = !l.an; } else if (d.grad) r.ziel = klemm(r.ziel + +d.grad, 15, 25); else if (d.fluegel) fluegel(r.fluegel[d.fluegel]); else if (d.storen) r.stor = +d.storen;
     else if ('allestoren' in d) { const zu = RAEUME.every(q => q.stor > 50); for (const q of RAEUME) q.stor = zu ? 0 : 100; } else if ('tueroffen' in d) tuer(); else if ('riegel' in d) { Z.zu = !Z.zu; if (Z.zu) Z.tuer = false; } else return;
-    const merk = ['szene', 'an', 'reiter', 'grad', 'storen', 'allestoren', 'riegel', 'fluegel', 'tueroffen', 'sicht', 'plan'].find(k => k in d), alt = merk && imFeld ? `[data-${merk}${d[merk] ? `="${d[merk]}"` : ''}]` : null;
+    const merk = ['szene', 'an', 'reiter', 'grad', 'storen', 'allestoren', 'riegel', 'fluegel', 'tueroffen', 'sicht', 'plan'].find(k => k in d), alt = merk && fok ? `[data-${merk}${d[merk] ? `="${d[merk]}"` : ''}]` : null;
     zeichneFeld(); if (alt) $(alt, feld)?.focus({ preventScroll: true }); wach();
   });
   host.addEventListener('input', e => {
@@ -304,9 +305,10 @@ export async function start(host) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(v.uGlas, 1); for (const [, d, ...q] of glaeser) { gl.uniform1f(v.uDeck, d); kiste(...q); } gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
     // Beschriftungen
     const cw = c.clientWidth, ch = c.clientHeight;
+    if (massNeu || cw !== massBr) { for (const p of PILLEN) p.br = p.b.offsetWidth; massNeu = false; massBr = cw; }
     for (const p of PILLEN) {
       const og = p.ort[2] > 2.7, r = Z.raum; let an = p.l ? p.l.raum === r : p.w ? p.r === r : p.tuer ? Z.sicht !== 'og' && (!r || r.tuer) : !r && (Z.sicht === 'haus' || p.r.etage === Z.sicht || (Z.sicht === 'og' && 0)); const q = [...p.ort, 1], X = [0, 1, 3].map(i => VP[i] * q[0] + VP[i + 4] * q[1] + VP[i + 8] * q[2] + VP[i + 12]), x = (X[0] / X[2] * .5 + .5) * cw, y = (.5 - X[1] / X[2] * .5) * ch;
-      if (X[2] < 0 || x < 8 || x > cw - 8 || y < 62 || y > ch - 74) an = false; if (p.an !== an) { p.an = an; p.b.classList.toggle('da', an); p.b.inert = !an; } if (an) p.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
+      if (X[2] < 0 || x < 8 || x > cw - 8 || y < 62 || y > ch - 74) an = false; if (p.an !== an) { p.an = an; p.b.classList.toggle('da', an); p.b.inert = !an; } if (an) { const hb = Math.min(p.br / 2 + 8, cw / 2); p.b.style.transform = `translate(${klemm(x, hb, cw - hb).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }   // am Rand ganz im Bild halten
     }
   }
   const HELL = [2.7, 1.12];
