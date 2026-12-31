@@ -1,0 +1,41 @@
+/* Sceneo: Anleitungsseiten. Baut auf sceneo-basis.css auf. */
+.crumb{margin:0 0 10px;font-size:14px;color:rgb(255 255 255/.8)}
+.crumb a{display:inline-block;padding:6px 0}
+.guide{max-width:46rem;margin:0 auto}
+.guide h2{font-size:clamp(24px,3.4vw,30px);line-height:1.15}
+.guide p,.guide li{font-size:17px;line-height:1.6}
+.guide p{margin:10px 0 0}
+.guide ul,.guide ol{margin:10px 0 0;padding-left:22px}
+.guide li+li{margin-top:8px}
+.guide a:not(.btn){color:var(--teal);text-underline-offset:3px}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]) .guide a:not(.btn){color:#007a4b}}
+.need{background:var(--card);border-radius:18px;padding:20px}
+.need h2{font-size:22px}
+.need .stand{font-size:14px;color:var(--muted)}
+.toc{margin-top:28px}
+.toc h2{font-size:22px}
+.toc ol{list-style:none;padding:0;border-top:1px solid var(--line)}
+.toc li{border-bottom:1px solid var(--line)}
+.toc li+li{margin-top:0}
+.toc a{display:block;padding:10px 0;min-height:44px}
+.st{margin-top:44px;scroll-margin-top:16px}
+.st>h2{display:flex;gap:14px;align-items:flex-start}
+.st>h2 span{flex:none;width:38px;height:38px;border-radius:50%;background:var(--sun);color:#04120b;display:grid;place-items:center;font-size:19px}
+.st>h2 b{padding-top:4px;font-weight:800}
+.ui{font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:1px 7px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.tip,.warn{border-left:4px solid var(--teal);background:var(--card);border-radius:10px;padding:12px 16px;margin-top:16px}
+.warn{border-color:var(--warn)}
+.tip p,.warn p{margin:0;font-size:16px}
+.tw{overflow-x:auto;margin-top:14px}
+.tw table{border-collapse:collapse;width:100%;font-size:16px}
+.tw th,.tw td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+.guide pre{background:#04120b;color:#eafff4;border-radius:12px;padding:16px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:12px 0 0}
+.guide p+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.guide details pre{white-space:pre;overflow-wrap:normal}
+.guide pre:focus-visible,.guide summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.guide code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+.guide details{border-bottom:1px solid var(--line)}
+.guide summary{cursor:pointer;font-weight:600;font-size:17px;padding:12px 0;min-height:44px}
+.guide details>:last-child{margin-bottom:16px}
+.help{margin-top:44px}
+.offer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted)}
