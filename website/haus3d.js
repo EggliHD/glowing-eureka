@@ -1,0 +1,274 @@
+/* Sceneo: Haus zum Steuern (WebGL2, ohne Bibliothek). Modell und Lichtkarten kommen aus render/modell.py.
+   Pro Zone gibt es sechs Lichtkarten (Sonne, Himmel, vier Lampen). Der Shader mischt sie, darum kostet Schalten und Dimmen nichts.
+   Gezeichnet wird nur, wenn sich etwas ändert. */
+const O = 'bilder/haus3d/', ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const klemm = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), misch = (a, b, t) => a + (b - a) * t, RAD = Math.PI / 180;
+
+/* ---------- Räume und Zustand ---------- */
+const RAEUME = [
+  { id: 'wohnen', n: 'Wohnzimmer', kurz: 'Wohnen', etage: 'eg', mitte: [2.7, 3.2, .7], pille: [2.6, 3.4, 1.7], weit: 6.6, az: -98, el: 34, ist: 21.4, ziel: 21.5, lampen: [['Decke', 1, 0, 'decke'], ['Stehlampe', 2, 1, 'steh']], fenster: [['Terrassentür', 0], ['Seitenfenster', 3]], storen: [0, 3] },
+  { id: 'kueche', n: 'Küche', kurz: 'Küche', etage: 'eg', mitte: [7.0, 3.2, .7], pille: [7.5, 3.9, 1.8], weit: 6.2, az: -72, el: 36, ist: 21.0, ziel: 21, lampen: [['Esstisch', 3, 1, 'pendel'], ['Küchenzeile', 4, 1, 'led']], fenster: [['Fenster', 2]], storen: [2, 4, 5], tuer: true },
+  { id: 'schlafen', n: 'Schlafzimmer', kurz: 'Schlafen', etage: 'og', mitte: [2.7, 3.4, 3.4], pille: [2.65, 3.6, 4.4], weit: 6.2, az: -98, el: 40, ist: 18.6, ziel: 18.5, lampen: [['Decke', 5, 0, 'decke'], ['Nachttische', 6, 1, 'steh']], fenster: [['Fenster links', 6], ['Fenster rechts', 7]], storen: [6, 7, 9] },
+  { id: 'buero', n: 'Büro', kurz: 'Büro', etage: 'og', mitte: [7.1, 3.4, 3.4], pille: [7.1, 4.3, 4.6], weit: 5.9, az: -80, el: 38, ist: 20.7, ziel: 21, lampen: [['Decke', 7, 1, 'decke'], ['Stehlampe', 8, 1, 'steh']], fenster: [['Fenster', 8]], storen: [8, 10, 11] }];
+const LAMPEN = [...RAEUME.flatMap(r => r.lampen.map(l => ({ nr: l[1], raum: r, n: l[0], art: l[3], an: !!l[2], hell: 80 }))), { nr: 9, n: 'Aussenlicht', art: 'aussen', an: true, hell: 80 }];
+for (const r of RAEUME) { r.warm = 20; r.stor = 0; }
+const Z = { raum: null, sicht: 'haus', tag: 0, tagIst: 0, tuer: false, zu: true, fenster: {} };
+const LICHTART = l => [.55, .47, .5, .5, .5, .5, .5, .5, .7][l.nr - 1];   // Grundstärken, damit Decke und Stehlampe zusammenpassen
+const ZEIT = ['19:42', '10:15'], AUSSENT = [6.8, 14.2];
+const kelvin = w => { const t = w / 100; return [1, misch(.60, .90, t), misch(.28, .80, t)]; };   // warm bis neutral
+
+/* ---------- Rechnen ---------- */
+const mal = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[r + 4] * b[c * 4 + 1] + a[r + 8] * b[c * 4 + 2] + a[r + 12] * b[c * 4 + 3]; return o; };
+const persp = (f, s, n, w) => { const t = 1 / Math.tan(f / 2); return new Float32Array([t / s, 0, 0, 0, 0, t, 0, 0, 0, 0, (w + n) / (n - w), -1, 0, 0, 2 * w * n / (n - w), 0]); };
+const kreuz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm = a => { const l = Math.hypot(...a); return a.map(x => x / l); }, skalar = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], minus = (a, b) => a.map((x, i) => x - b[i]);
+const blick = (e, z) => { const f = norm(minus(e, z)), s = norm(kreuz([0, 0, 1], f)), u = kreuz(f, s); return new Float32Array([s[0], u[0], f[0], 0, s[1], u[1], f[1], 0, s[2], u[2], f[2], 0, -skalar(s, e), -skalar(u, e), -skalar(f, e), 1]); };
+const EINS = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+const schieb = (x, y, z) => { const m = EINS.slice(); m[12] = x; m[13] = y; m[14] = z; return m; };
+const dreh = (achse, w) => { const m = EINS.slice(), c = Math.cos(w), s = Math.sin(w), [i, j] = achse === 'x' ? [1, 2] : achse === 'y' ? [2, 0] : [0, 1]; m[i * 4 + i] = c; m[i * 4 + j] = s; m[j * 4 + i] = -s; m[j * 4 + j] = c; return m; };
+
+/* ---------- Shader ---------- */
+const TON = `
+uniform float uHell;
+vec3 ton(vec3 c){ // AgX, Näherung von Benjamin Wrensch
+ c*=uHell;c=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104)*c;
+ c=clamp((log2(max(c,1e-8))+12.47393)/16.5,0.,1.);vec3 a=c*c,b=a*a;
+ c=15.5*b*a-40.14*b*c+31.96*b-6.868*a*c+.4298*a+.1191*c-.00232;
+ float l=dot(c,vec3(.2126,.7152,.0722));c=pow(max(c,0.),vec3(1.22));l=dot(c,vec3(.2126,.7152,.0722));c=l+(c-l)*1.22;
+ return clamp(mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116)*c,0.,1.);}
+float korn(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}`;
+const VS = `#version 300 es
+layout(location=0) in vec4 aP;layout(location=1) in vec4 aN;layout(location=2) in vec2 aU;layout(location=3) in vec2 aH;layout(location=4) in vec4 aF;layout(location=5) in vec4 aI;
+uniform mat4 uVP,uM;out vec3 vP,vN;out vec2 vU,vH;out vec3 vF;flat out ivec4 vI;
+void main(){vec4 p=uM*vec4(aP.xyz/2000.,1.);vP=p.xyz;vN=mat3(uM)*aN.xyz;vU=aU;vH=aH/2400.;vF=aF.rgb*aF.rgb;vI=ivec4(aI+.5);gl_Position=uVP*p;}`;
+const FS = `#version 300 es
+precision highp float;in vec3 vP,vN;in vec2 vU,vH;in vec3 vF;flat in ivec4 vI;out vec4 o;
+uniform sampler2D uK0,uK1,uK2,uK3,uK4,uK5,uPark,uEiche;uniform float uS[6];uniform vec3 uL[6],uA,uE[11],uAuge,uHimmel;uniform vec2 uTag[5];uniform float uDeck;${TON}
+float k(sampler2D t,float s){float v=texture(t,vU).r;return v*v*s;}
+void main(){
+ if(uDeck<.999&&korn(gl_FragCoord.xy)>=uDeck)discard;
+ vec2 g=uTag[vI.x];vec3 l=uL[0]*k(uK0,uS[0])*g.x+uL[1]*k(uK1,uS[1])*g.y+uL[2]*k(uK2,uS[2])+uL[3]*k(uK3,uS[3])+uL[4]*k(uK4,uS[4])+(vI.x==0?uA:uL[5])*k(uK5,uS[5]);
+ vec3 f=vF;if(vI.z>0){vec3 h=vI.z==1?texture(uPark,vH).rgb:texture(uEiche,vI.z==3?vH*.8:vH).rgb;f=h*h*(vI.z==3?vec3(1.1,.95,.8):vec3(1.));}
+ vec3 n=normalize(vN),v=normalize(uAuge-vP);float gl=float(vI.w)/255.,fr=pow(1.-max(dot(n,v),0.),4.);vec3 r=reflect(-v,n);
+ vec3 c=f*l+uHimmel*gl*(.05+fr)*smoothstep(-.1,.6,r.z)*(vI.x==0?1.:.25)+l*gl*fr*.35;
+ if(vI.y>0)c+=uE[vI.y];
+ o=vec4(ton(c)+(korn(gl_FragCoord.xy)-.5)/255.,1.);}`;
+/* Bewegliche Teile: Fensterflügel, Glas, Storen */
+const VS2 = `#version 300 es
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;uniform mat4 uVP,uM;uniform vec4 uLam;uniform vec3 uGr;out vec3 vP,vN;
+void main(){vec3 q=aP*uGr;if(uLam.x>0.){float i=float(gl_InstanceID),z=-min(i*uLam.y,uLam.z+i*.004);float c=cos(uLam.w),s=sin(uLam.w);q=vec3(q.x,q.y*c-q.z*s,q.y*s+q.z*c+z);}
+ vec4 p=uM*vec4(q,1.);vP=p.xyz;vN=mat3(uM)*aN;gl_Position=uVP*p;}`;
+const FS2 = `#version 300 es
+precision highp float;in vec3 vP,vN;out vec4 o;uniform vec3 uFarbe,uSonne,uAmb,uInnen,uAuge,uHimmel,uNach;uniform float uGlas,uDeck;${TON}
+void main(){if(uDeck<.999&&korn(gl_FragCoord.xy)>=uDeck)discard;vec3 n=normalize(vN),v=normalize(uAuge-vP);float in_=smoothstep(-.4,.4,dot(n,-uNach));
+ if(uGlas>.5){float fr=.05+.95*pow(1.-abs(dot(n,v)),5.);o=vec4(ton(uHimmel*1.3)*fr,fr*.9);return;}
+ vec3 l=uSonne*max(dot(n,normalize(vec3(-.52,-.64,.57))),0.)*(1.-in_)+uAmb*(.6+.4*n.z)*(1.-.5*in_)+uInnen*in_;o=vec4(ton(uFarbe*l),1.);}`;
+/* Bodenschatten hinter dem Modell */
+function programm(gl, v, f) {
+  const p = gl.createProgram(); for (const [t, q] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const s = gl.createShader(t); gl.shaderSource(s, q); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+  const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n.replace('[0]', '')] = gl.getUniformLocation(p, n); } return { p, u };
+}
+function textur(gl, bild, grau) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  if (grau) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, bild); else { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, bild); gl.generateMipmap(gl.TEXTURE_2D); const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameteri(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 8); }
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, grau ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR); const w = grau ? gl.CLAMP_TO_EDGE : gl.MIRRORED_REPEAT; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); return t;
+}
+const holeBild = n => new Promise((ok, nein) => { const i = new Image(); i.onload = () => i.decode().then(() => ok(i), () => ok(i)); i.onerror = nein; i.src = O + n + '.webp'; });
+
+/* ---------- Bedienfeld ---------- */
+const SYM = {
+  licht: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>', klima: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.800a4 4 0 1 0 4 0z"/><path d="M12 9v8"/>', fenster: '<rect x="4" y="3.500" width="16" height="17" rx="1.500"/><path d="M12 3.500v17M4 12h16"/>',
+  storen: '<path d="M4 4h16M5 8h14M5 12h14M5 16h14M12 16v4"/>', tuer: '<path d="M6 21V4.500A1.500 1.500 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21M3.500 21h17M14.500 12v1"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', haus: '<path d="M4 11l8-7 8 7M6 9.500V20h12V9.500"/>', sonne: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M5.600 18.400l1.500-1.500M16.900 7.100l1.500-1.500"/>', mond: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>' };
+const sym = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${SYM[n]}</svg>`, grad = t => t.toFixed(1).replace('.', ',').replace(',', '.') + '°';
+const SZENEN = [['Abend', { 1: 0, 2: 80, 3: 70, 4: 60, 5: 0, 6: 60, 7: 0, 8: 60, 9: 80 }, 0], ['Alles an', { 1: 90, 2: 90, 3: 90, 4: 90, 5: 90, 6: 90, 7: 90, 8: 90, 9: 90 }, 0], ['Film', { 1: 0, 2: 25, 3: 0, 4: 15, 5: 0, 6: 0, 7: 0, 8: 0, 9: 40 }, 100, [0]], ['Gute Nacht', { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 25, 7: 0, 8: 0, 9: 0 }, 100], ['Alles aus', { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 }, 0]];
+
+export async function start(host) {
+  const c = document.createElement('canvas'), gl = c.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) return;
+  const [kopf, blob, park, eiche] = await Promise.all([fetch(O + 'haus.json').then(r => r.json()), fetch(O + 'haus.bin.gz').then(async r => { const b = await r.arrayBuffer(), u = new Uint8Array(b); return u[0] === 31 && u[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; }), holeBild('parkett'), holeBild('eiche')]);
+  const zonen = ['aussen', 'eg', 'og'], karten = {}; await Promise.all(zonen.map(async z => { karten[z] = await Promise.all([0, 1, 2, 3, 4, 5].map(k => holeBild(`${z}-${k}`))); }));
+
+  const P1 = programm(gl, VS, FS), P2 = programm(gl, VS2, FS2), netz = {};
+  // Karten einzeln auf die Grafikkarte laden, damit das Scrollen nicht stockt
+  const luft = () => new Promise(r => setTimeout(r, 12));
+  for (const z of zonen) {
+    const tex = []; for (const b of karten[z]) { tex.push(textur(gl, b, true)); await luft(); }
+    const m = kopf.zonen[z], vao = gl.createVertexArray(); gl.bindVertexArray(vao); const S = 28;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(blob, m.v[0], m.v[1] * S), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(blob, m.i[0], m.i[1] * 4), gl.STATIC_DRAW);
+    [[4, gl.SHORT, false, 0], [4, gl.BYTE, true, 8], [2, gl.UNSIGNED_SHORT, true, 12], [2, gl.SHORT, false, 16], [4, gl.UNSIGNED_BYTE, true, 20], [4, gl.UNSIGNED_BYTE, false, 24]].forEach(([n, t, no, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, no, S, o); });
+    netz[z] = { vao, teile: m.teile, tex, s: kopf.skala[z] };
+  }
+  const tPark = textur(gl, park), tEiche = textur(gl, eiche);
+  // Einheitswürfel für bewegliche Teile
+  const W = []; for (const [a, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) { const n = [0, 0, 0]; n[a] = s; const b = (a + 1) % 3, d = (a + 2) % 3, e = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].map(([x, y]) => { const p = [0, 0, 0]; p[a] = s / 2; p[b] = x * s / 2; p[d] = y / 2; return p; }); for (const p of e) W.push(...p, ...n); }
+  const wuerfel = gl.createVertexArray(); gl.bindVertexArray(wuerfel); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(W), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); gl.bindVertexArray(null);
+
+  /* Fenster: jedes hat einen Flügel zum Kippen und einen Storen */
+  const F = kopf.fenster.map((f, i) => { const og = f.z0 > 2.6, wand = (og ? 'og_' : 'eg_') + (f.achse === 'x' ? 'vorn' : f.aussen < 0 ? 'links' : 'rechts'), m = (f.u + f.v) / 2, raum = RAEUME[(og ? 2 : 0) + (f.achse === 'x' ? m > 5.18 ? 1 : 0 : f.aussen < 0 ? 0 : 1)]; return { ...f, i, og, wand, raum, tuer: f.achse === 'x' && f.u > 5.5 && f.u < 5.6 && !og, kipp: 0, kippSoll: 0, stor: 0 }; });
+  // Reihenfolge der Fenster in RAEUME: nach Lage zugeordnet, nicht nach Nummer
+  for (const r of RAEUME) { const eigene = F.filter(f => f.raum === r && !f.tuer); r.F = eigene; r.fluegel = r.fenster.map(([n], k) => ({ n, f: eigene[k], auf: false })); }
+
+  /* ---------- Aufbau der Oberfläche ---------- */
+  host.innerHTML = `<div class="h3-buehne"><div class="h3-kopf"><div class="h3-lage glas"><b data-uhr></b><span data-temp></span><span data-tuerlage></span></div><div class="h3-etagen glas" role="group" aria-label="Ansicht">${[['haus', 'Haus'], ['og', 'Oben'], ['eg', 'Unten']].map(([k, n]) => `<button type="button" data-sicht="${k}">${n}</button>`).join('')}</div></div>
+   <div class="h3-pillen"></div>
+   <div class="h3-zoom glas"><button type="button" data-zoom=".72" aria-label="Näher">${sym('plus')}</button><button type="button" data-zoom="1.390" aria-label="Weiter weg">${sym('minus')}</button><button type="button" data-tag aria-label="Tag oder Abend">${sym('sonne')}</button></div></div>
+   <div class="h3-feld"></div>`;
+  const $ = (s, w = host) => w.querySelector(s), $$ = (s, w = host) => [...w.querySelectorAll(s)], buehne = $('.h3-buehne'), pillen = $('.h3-pillen'), feld = $('.h3-feld');
+  buehne.prepend(c); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Steuerbares 3D-Modell eines Hauses. Ziehen dreht, zwei Finger zoomen.'); host.classList.add('bereit');
+  const PILLEN = [...RAEUME.map(r => ({ r, ort: r.pille, html: `<i></i>${r.kurz} <span></span>` })), { tuer: true, ort: [6.07, -.05, 1.5], html: `<i></i>Haustür <span></span>` },
+    ...LAMPEN.filter(l => l.raum).map(l => ({ l, ort: { 1: [2.7, 3.0, 2.3], 2: [4.72, 4.9, 1.68], 3: [7.42, 2.97, 1.7], 4: [6.6, 5.4, 1.4], 5: [2.6, 2.4, 5.1], 6: [1.2, 5.38, 3.55], 7: [7, 3, 5.1], 8: [5.6, 5.0, 4.45] }[l.nr], html: sym('licht'), aria: l.n })),
+    ...RAEUME.flatMap(r => r.fluegel.map(w => ({ w, r, ort: w.f.achse === 'x' ? [(w.f.u + w.f.v) / 2, .1, w.f.z1 - .35] : [w.f.mitte, (w.f.u + w.f.v) / 2, w.f.z1 - .3], html: sym('fenster'), aria: w.n })))];
+  for (const p of PILLEN) { const b = p.b = document.createElement('button'); b.type = 'button'; b.className = p.l || p.w ? 'punkt' : 'pille'; b.innerHTML = p.html; if (p.aria) b.setAttribute('aria-label', p.aria); pillen.append(b);
+    b.addEventListener('click', () => { if (p.r && !p.w) waehle(p.r); else if (p.tuer) { if (Z.raum !== RAEUME[1]) { waehle(RAEUME[1]); reiter = 'tuer'; zeichneFeld(); } else tuer(); } else if (p.l) { p.l.an = !p.l.an; zeichneFeld(); } else fluegel(p.w); wach(); }); }
+
+  let reiter = 'licht';
+  const tuer = () => { if (Z.tuer) { Z.tuer = false; } else { Z.zu = false; Z.tuer = true; } zeichneFeld(); wach(); };
+  const fluegel = w => { w.auf = !w.auf; w.f.kippSoll = +w.auf; zeichneFeld(); wach(); };
+  const klimaText = r => r.fluegel.some(w => w.auf) ? ['Fenster offen, Heizung pausiert', 'pause'] : r.ist < r.ziel - .15 ? ['Heizt auf ' + grad(r.ziel), 'heizt'] : r.ist > r.ziel + .3 ? ['Kühlt langsam ab', ''] : ['Zieltemperatur erreicht', ''];
+  const schalter = (an, name, attr) => `<button type="button" class="h3-schalter" role="switch" aria-checked="${an}" aria-label="${name}" ${attr}></button>`;
+  function zeichneFeld() {
+    const r = Z.raum;
+    if (!r) {
+      feld.innerHTML = `<div class="h3-titel"><h3>Ganzes Haus</h3><p>Raum antippen zum Hineingehen</p></div><div class="h3-szenen">${SZENEN.map(([n], i) => `<button type="button" data-szene="${i}">${n}</button>`).join('')}</div>
+       <div class="h3-reihe"><span>${sym('licht')}Aussenlicht</span>${schalter(LAMPEN[8].an, 'Aussenlicht', 'data-an="9"')}</div>
+       <div class="h3-reihe"><span>${sym('storen')}Alle Storen</span>${schalter(RAEUME.every(q => q.stor > 50), 'Alle Storen schliessen', 'data-allestoren')}</div>
+       <div class="h3-reihe"><span>${sym('tuer')}Haustür <small>${Z.tuer ? 'offen' : Z.zu ? 'verriegelt' : 'zu, nicht verriegelt'}</small></span>${schalter(Z.zu, 'Haustür verriegeln', 'data-riegel')}</div>`;
+    } else {
+      const R = [['licht', 'Licht'], ['klima', 'Klima'], ['fenster', 'Fenster'], ['storen', 'Storen'], ...(r.tuer ? [['tuer', 'Tür']] : [])]; if (!R.some(x => x[0] === reiter)) reiter = 'licht';
+      const [kt, kk] = klimaText(r), L = LAMPEN.filter(l => l.raum === r);
+      feld.innerHTML = `<div class="h3-titel"><h3>${r.n}</h3><button type="button" data-zurueck>${sym('haus')}Ganzes Haus</button></div>
+       <div class="h3-reiter" role="group" aria-label="Was steuern?">${R.map(([k, n]) => `<button type="button" data-reiter="${k}" aria-pressed="${k === reiter}">${sym(k)}${n}</button>`).join('')}</div>
+       <div class="h3-teil" data-t="licht">${L.map(l => `<div class="h3-reihe"><span>${l.n}</span>${schalter(l.an, l.n, `data-an="${l.nr}"`)}<input type="range" min="5" max="100" value="${l.hell}" data-hell="${l.nr}" aria-label="Helligkeit ${l.n}" style="--v:${l.an ? l.hell : 0}%"></div>`).join('')}<div class="h3-reihe"><span>Lichtfarbe</span><input class="warm" type="range" min="0" max="100" value="${r.warm}" data-warm aria-label="Lichtfarbe, warm bis neutral"></div></div>
+       <div class="h3-teil h3-klima ${kk}" data-t="klima"><button type="button" data-grad="-.5" aria-label="Kühler">${sym('minus')}</button><p><b data-ziel>${grad(r.ziel)}</b><span data-kt>${kt}</span><small data-ist>Jetzt ${grad(r.ist)}</small></p><button type="button" data-grad=".5" aria-label="Wärmer">${sym('plus')}</button></div>
+       <div class="h3-teil" data-t="fenster">${r.fluegel.map((w, i) => `<div class="h3-reihe"><span>${w.n} <small>${w.auf ? 'offen' : 'zu'}</small></span>${schalter(w.auf, w.n + ' öffnen', `data-fluegel="${i}"`)}</div>`).join('')}<p class="h3-klein">Im echten Haus meldet ein Sensor, ob das Fenster offen ist. Öffnen geht nur mit Fensterantrieb.</p></div>
+       <div class="h3-teil" data-t="storen"><div class="h3-reihe"><span>Storen <small data-st>${r.stor ? r.stor + ' % zu' : 'offen'}</small></span><input type="range" min="0" max="100" value="${r.stor}" data-stor aria-label="Storen schliessen" style="--v:${r.stor}%"></div><div class="h3-szenen"><button type="button" data-storen="0">Auf</button><button type="button" data-storen="50">Halb</button><button type="button" data-storen="100">Zu</button></div></div>
+       ${r.tuer ? `<div class="h3-teil" data-t="tuer"><div class="h3-reihe"><span>Haustür <small>${Z.tuer ? 'offen' : 'zu'}</small></span>${schalter(Z.tuer, 'Haustür öffnen', 'data-tueroffen')}</div><div class="h3-reihe"><span>Schloss <small>${Z.zu ? 'verriegelt' : 'entriegelt'}</small></span>${schalter(Z.zu, 'Haustür verriegeln', 'data-riegel')}</div></div>` : ''}`;
+      feld.dataset.reiter = reiter;
+    }
+    feld.classList.toggle('imraum', !!r); anzeige();
+  }
+  function anzeige() {
+    host.dataset.ansicht = Z.raum ? 'raum' : Z.sicht;
+    $('[data-uhr]').textContent = ZEIT[Z.tag]; $('[data-temp]').textContent = 'Draussen ' + grad(AUSSENT[Z.tag]); const tl = $('[data-tuerlage]'); tl.textContent = Z.tuer ? 'Tür offen' : Z.zu ? 'Tür verriegelt' : 'Tür zu'; tl.dataset.w = Z.tuer;
+    for (const b of $$('[data-sicht]')) b.setAttribute('aria-pressed', b.dataset.sicht === Z.sicht); $('[data-tag]').innerHTML = sym(Z.tag ? 'mond' : 'sonne'); $('[data-tag]').setAttribute('aria-label', Z.tag ? 'Abend zeigen' : 'Tag zeigen');
+    for (const p of PILLEN) {
+      if (p.l) p.b.classList.toggle('an', p.l.an); else if (p.w) p.b.classList.toggle('auf', p.w.auf);
+      else if (p.tuer) { p.b.classList.toggle('offen', Z.tuer); $('span', p.b).textContent = Z.tuer ? 'offen' : 'zu'; } else { $('span', p.b).textContent = grad(p.r.ist); p.b.classList.toggle('an', LAMPEN.some(l => l.raum === p.r && l.an)); p.b.classList.toggle('kalt', p.r.fluegel.some(w => w.auf)); }
+    }
+  }
+  host.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset, r = Z.raum;
+    if (d.sicht) { Z.raum = null; sicht(d.sicht); } else if (d.zoom) { K.zd = klemm(K.zd * d.zoom, 3.2, 46); frei = true; }
+    else if ('tag' in d) Z.tag = 1 - Z.tag; else if ('zurueck' in d) { Z.raum = null; sicht('haus'); }
+    else if (d.reiter) reiter = d.reiter; else if (d.szene) { const [, L, st, nur] = SZENEN[d.szene]; for (const l of LAMPEN) { l.an = L[l.nr] > 0; if (l.an) l.hell = L[l.nr]; } RAEUME.forEach((q, i) => { q.stor = !nur || nur.includes(i) ? st : 0; }); if (d.szene === '3') { Z.tuer = false; Z.zu = true; for (const q of RAEUME) for (const w of q.fluegel) { w.auf = false; w.f.kippSoll = 0; } } if (d.szene < 4) Z.tag = 0; }
+    else if (d.an) { const l = LAMPEN[d.an - 1]; l.an = !l.an; } else if (d.grad) r.ziel = klemm(r.ziel + +d.grad, 15, 25); else if (d.fluegel) return fluegel(r.fluegel[d.fluegel]); else if (d.storen) r.stor = +d.storen;
+    else if ('allestoren' in d) { const zu = RAEUME.every(q => q.stor > 50); for (const q of RAEUME) q.stor = zu ? 0 : 100; } else if ('tueroffen' in d) return tuer(); else if ('riegel' in d) { Z.zu = !Z.zu; if (Z.zu) Z.tuer = false; } else return;
+    const merk = ['szene', 'an', 'reiter', 'grad', 'storen', 'allestoren', 'riegel', 'fluegel', 'sicht'].find(k => k in d), alt = merk && feld.contains(b) ? `[data-${merk}${d[merk] ? `="${d[merk]}"` : ''}]` : null;
+    zeichneFeld(); if (alt) $(alt, feld)?.focus({ preventScroll: true }); wach();
+  });
+  host.addEventListener('input', e => {
+    const d = e.target.dataset, v = +e.target.value, r = Z.raum; e.target.style.setProperty('--v', v + '%');
+    if (d.hell) { const l = LAMPEN[d.hell - 1]; l.hell = v; if (!l.an) { l.an = true; $(`[data-an="${l.nr}"]`, feld).setAttribute('aria-checked', true); } } else if ('warm' in d) r.warm = v; else if ('stor' in d) { r.stor = v; $('[data-st]', feld).textContent = v ? v + ' % zu' : 'offen'; }
+    anzeige(); wach();
+  });
+
+  /* ---------- Kamera ---------- */
+  const FOV = 30 * RAD, K = { z: [4.5, 2.4, 2.4], d: 30, az: -62, el: 18 }; K.zz = [...K.z]; K.zd = K.d; K.zaz = K.az; K.zel = K.el; let frei = false;
+  const passt = (b, h) => { const a = c.clientWidth / Math.max(1, c.clientHeight), t = Math.tan(FOV / 2); return Math.max(b / 2 / (t * a), h / 2 / t); };
+  function ziel(z, b, h, az, el) { K.zz = z; K.zd = passt(b, h); K.zaz = az + Math.round((K.az - az) / 360) * 360; K.zel = el; frei = false; }
+  function sicht(s) { Z.sicht = s; Z.raum = null; const w = c.clientWidth > 700 ? 0 : 1; if (s === 'haus') ziel([4.5, 1.9, 2.7], w ? 12.6 : 15, 10.4, -62, 17); else if (s === 'og') ziel([4.5, 2.9, 3.3], w ? 10.6 : 12, 8.6, -68, 46); else ziel([4.5, 2.4, .5], w ? 10.8 : 12.5, 8.8, -68, 48); }
+  function waehle(r) { Z.raum = r; Z.sicht = r.etage; ziel(r.mitte, r.weit, 4.4, r.az, r.el); zeichneFeld(); }
+  const finger = new Map(); let spreiz = 0, tippe = null, aktiv = false;
+  // Auch Gesten, die auf einer Beschriftung beginnen, zählen
+  let gezogen = false; buehne.addEventListener('click', e => { if (gezogen) { e.stopPropagation(); e.preventDefault(); gezogen = false; } }, true);
+  buehne.addEventListener('pointerdown', e => { if (e.target.closest('.h3-kopf,.h3-zoom')) return; if (!finger.size) gezogen = false; finger.set(e.pointerId, [e.clientX, e.clientY]); if (e.target === c) c.setPointerCapture(e.pointerId); tippe = finger.size === 1 ? [e.clientX, e.clientY, e.timeStamp] : null; spreiz = 0; aktiv = true; wach(); });
+  buehne.addEventListener('pointermove', e => {
+    const a = finger.get(e.pointerId); if (!a) return; const b = [e.clientX, e.clientY], dx = b[0] - a[0], dy = b[1] - a[1]; finger.set(e.pointerId, b);
+    if (tippe && Math.hypot(b[0] - tippe[0], b[1] - tippe[1]) > 8) tippe = null; if (!tippe) gezogen = true;
+    if (finger.size === 1) { if (tippe) return; K.zaz -= dx * .32; if (e.pointerType === 'mouse') K.zel = klemm(K.zel + dy * .22, 6, 80); }
+    else { const [p, q] = [...finger.values()], s = Math.hypot(p[0] - q[0], p[1] - q[1]); if (spreiz) K.zd = klemm(K.zd * spreiz / s, 3.2, 46); spreiz = s; K.zaz -= dx * .14; K.zel = klemm(K.zel + dy * .12, 6, 80); }
+    wach();
+  });
+  const hoch = e => { if (tippe && e.type === 'pointerup' && e.timeStamp - tippe[2] < 500 && e.target === c) tippen(e); finger.delete(e.pointerId); spreiz = 0; tippe = null; };
+  buehne.addEventListener('pointerup', hoch); buehne.addEventListener('pointercancel', hoch); buehne.addEventListener('pointerleave', e => { if (e.target === buehne && e.pointerType === 'mouse') { finger.clear(); aktiv = false; } });
+  c.addEventListener('wheel', e => { if (!aktiv && !e.ctrlKey) return; e.preventDefault(); K.zd = klemm(K.zd * Math.exp(e.deltaY * (e.ctrlKey ? .01 : .0016)), 3.2, 46); wach(); }, { passive: false });
+  for (const g of ['gesturestart', 'gesturechange']) buehne.addEventListener(g, e => e.preventDefault());
+  buehne.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  // Tippen: Strahl gegen die Raumboxen
+  function tippen(e) {
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1, y = 1 - (e.clientY - r.top) / r.height * 2, a = r.width / r.height, t = Math.tan(FOV / 2), f = norm(minus(K.z, auge)), s = norm(kreuz(f, [0, 0, 1])), u = kreuz(s, f), d = f.map((q, i) => q + s[i] * x * t * a + u[i] * y * t); let best = null, bd = 1e9;
+    for (const q of RAEUME) { if (Z.sicht === 'eg' && q.etage === 'og') continue; const o = q.etage === 'og', B = [[q.pille[0] < 5 ? 0 : 5.18, 0, o ? 2.8 : 0], [q.pille[0] < 5 ? 5.18 : 9, 6, o ? 5.35 : 2.5]]; let n = 0, w = 1e9; for (let i = 0; i < 3; i++) { let p = (B[0][i] - auge[i]) / d[i], v = (B[1][i] - auge[i]) / d[i]; if (p > v) [p, v] = [v, p]; n = Math.max(n, p); w = Math.min(w, v); } if (n < w && n < bd) { bd = n; best = q; } }
+    if (best) { if (best !== Z.raum) waehle(best); } else if (Z.raum) { sicht('haus'); zeichneFeld(); }
+  }
+
+  /* ---------- Zeichnen ---------- */
+  let schritt = .13, auge = [0, 0, 0], sichtbar = false, laeuft = false, tuerIst = 0, hub = 0, hubOG = 0; const deck = {}, hell = new Array(11).fill(0), warm = LAMPEN.map(l => kelvin(l.raum ? l.raum.warm : 15)), storIst = F.map(() => 0);
+  const zu = (a, b, k, e = .002) => Math.abs(b - a) < e ? b : a + (b - a) * k; let lebt = false; const nach = (a, b, k, e) => { const n = ruhig ? b : zu(a, b, k, e); if (n !== b) lebt = true; return n; };
+  function wach() { if (!laeuft && sichtbar) { laeuft = true; letzt = 0; requestAnimationFrame(bild); } }
+  let letzt = 0;
+  const NORMAL = { vorn: [0, -1], hinten: [0, 1], links: [-1, 0], rechts: [1, 0] };
+  function bild(t) {
+    const dt = letzt ? Math.min(120, t - letzt) / 16.7 : 1; letzt = t; lebt = false; schritt = 1 - Math.pow(.90, dt); const k = 1 - Math.pow(.88, dt), kk = 1 - Math.pow(finger.size ? .55 : .90, dt);
+    for (let i = 0; i < 3; i++) K.z[i] = nach(K.z[i], K.zz[i], kk); K.d = nach(K.d, K.zd, kk, .01); K.az = nach(K.az, K.zaz, kk, .03); K.el = nach(K.el, K.zel, kk, .03); Z.tagIst = nach(Z.tagIst, Z.tag, k * .7, .004); tuerIst = nach(tuerIst, +Z.tuer, k * .7, .004);
+    for (const l of LAMPEN) { hell[l.nr] = nach(hell[l.nr], l.an ? (l.hell / 100) ** 1.7 : 0, k, .003); const w = kelvin(l.raum ? l.raum.warm : 15); warm[l.nr - 1] = warm[l.nr - 1].map((v, i) => nach(v, w[i], k, .003)); }
+    F.forEach((f, i) => { storIst[i] = nach(storIst[i], f.tuer ? 0 : f.raum.stor / 100, k * .45, .004); f.kipp = nach(f.kipp, f.kippSoll, k * .6, .004); });
+    zeichne(); if (lebt || finger.size) requestAnimationFrame(bild); else laeuft = false; if (!sichtbar) laeuft = false;
+  }
+  function zeichne() {
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr); if (!w || !h) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const az = K.az * RAD, el = K.el * RAD, T = Z.tagIst; auge = [K.z[0] + K.d * Math.cos(el) * Math.cos(az), K.z[1] + K.d * Math.cos(el) * Math.sin(az), K.z[2] + K.d * Math.sin(el)];
+    const VP = mal(persp(FOV, w / h, Math.max(.3, K.d * .08), K.d + 30), blick(auge, K.z)), haus = Z.sicht === 'haus';
+    const hg = [0, 1, 2].map(i => misch([.043, .055, .080][i], [.80, .845, .90][i], T)); gl.viewport(0, 0, w, h); gl.clearColor(...hg, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND);
+    buehne.style.setProperty('--tag', T);
+    // Dach und Obergeschoss heben sich ab und verschwinden
+    const dD = nach(deck.dach ?? 1, haus ? 1 : 0, schritt, .01), dO = nach(deck.ogz ?? 1, Z.sicht === 'eg' ? 0 : 1, schritt, .01); deck.dach = dD; deck.ogz = dO; const hD = (1 - dD) * 1.6 + (1 - dO) * 1.2, hO = (1 - dO) * 1.6, cam = [Math.cos(az), Math.sin(az)];
+    const wandDeck = n => { const og = n.startsWith('og'), q = NORMAL[n.slice(3)], offen = Z.sicht === (og ? 'og' : 'eg'), vorn = q[0] * cam[0] + q[1] * cam[1] > .16; deck[n] = nach(deck[n] ?? 1, offen && vorn ? 0 : 1, schritt, .01); return deck[n] * (og ? dO : 1); };
+    const sonne = [1.0, .93, .82].map((v, i) => misch([.024, .033, .056][i], v * 1.05, T)), himmel = [.62, .76, 1.0].map((v, i) => misch([.022, .031, .056][i], v * .72, T)), hSpiegel = [0, 1, 2].map(i => misch([.05, .075, .14][i], [.75, .88, 1.05][i], T));
+    const farbe = nr => { const l = LAMPEN[nr - 1], s = hell[nr] * LICHTART(l); return warm[nr - 1].map(v => v * s); }, summe = (...n) => n.map(farbe).reduce((a, b) => a.map((v, i) => v + b[i] / n.length), [0, 0, 0]);
+    const zuR = RAEUME.map(r => { let a = 0, b = 0; for (const f of r.F) { const g = (f.v - f.u) * (f.z1 - f.z0); a += g; b += g * storIst[f.i]; } return b / a; });
+    const tag = new Float32Array([1, 1, ...zuR.flatMap(z => [1 - z, 1 - z * .72])]);
+    gl.useProgram(P1.p); const u = P1.u; gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uAuge, auge); gl.uniform3fv(u.uHimmel, hSpiegel); gl.uniform2fv(u.uTag, tag); gl.uniform1f(u.uHell, misch(HELL[0], HELL[1], T)); gl.uniform3fv(u.uA, farbe(9));
+    const E = new Float32Array(33); for (let i = 1; i < 10; i++) { const f = farbe(i); for (let j = 0; j < 3; j++) E[i * 3 + j] = f[j] * (i === 4 || i === 9 ? 14 : 5); } E.set([.16, .26, .42], 30); gl.uniform3fv(u.uE, E);
+    ['uK0', 'uK1', 'uK2', 'uK3', 'uK4', 'uK5', 'uPark', 'uEiche'].forEach((n, i) => gl.uniform1i(u[n], i)); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, tPark); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, tEiche);
+    const LK = { aussen: [farbe(9), summe(1, 2), summe(3, 4), summe(5, 6, 7, 8)], eg: [1, 2, 3, 4].map(farbe), og: [5, 6, 7, 8].map(farbe) }, spill = [1 - zuR[0] * .9, 1 - zuR[1] * .9, 1 - (zuR[2] + zuR[3]) * .45]; LK.aussen = LK.aussen.map((f, i) => i ? f.map(v => v * spill[i - 1]) : f);
+    for (const z of zonen) {
+      const m = netz[z]; gl.bindVertexArray(m.vao); m.tex.forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); }); gl.uniform1fv(u.uS, m.s); gl.uniform3fv(u.uL, new Float32Array([...sonne, ...himmel, ...LK[z].flat()]));
+      for (const [n, [von, zahl]] of Object.entries(m.teile)) {
+        let d = 1, M = EINS; if (n === 'dach') { d = dD; M = schieb(0, 0, hD); } else if (n === 'og') { d = dO; M = schieb(0, 0, hO); } else if (n === 'tuer') { d = deck.eg_vorn ?? 1; if (Z.sicht === 'eg') d = Math.max(d, 1); M = mal(schieb(5.6, .13, 0), mal(dreh('z', tuerIst * 78 * RAD), schieb(-5.6, -.13, 0))); } else if (n.includes('_')) { d = wandDeck(n); if (n[0] === 'o') M = schieb(0, 0, hO); }
+        if (d < .01) continue; gl.uniform1f(u.uDeck, d); gl.uniformMatrix4fv(u.uM, false, M); gl.drawElements(gl.TRIANGLES, zahl, gl.UNSIGNED_INT, von * 4);
+      }
+    }
+    // Fenster, Storen, Glas
+    gl.useProgram(P2.p); const v = P2.u; gl.bindVertexArray(wuerfel); gl.uniformMatrix4fv(v.uVP, false, VP); gl.uniform3fv(v.uAuge, auge); gl.uniform3fv(v.uHimmel, hSpiegel); gl.uniform1f(v.uHell, misch(HELL[0], HELL[1], T)); gl.uniform3fv(v.uSonne, sonne.map(x => x * 1.3)); gl.uniform3fv(v.uAmb, himmel.map(x => x * .8));
+    const kiste = (M, x, y, zz, gx, gy, gz) => { gl.uniformMatrix4fv(v.uM, false, mal(M, schieb(x, y, zz))); gl.uniform3f(v.uGr, gx, gy, gz); gl.drawArrays(gl.TRIANGLES, 0, 36); };
+    // Wo eine Wand ausgeblendet ist, bleibt ein schmaler Sockel stehen
+    gl.uniform3f(v.uFarbe, .30, .31, .33); gl.uniform4f(v.uLam, 0, 0, 0, 0); gl.uniform3fv(v.uInnen, [0, 0, 0]); gl.uniform3fv(v.uNach, [0, 0, -1]); gl.uniform1f(v.uGlas, 0);
+    for (const n in deck) if (n.includes('_') && deck[n] < .99 && !(n[0] === 'o' && dO < .01)) { const z0 = (n[0] === 'o' ? 2.8 + hO : 0) + .035, s = n.slice(3), g = 1 - deck[n]; gl.uniform1f(v.uDeck, g); if (s === 'vorn' || s === 'hinten') { if (n === 'eg_vorn') { kiste(EINS, 2.775, .13, z0, 5.55, .262, .09); kiste(EINS, 7.8, .13, z0, 2.4, .262, .09); } else kiste(EINS, 4.5, s === 'vorn' ? .13 : 5.87, z0, 9, .262, .09); } else kiste(EINS, s === 'links' ? .13 : 8.87, 3, z0, .262, 6, .09); }
+    const glaeser = []; const basis = f => { const b = f.v - f.u, zz = f.og ? hO : 0; return f.achse === 'x' ? schieb(f.u, f.mitte, f.z0 + zz) : mal(schieb(f.mitte, f.aussen < 0 ? f.v : f.u, f.z0 + zz), dreh('z', (f.aussen < 0 ? -90 : 90) * RAD)); };   // lokal: x entlang, -y nach aussen, z hoch
+    for (const f of F) {
+      const hier = Z.raum === f.raum, dw = deck[f.wand] ?? 1, d = Math.max(dw, hier ? 1 : 0) * (f.og ? dO : 1), ds = Math.max(dw, hier ? .5 : 0) * (f.og ? dO : 1); if (d < .01) continue;   // Fenster des offenen Raums bleiben sichtbar, auch wenn die Wand weg ist
+      const M = basis(f), b = f.v - f.u, h = f.z1 - f.z0, r = .055, L = LAMPEN.filter(l => l.raum === f.raum).reduce((a, l) => { const q = farbe(l.nr); return a.map((x, i) => x + q[i] * .5); }, [0, 0, 0]);
+      gl.uniform1f(v.uDeck, d); gl.uniform3fv(v.uInnen, L); gl.uniform3fv(v.uNach, f.achse === 'x' ? [0, -1, 0] : [f.aussen, 0, 0]); gl.uniform3f(v.uFarbe, .035, .037, .042); gl.uniform4f(v.uLam, 0, 0, 0, 0);
+      if (!f.tuer) { kiste(M, b / 2, 0, r / 2, b, .09, r); kiste(M, b / 2, 0, h - r / 2, b, .09, r); kiste(M, r / 2, 0, h / 2, r, .09, h); kiste(M, b - r / 2, 0, h / 2, r, .09, h); for (let i = 1; i < f.n; i++) kiste(M, b * i / f.n, 0, h / 2, r, .09, h); }
+      else { kiste(M, b / 2, 0, h - .02, b, .1, .04); kiste(M, .02, 0, h / 2, .04, .1, h); kiste(M, b - .02, 0, h / 2, .04, .1, h); }
+      if (f.tuer) continue; const bn = b / f.n, off = f.n === 3 ? 1 : 0;
+      for (let i = 0; i < f.n; i++) { const N = i === off && f.kipp > 0 ? mal(M, mal(schieb(0, .03, r), mal(dreh('x', -f.kipp * 24 * RAD), schieb(0, -.03, -r)))) : M, a = bn * i + r * .8, w = bn - r * 1.6, s = .045; if (i === off) { kiste(N, a + w / 2, .03, r + s / 2, w, .06, s); kiste(N, a + w / 2, .03, h - r - s / 2, w, .06, s); kiste(N, a + s / 2, .03, h / 2, s, .06, h - 2 * r); kiste(N, a + w - s / 2, .03, h / 2, s, .06, h - 2 * r); kiste(N, a + w - s / 2, .075, h * .48, .022, .03, .13); } glaeser.push([f, d, N, a + w / 2, .02, h / 2, w - (i === off ? .09 : 0), .012, h - 2 * r]); }
+      // Storen: Lamellen fahren von oben herunter
+      const st = storIst[f.i]; { const n = Math.ceil(h / .075); gl.uniform3f(v.uFarbe, .50, .51, .52); kiste(M, b / 2, -.075, h - .03, b - .02, .07, .06); if (st > .01) { gl.uniform1f(v.uDeck, ds); gl.uniform4f(v.uLam, 1, .075, st * (h - .06), misch(.25, 1.15, klemm(st * 1.6 - .6))); gl.uniformMatrix4fv(v.uM, false, mal(M, schieb(b / 2, -.075, h - .05))); gl.uniform3f(v.uGr, b - .03, .072, .006); gl.disable(gl.CULL_FACE); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, Math.min(n, Math.ceil(st * h / .075) + 1)); gl.enable(gl.CULL_FACE); gl.uniform4f(v.uLam, 0, 0, 0, 0); } }
+    }
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(v.uGlas, 1); for (const [, d, ...q] of glaeser) { gl.uniform1f(v.uDeck, d); kiste(...q); } gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
+    // Beschriftungen
+    const cw = c.clientWidth, ch = c.clientHeight;
+    for (const p of PILLEN) {
+      const og = p.ort[2] > 2.7, r = Z.raum; let an = p.l ? p.l.raum === r : p.w ? p.r === r : p.tuer ? Z.sicht !== 'og' && (!r || r.tuer) : !r && (Z.sicht === 'haus' || p.r.etage === Z.sicht || (Z.sicht === 'og' && 0)); const q = [...p.ort, 1], X = [0, 1, 3].map(i => VP[i] * q[0] + VP[i + 4] * q[1] + VP[i + 8] * q[2] + VP[i + 12]), x = (X[0] / X[2] * .5 + .5) * cw, y = (.5 - X[1] / X[2] * .5) * ch;
+      if (X[2] < 0 || x < 8 || x > cw - 8 || y < 50 || y > ch - 8) an = false; if (p.an !== an) { p.an = an; p.b.classList.toggle('da', an); p.b.inert = !an; } if (an) p.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
+    }
+  }
+  const HELL = [2.7, 1.12];
+  new ResizeObserver(() => { if (!frei) { const r = Z.raum; if (r) ziel(r.mitte, r.weit, 4.4, r.az, r.el); else sicht(Z.sicht); } wach(); }).observe(c);
+  new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; wach(); }).observe(c);
+  c.addEventListener('webglcontextlost', e => { e.preventDefault(); sichtbar = false; host.classList.add('verloren'); });
+  // Temperaturen bewegen sich langsam zum Ziel, bei offenem Fenster sinken sie
+  setInterval(() => { if (!sichtbar || document.hidden) return; for (const r of RAEUME) { const auf = r.fluegel.some(w => w.auf), z = auf ? AUSSENT[Z.tag] : r.ziel; r.ist += klemm((z - r.ist) * .2, auf ? -.1 : -.05, .1); if (r === Z.raum) { const [t, k] = klimaText(r), e = $('.h3-klima', feld); $('[data-ist]', e).textContent = 'Jetzt ' + grad(r.ist); $('[data-kt]', e).textContent = t; e.className = 'h3-teil h3-klima ' + k; } } anzeige(); }, 1000);
+  sicht('haus'); Object.assign(K, { z: [...K.zz], d: K.zd * 1.25, az: K.zaz - 40, el: K.zel + 10 }); zeichneFeld();
+  host.steuer = { Z, K, waehle, sicht, wach, zeichneFeld, LAMPEN, RAEUME, HELL };
+}

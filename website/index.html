@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="sceneo-basis.css">
 <link rel="stylesheet" href="sceneo-extra.css">
 <link rel="stylesheet" href="start.css">
-<link rel="preload" as="image" href="bilder/haus/licht-aus.webp">
+
 </head>
 <body>
 <div class="leiste">
@@ -27,10 +27,9 @@
 
 <main>
 <section class="buehne" id="start">
- <div class="halt">
-  <div class="himmel"></div>
-  <canvas id="haus" width="1280" height="960" role="img" aria-label="Haus am Abend als 3D-Modell, in den Zimmern brennt Licht"></canvas>
-  <noscript><img id="haus" src="bilder/haus/g/000.webp" width="1280" height="960" alt="Haus am Abend"></noscript>
+ <i class="rast"></i><i class="rast"></i><i class="rast"></i><i class="rast"></i>
+ <div class="halt" data-halt="0">
+  <div class="film" role="img" aria-label="Haus am Abend als 3D-Modell, in den Zimmern brennt Licht"><picture><source media="(max-aspect-ratio:9/10)" srcset="bilder/film/hoch-halt0.webp"><img src="bilder/film/quer-halt0.webp" alt="" fetchpriority="high"></picture></div>
   <div class="auftakt"><div class="wrap">
    <h1>Ihr Smart Home, eingerichtet und betreut</h1>
    <p class="lead">Wir sind Sceneo, ein Zweierteam für Home Assistant. Wir richten alles bei Ihnen ein, installieren Sensoren und Geräte und setzen neue Wünsche danach aus der Ferne um.</p>
@@ -39,9 +38,9 @@
   <fieldset class="lampen glas"><legend>Lampen im Haus schalten</legend>
    <button type="button" data-l="wohnen" aria-pressed="true">Wohnen</button><button type="button" data-l="kueche" aria-pressed="true">Küche</button><button type="button" data-l="schlafen" aria-pressed="true">Oben</button><button type="button" data-l="aussen" aria-pressed="true">Aussen</button>
   </fieldset>
-  <article class="szene glas" data-von=".21" data-bis=".39"><h2>Passt in Ihr bestehendes Haus</h2><p>Funk und WLAN statt neuer Kabel. Ihre Wände bleiben zu, und Ihre Schalter und Lampen können bleiben.</p></article>
-  <article class="szene glas" data-von=".51" data-bis=".71"><h2>Das Licht kommt von selbst</h2><p>Licht, Heizung und Storen richten sich nach Ihrem Alltag. Gesteuert wird bei Ihnen zu Hause, nicht in einer fremden Cloud.</p></article>
-  <article class="szene glas hell" data-von=".91" data-bis="2"><h2>Und wir bleiben für Sie da</h2><p>Eine neue Automation oder ein zusätzlicher Sensor: Das erledigen wir mit Ihrer Zustimmung aus der Ferne.</p><a class="btn" href="#kontakt">Termin anfragen</a></article>
+  <article class="szene glas"><h2>Passt in Ihr bestehendes Haus</h2><p>Funk und WLAN statt neuer Kabel. Ihre Wände bleiben zu, und Ihre Schalter und Lampen können bleiben.</p></article>
+  <article class="szene glas"><h2>Das Licht kommt von selbst</h2><p>Licht, Heizung und Storen richten sich nach Ihrem Alltag. Gesteuert wird bei Ihnen zu Hause, nicht in einer fremden Cloud.</p></article>
+  <article class="szene glas hell"><h2>Und wir bleiben für Sie da</h2><p>Eine neue Automation oder ein zusätzlicher Sensor: Das erledigen wir mit Ihrer Zustimmung aus der Ferne.</p><a class="btn" href="#kontakt">Termin anfragen</a></article>
  </div>
 </section>
 
@@ -82,13 +81,11 @@
 
 <section class="band" id="modell" style="padding-top:0">
  <div class="wrap">
-  <h2 class="zeig">Ihr Zuhause als Dashboard oder 3D-Modell</h2>
-  <p class="sub zeig">Drehen Sie das Modell. So kann auch Ihr Haus auf dem Tablet aussehen, mit den Lampen an der richtigen Stelle.</p>
-  <div class="modell">
-   <div class="dreh zeig" id="dreh"><canvas width="960" height="720" role="img" aria-label="Drehbares 3D-Modell eines Erdgeschosses mit Wohnzimmer und Küche"></canvas><input type="range" min="0" max="71" value="4" step="1" aria-label="Modell drehen"></div>
-   <div class="stufen zeig" id="modell-stufen" style="--i:1"></div>
-  </div>
+  <h2 class="zeig">Steuern Sie ein Haus, gleich hier</h2>
+  <p class="sub zeig">Tippen Sie auf einen Raum und schalten Sie Licht, Heizung, Fenster, Storen und Haustür. So kann später Ihr eigenes Dashboard aussehen.</p>
  </div>
+ <div class="h3d" id="haus3d"><img src="bilder/haus3d/vorschau.webp" width="1544" height="1482" loading="lazy" alt="3D-Modell eines Hauses mit Bedienfeld für Licht, Klima, Fenster und Türen"></div>
+ <div class="wrap"><div class="stufen" id="modell-stufen"></div></div>
 </section>
 
 <section class="band" id="konfigurator" style="padding-top:0"></section>
