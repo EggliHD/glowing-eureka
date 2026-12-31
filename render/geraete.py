@@ -2,6 +2,7 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bausteine import *
 szene, breite, samples, ziel = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; UI = sys.argv[5] if len(sys.argv) > 5 else '.'
+AUS = os.environ.get('AUS') == '1'   # Lampe ausgeschaltet (zweites Bild zum Umschalten)
 gruppe('g'); GRUEN = (.045, 1, .36); WARM = (1, .66, .36)
 def umriss(w, h, r, seg=18): return [(cx+r*math.cos(math.radians(a0+90*k/seg)), cy+r*math.sin(math.radians(a0+90*k/seg))) for cx, cy, a0 in ((w/2-r, h/2-r, 0), (-w/2+r, h/2-r, 90), (-w/2+r, -h/2+r, 180), (w/2-r, -h/2+r, 270)) for k in range(seg+1)]
 def objekt(n, v, f, m, eltern=None, fase=0.0, seg=4):
@@ -39,9 +40,9 @@ elif szene == 'handy':
     e = halter((0, 0, 0), (74, 0, -24)); platte('Handy', .72, 1.46, .13, -.075, 0, ANTH, e, .022); platte('Rahmen', .724, 1.464, .132, -.05, -.022, ALU, e); platte('Glas', .70, 1.44, .12, 0, .003, glatt('Schwarz', (.004, .004, .005), rau=.08), e); schirmbild(.665, 1.405, .105, .0032, os.path.join(UI, 'p.png'), e, 1.15); platte('Insel', .17, .045, .022, .0036, .004, ANTH, e, y=.645)
     kam = ((.2, -5, 1.2), (0, 0, 0), 84)
 elif szene == 'licht':
-    G_ = glatt('Opal', (.9, .86, .8), rau=.3); bpy.ops.mesh.primitive_uv_sphere_add(radius=.52, location=(0, 0, 0), segments=96, ring_count=48); o = bpy.context.object; mk = leucht('Kugel', (1, .70, .42), 1.0); nt = mk.node_tree; em = next(n for n in nt.nodes if n.type == 'EMISSION'); lw = nd(nt, 'ShaderNodeLayerWeight'); lw.inputs[0].default_value = .35; rp = ramp(nt, [(0, (3.4, 2.5, 1.55)), (.45, (2.0, 1.15, .52)), (1, (.85, .33, .10))]); nt.links.new(lw.outputs[1], rp.inputs[0]); nt.links.new(rp.outputs[0], em.inputs[0]); o.data.materials.append(mk); [setattr(p, 'use_smooth', True) for p in o.data.polygons]
+    G_ = glatt('Opal', (.9, .86, .8), rau=.3); bpy.ops.mesh.primitive_uv_sphere_add(radius=.52, location=(0, 0, 0), segments=96, ring_count=48); o = bpy.context.object; mk = leucht('Kugel', (1, .70, .42), 1.0); nt = mk.node_tree; em = next(n for n in nt.nodes if n.type == 'EMISSION'); lw = nd(nt, 'ShaderNodeLayerWeight'); lw.inputs[0].default_value = .35; rp = ramp(nt, [(0, (3.4, 2.5, 1.55)), (.45, (2.0, 1.15, .52)), (1, (.85, .33, .10))]); nt.links.new(lw.outputs[1], rp.inputs[0]); nt.links.new(rp.outputs[0], em.inputs[0]); o.data.materials.append(G_ if AUS else mk); [setattr(p, 'use_smooth', True) for p in o.data.polygons]
     h = halter((0, 0, .46), (0, 0, 0)); zyl('Kappe', .22, .16, 0, .14, ALU, h, .02); rohr('Kabel', (0, 0, .6), (0, 0, 2.2), .014, ANTH)
-    t = halter((.98, -.35, -.42), (72, 0, -26)); platte('Taster', .62, .62, .13, 0, .11, WEISS, t, .03); platte('Wippe', .48, .48, .09, .11, .142, ANTH, t, .018); platte('S', .11, .02, .01, .141, .144, leucht('L', GRUEN, 5), t)
+    t = halter((.98, -.35, -.42), (72, 0, -26)); platte('Taster', .62, .62, .13, 0, .11, WEISS, t, .03); platte('Wippe', .48, .48, .09, .11, .142, ANTH, t, .018); platte('S', .11, .02, .01, .141, .144, leucht('L', GRUEN, .12 if AUS else 5), t)
     kam = ((.3, -5, .7), (.28, 0, .06), 58)
 flaeche('Haupt', (-3, -3, 4.5), (0, 0, 0), (2.6, 2.6), 260, (1, .96, .92), 'g'); flaeche('Kante', (3.5, 2.6, 2.2), (0, 0, 0), (1.2, 3), 240, (.80, .88, 1), 'g'); flaeche('Kante2', (-3.4, 2.4, .6), (0, 0, 0), (.8, 3), 120, (1, .75, .50), 'g'); flaeche('Unten', (1, -4, -2), (0, 0, 0), (3, 2), 40, (.8, .88, 1), 'g'); welt((.55, .62, .75), .35, 'g')
 cam = bpy.data.cameras.new('K'); ko = bpy.data.objects.new('K', cam); sc.collection.objects.link(ko); sc.camera = ko; cam.sensor_width = 36; cam.lens = kam[2]; ko.location = kam[0]; ko.rotation_euler = (Vector(kam[1])-Vector(kam[0])).to_track_quat('-Z', 'Y').to_euler()

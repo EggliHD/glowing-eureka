@@ -38,8 +38,8 @@
   <fieldset class="lampen glas"><legend>Lampen im Haus schalten</legend>
    <button type="button" data-l="wohnen" aria-pressed="true">Wohnen</button><button type="button" data-l="kueche" aria-pressed="true">Küche</button><button type="button" data-l="schlafen" aria-pressed="true">Oben</button><button type="button" data-l="aussen" aria-pressed="true">Aussen</button>
   </fieldset>
-  <article class="szene glas"><h2>Passt in Ihr bestehendes Haus</h2><p>Funk und WLAN statt neuer Kabel. Ihre Wände bleiben zu, und Ihre Schalter und Lampen können bleiben.</p></article>
-  <article class="szene glas"><h2>Das Licht kommt von selbst</h2><p>Licht, Heizung und Storen richten sich nach Ihrem Alltag. Gesteuert wird bei Ihnen zu Hause, nicht in einer fremden Cloud.</p></article>
+  <article class="szene glas"><h2>Passt in Ihr bestehendes Haus</h2><p>Funk und WLAN statt neuer Kabel. Ihre Wände bleiben zu, und Ihre Schalter und Lampen können bleiben.</p><p class="geraet" hidden>Tippen Sie auf einen Punkt im Haus.</p></article>
+  <article class="szene glas"><h2>Das Licht kommt von selbst</h2><p>Licht, Heizung und Storen richten sich nach Ihrem Alltag. Gesteuert wird bei Ihnen zu Hause, nicht in einer fremden Cloud.</p><div class="szenenwahl" role="group" aria-label="Lichtszene ausprobieren" hidden><button type="button" data-sz="abend" aria-pressed="true">Abend</button><button type="button" data-sz="film" aria-pressed="false">Film</button><button type="button" data-sz="nacht" aria-pressed="false">Gute Nacht</button></div></article>
   <article class="szene glas hell"><h2>Und wir bleiben für Sie da</h2><p>Eine neue Automation oder ein zusätzlicher Sensor: Das erledigen wir mit Ihrer Zustimmung aus der Ferne.</p><a class="btn" href="#kontakt">Termin anfragen</a></article>
  </div>
 </section>
@@ -50,9 +50,14 @@
   <p class="sub zeig">Vom ersten Sensor bis zum fertigen Wandpanel: Wir richten Home Assistant so ein, dass es im Alltag einfach funktioniert.</p>
   <div class="kacheln">
    <article class="g zeig"><h3>Einrichtung vor Ort</h3><p>Wir installieren Home Assistant, verbinden Ihre Geräte und bauen ein stabiles Funknetz mit WLAN oder Zigbee auf.</p><img src="bilder/zentrale.webp" width="1000" height="750" loading="lazy" alt="Zentrale mit Zigbee-Stick"></article>
-   <article class="g zeig" style="--i:1"><h3>Dashboards</h3><p>Übersichtliche Oberflächen für Handy, Tablet oder Wandpanel, abgestimmt auf Ihren Alltag.</p><img src="bilder/panel.webp" width="1000" height="750" loading="lazy" alt="Tablet mit einem Dashboard für Licht, Heizung und Storen"></article>
-   <article class="zeig"><h3>Sensoren und Geräte</h3><p>Temperatur, Fenster, Bewegung, Wasser, Energiezähler: Wir montieren die Geräte und binden sie sauber ein.</p><small>Arbeiten an der festen 230-V-Installation übernimmt unser eigener Elektroinstallateur, abgerechnet nach Aufwand.</small><img src="bilder/sensoren.webp" width="1000" height="750" loading="lazy" alt="Bewegungsmelder, Fensterkontakt, Taster und Temperatursensor"></article>
-   <article class="zeig" style="--i:1"><h3>Automationen</h3><p>Licht, Heizung, Wassererwärmer mit Solarüberschuss, Benachrichtigungen: Ihr Zuhause reagiert von selbst.</p><img src="bilder/licht.webp" width="1000" height="750" loading="lazy" alt="Leuchtende Kugellampe und Funktaster"></article>
+   <article class="g zeig" style="--i:1"><h3>Dashboards</h3><p>Übersichtliche Oberflächen für Handy, Tablet oder Wandpanel, abgestimmt auf Ihren Alltag.</p><a class="mehr" href="#dashboard">Dashboard gleich ausprobieren</a><img src="bilder/panel.webp" width="1000" height="750" loading="lazy" alt="Tablet mit einem Dashboard für Licht, Heizung und Storen"></article>
+   <article class="zeig"><h3>Sensoren und Geräte</h3><p>Temperatur, Fenster, Bewegung, Wasser, Energiezähler: Wir montieren die Geräte und binden sie sauber ein.</p><small>Arbeiten an der festen 230-V-Installation übernimmt unser eigener Elektroinstallateur, abgerechnet nach Aufwand.</small><div class="bild fuehler" data-fuehler><img src="bilder/sensoren.webp" width="1000" height="750" loading="lazy" alt="Bewegungsmelder, Fensterkontakt, Taster und Temperatursensor">
+    <button type="button" style="--x:30.5%;--y:.387" aria-label="Bewegungsmelder" aria-expanded="true"><span><b>Bewegungsmelder</b>Schaltet das Licht, wenn jemand kommt.</span></button>
+    <button type="button" class="l" style="--x:66%;--y:.227" aria-label="Fensterkontakt" aria-expanded="false"><span><b>Fensterkontakt</b>Meldet offene Fenster und Türen.</span></button>
+    <button type="button" class="l" style="--x:62.2%;--y:.593" aria-label="Funktaster" aria-expanded="false"><span><b>Funktaster</b>Ein Taster, drei Befehle.</span></button>
+    <button type="button" style="--x:32%;--y:.773" aria-label="Temperatursensor" aria-expanded="false"><span><b>Temperatursensor</b>Misst Temperatur und Luftfeuchte.</span></button>
+   </div></article>
+   <article class="zeig" style="--i:1"><h3>Automationen</h3><p>Licht, Heizung, Wassererwärmer mit Solarüberschuss, Benachrichtigungen: Ihr Zuhause reagiert von selbst.</p><button type="button" class="bild schalt" data-schalter aria-pressed="true" aria-label="Lampe mit dem Funktaster ein- und ausschalten"><img src="bilder/licht-aus.webp" width="1000" height="750" loading="lazy" alt=""><img src="bilder/licht.webp" width="1000" height="750" loading="lazy" alt=""><span class="tipp">Taster antippen</span></button></article>
    <article class="zeig" style="--i:2"><h3>Fernbetreuung</h3><p>Neue Wünsche, Updates und Anpassungen erledigen wir aus der Ferne, ohne dass Sie auf einen Termin warten.</p><img src="bilder/handy.webp" width="1000" height="750" loading="lazy" alt="Handy mit der Übersicht über das Haus"></article>
   </div>
  </div>
@@ -82,9 +87,9 @@
 <section class="band" id="modell" style="padding-top:0">
  <div class="wrap">
   <h2 class="zeig">Steuern Sie ein Haus, gleich hier</h2>
-  <p class="sub zeig">Tippen Sie auf einen Raum und schalten Sie Licht, Heizung, Fenster, Storen und Haustür. So kann später Ihr eigenes Dashboard aussehen.</p>
+  <p class="sub zeig">Tippen Sie auf einen Raum und schalten Sie Licht, Heizung, Fenster, Storen und Haustür. Oder lassen Sie einen ganzen Tag mit Automationen ablaufen. So kann später Ihr eigenes Dashboard aussehen.</p>
  </div>
- <div class="h3d" id="haus3d"><img src="bilder/haus3d/vorschau.webp" width="1544" height="1482" loading="lazy" alt="3D-Modell eines Hauses mit Bedienfeld für Licht, Klima, Fenster und Türen"></div>
+ <div class="h3-rahmen"><i class="h3-rast" id="dashboard"></i><div class="h3d" id="haus3d"><img src="bilder/haus3d/vorschau.webp" width="1544" height="1482" loading="lazy" alt="3D-Modell eines Hauses mit Bedienfeld für Licht, Klima, Fenster und Türen"></div></div>
  <div class="wrap"><div class="stufen" id="modell-stufen"></div></div>
 </section>
 

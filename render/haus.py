@@ -287,8 +287,8 @@ if modus == 'fahrt':
         fahrt(i/(N-1)); bpy.context.view_layer.update(); anker[i] = {k: (lambda v: [round(v.x, 4), round(1-v.y, 4)])(wcv(sc, ko, Vector(p))) for k, p in G.items()}
     json.dump(anker, open(os.path.join(ziel, 'anker.json'), 'w'))
     for i in liste(): fahrt(i/(N-1)); bild(f'{i:03d}')
-elif modus == 'licht':
-    fahrt(0); gr = ['wohnen', 'kueche', 'schlafen', 'buero', 'aussen']
+elif modus == 'licht':   # 5. Angabe: Bildnummer der Fahrt (0 = Abend von aussen, 78 = Wohnzimmer)
+    fahrt((int(sys.argv[5]) if len(sys.argv) > 5 else 0)/(N-1)); gr = ['wohnen', 'kueche', 'schlafen', 'buero', 'aussen']
     for name in ['aus']+gr: schalte({k: 1.0 if k == name else 0.0 for k in LAMPEN}); bild(name)
 elif modus == 'dreh':
     r.resolution_y = breite*3//4; schalte({}); zeit(0.55); sc.view_settings.exposure = .25; n = 72
