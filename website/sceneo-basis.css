@@ -1,54 +1,86 @@
-/* Sceneo: gemeinsame Grundlage aller Seiten (Farben, Schrift, Kopf- und Fussbereich). */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#030a06);--ink:light-dark(#0a1510,#eafff4);--muted:light-dark(#4a5d54,#9fbfb0);--sky:#04120b;--sky2:#020806;--card:light-dark(#f1f7f4,#0a1d14);--line:light-dark(#d5e6dd,#1d3d2d);--sun:#2bffa0;--teal:light-dark(#00a866,#2bffa0);--warn:light-dark(#b42318,#ff8a7e);--wall:light-dark(#ffffff,#dfe7f1);--grass:light-dark(#3d9a68,#1f5a40);--glow:radial-gradient(circle at 78% 30%,#0d4a30 0%,#04120b 55%,#020806 100%)}
+/* Sceneo: gemeinsame Grundlage aller Seiten (Farben, Schrift, Navigation, Glas, Kopf- und Fussbereich).
+   Grün kommt nur im Logo und bei «eingeschaltet» vor. Bernstein (--lampe) steht für Licht. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f7,#0c0e13);--ink:light-dark(#11141a,#f1f3f7);--muted:light-dark(#545c6a,#a4acba);--card:light-dark(#ffffff,#161a21);--line:light-dark(#d9dde5,#2b313c);--feld:light-dark(#f3f4f7,#0f1217);
+--nacht:#0b0e14;--lampe:#ffb65c;--an:#22c878;--teal:light-dark(#0b7d4b,#46dd98);--warn:light-dark(#b42318,#ff9a8f);--knopf:light-dark(#11141a,#f1f3f7);--knopf-text:light-dark(#ffffff,#11141a);--sky:#0b0e14;--sun:var(--knopf);
+--weich:cubic-bezier(.22,.8,.24,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.05;margin:0}
-h2{font-size:clamp(28px,4vw,40px);font-weight:800}
+html{scroll-padding-top:92px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.06;margin:0;font-weight:700;letter-spacing:-.022em;text-wrap:balance}
+h2{font-size:clamp(32px,4.6vw,54px)}
+h3{letter-spacing:-.015em}
+p{text-wrap:pretty}
 a{color:inherit}
-.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(56px,8vw,120px);padding-left:max(5vw,18px);padding-right:max(5vw,18px)}
+.wrap{max-width:1160px;margin:0 auto}
 .scroll{overflow-x:auto}
-.sub{color:var(--muted);margin:8px 0 0;max-width:42em}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;background:var(--sun);color:#04120b;box-shadow:0 0 18px rgb(43 255 160/.35);font-weight:600;text-decoration:none;border:0;font-size:16px;cursor:pointer}
-.btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sub{color:var(--muted);margin:14px 0 0;max-width:38em;font-size:clamp(17px,1.6vw,20px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--knopf);color:var(--knopf-text);font:600 16px Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .25s var(--weich),opacity .25s}
+.btn:hover{transform:scale(1.03)}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,summary:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 
-/* Kopfbereich */
-header.hero{background:var(--glow);color:#fff;padding-bottom:0}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:14px;color:#fff;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:800;font-size:22px;letter-spacing:-.01em;text-decoration:none}
-.brand svg.logo{height:30px;width:auto;overflow:visible;flex:none}
-.brand small{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:13px;opacity:.75;letter-spacing:0;padding-left:12px;border-left:1px solid rgb(255 255 255/.25)}
-nav.scroll{display:flex;gap:6px}
-nav a{flex:none;padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;background:rgb(255 255 255/.14)}
-nav a:hover,nav a:focus-visible{background:rgb(255 255 255/.28);outline:none}
-.heroGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:end;margin-top:28px}
-@media(min-width:860px){.heroGrid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
-.hero h1{font-size:clamp(34px,5.6vw,52px);font-weight:800}
-.lead{font-size:clamp(17px,2vw,19px);max-width:34em;margin:14px 0 20px;color:rgb(255 255 255/.92)}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
-.btn.ghost{background:rgb(255 255 255/.16);color:#fff}
-.scene{display:block;width:100%;height:auto}
-.flow{stroke-dasharray:6 12;animation:run 1.6s linear infinite}
-@keyframes run{to{stroke-dashoffset:-36}}
+/* Glas: Tiefe entsteht durch Lichtkante oben, Brechung am Rand (sceneo-glas.js, nur Chromium) und Unschärfe. */
+.glas{--g:255 255 255;position:relative;background:linear-gradient(140deg,rgb(var(--g)/.20),rgb(var(--g)/.07) 42%,rgb(var(--g)/.13));-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);
+box-shadow:inset 0 1px 0 rgb(255 255 255/.55),inset 1px 0 0 rgb(255 255 255/.18),inset 0 -1px 0 rgb(255 255 255/.12),inset 0 0 22px rgb(255 255 255/.06),0 14px 44px rgb(0 0 0/.28);color:#fff}
+.glas.hell{background:linear-gradient(140deg,light-dark(rgb(255 255 255/.78),rgb(40 46 58/.72)),light-dark(rgb(255 255 255/.52),rgb(24 28 36/.62)));color:var(--ink);box-shadow:inset 0 1px 0 light-dark(#fff,rgb(255 255 255/.28)),inset 0 0 0 1px light-dark(rgb(255 255 255/.6),rgb(255 255 255/.07)),0 0 0 1px light-dark(rgb(17 20 26/.05),transparent),0 12px 36px light-dark(rgb(17 20 26/.10),rgb(0 0 0/.4))}
+
+/* Navigation */
+.leiste{position:fixed;z-index:50;top:max(12px,env(safe-area-inset-top));left:0;right:0;margin:0 auto;width:min(1160px,calc(100% - 24px));view-transition-name:leiste}
+.leiste .glas{display:flex;align-items:center;gap:6px;min-height:60px;padding:6px 6px 6px 22px;border-radius:999px;transition:background .5s,color .5s,box-shadow .5s}
+.brand{display:flex;align-items:center;min-height:44px;margin-right:auto;color:inherit;text-decoration:none}
+.brand svg.logo{height:22px;width:auto;overflow:visible;flex:none}
+.leiste nav{display:flex;gap:2px}
+.leiste nav a{padding:11px 13px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap;transition:background .25s}
+.leiste nav a:hover,.leiste nav a[aria-current=page]{background:rgb(127 134 148/.22)}
+.leiste .btn{background:#fff;color:#11141a}
+.leiste .hell .btn{background:var(--knopf);color:var(--knopf-text)}
+.menu{display:none}
+@media(max-width:959px){
+.leiste nav.breit{display:none}
+.menu{display:block}
+.menu summary{list-style:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;cursor:pointer}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary i{display:block;width:20px;height:12px;border-block:2px solid;transition:height .25s var(--weich),transform .25s var(--weich)}
+.menu[open] summary i{height:2px;border-bottom:0;transform:rotate(45deg);box-shadow:none;position:relative}
+.menu[open] summary i::after{content:"";position:absolute;left:0;top:-2px;width:20px;height:2px;background:currentColor;transform:rotate(-90deg)}
+.menu nav{position:absolute;top:calc(100% + 10px);left:0;right:0;display:grid;padding:12px;border-radius:28px;background:light-dark(rgb(255 255 255/.94),rgb(22 26 33/.95));color:var(--ink);box-shadow:0 24px 60px rgb(0 0 0/.3);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:auf .35s var(--weich)}
+.menu nav a{padding:14px 16px;font-size:19px}
+}
+@keyframes auf{from{opacity:0;transform:translateY(-10px) scale(.98)}}
+
+/* Kopf der Unterseiten */
+header.hero{background:radial-gradient(70% 120% at 85% 0%,#4a3520 0%,transparent 60%),radial-gradient(80% 140% at 0% 100%,#1c2a45 0%,transparent 60%),var(--nacht);color:#fff;padding-top:0;padding-bottom:0}
+.pagehead{padding:clamp(130px,16vw,190px) 0 clamp(44px,6vw,76px)}
+.hero h1{font-size:clamp(38px,6vw,68px);max-width:15em}
+.lead{font-size:clamp(18px,2vw,22px);line-height:1.45;max-width:34em;margin:18px 0 0;color:rgb(255 255 255/.82)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 
 /* Fussbereich */
-footer{font-size:14px;color:var(--muted)}
+footer.band{padding-block:48px 56px;border-top:1px solid var(--line)}
+footer{font-size:15px;color:var(--muted)}
 footer .wrap{display:grid;gap:10px}
+footer p{margin:0}
 footer b{color:var(--ink)}
+footer a{display:inline-block;padding:4px 0}
 
 /* Unterseiten: Über uns, Impressum */
-.pagehead{margin-top:28px;padding-bottom:clamp(28px,4vw,48px)}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:20px}
-.facts article{background:var(--card);border-radius:18px;padding:22px}
-.facts .k{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--teal)}
-.facts h3{font-size:22px;margin:4px 0 8px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:32px}
+.facts article{background:var(--card);border-radius:28px;padding:28px}
+.facts .k{font-size:15px;font-weight:600;color:var(--muted)}
+.facts h3{font-size:24px;margin:6px 0 10px}
 .facts p{margin:0;color:var(--muted)}
 .facts address{font-style:normal;color:var(--muted)}
 .prose{max-width:42em}
 .prose p{color:var(--muted);margin:12px 0 0}
-.next{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-nav a[aria-current=page]{background:var(--sun);color:#04120b}
-.prose h2{font-size:clamp(22px,3vw,28px);margin-top:36px}
+.next{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.prose h2{font-size:clamp(24px,3vw,32px);margin-top:44px}
 .prose h2:first-child{margin-top:0}
+
+/* Sanftes Einblenden beim Scrollen (Klasse .js setzt sceneo-glas.js) */
+@media (prefers-reduced-motion:no-preference){.js .zeig{opacity:0;transform:translateY(36px) scale(.985);transition:opacity .9s var(--weich),transform 1.1s var(--weich);transition-delay:calc(var(--i,0)*80ms)}.js .zeig.da{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

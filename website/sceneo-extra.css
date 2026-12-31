@@ -1,85 +1,81 @@
 /* Sceneo: 3D-Angebot und Konfigurator. Nutzt die Farbvariablen der Hauptseite. */
-.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:20px}
-.tier{background:var(--card);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px}
-.tier .k{font-size:13px;color:var(--teal);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
-.tier h3{font-size:22px}
-.tier p{margin:0;color:var(--muted)}
-.tier ul{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:15px}
-.kgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:20px;align-items:start}
-@media(min-width:900px){.kgrid{grid-template-columns:minmax(0,1fr) 340px}.kside{position:sticky;top:16px}}
-.ksteps{display:flex;flex-direction:column;gap:26px}
-.ksteps h3{font-size:22px;display:flex;gap:10px;align-items:baseline}
-.ksteps h3 span{flex:none;white-space:nowrap;font:600 13px Inter,system-ui,sans-serif;color:var(--teal);font-variant-numeric:tabular-nums}
+.kgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;margin-top:clamp(32px,4vw,56px);align-items:start}
+@media(min-width:900px){.kgrid{grid-template-columns:minmax(0,1fr) 340px}.kside{position:sticky;top:92px}}
+.ksteps{display:flex;flex-direction:column;gap:44px}
+.ksteps h3{font-size:28px;display:flex;gap:10px;align-items:baseline}
+.ksteps h3 span{flex:none;white-space:nowrap;font:600 15px Inter,system-ui,sans-serif;letter-spacing:0;color:var(--muted);font-variant-numeric:tabular-nums}
 .ksteps .kt{margin:4px 0 12px;color:var(--muted);font-size:15px}
 .kopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
-.kopt{position:relative;display:flex;flex-direction:column;gap:4px;background:var(--card);border:2px solid transparent;border-radius:14px;padding:14px 14px 12px;cursor:pointer}
+.kopt{position:relative;display:flex;flex-direction:column;gap:4px;background:var(--card);border:2px solid transparent;border-radius:24px;padding:16px;transition:border-color .25s,transform .35s var(--weich);cursor:pointer}
 .kopt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.kopt:hover,.kopt:has(input:checked){border-color:var(--teal)}
+.kopt:hover{border-color:var(--line)}
+.kopt:has(input:checked){border-color:var(--ink)}
 .kopt:has(input:focus-visible){outline:3px solid var(--teal);outline-offset:2px}
 .kopt b{font-weight:600;padding-right:28px}
-.kopt small{color:var(--muted);font-size:14px;line-height:1.4;flex:1}
+.kopt small{color:var(--muted);font-size:15px;line-height:1.4;flex:1}
 .kopt i{font-style:normal;font-weight:600;font-size:14px;margin-top:6px;font-variant-numeric:tabular-nums}
 .kopt::after{content:"";position:absolute;top:14px;right:14px;width:18px;height:18px;border:2px solid var(--line);border-radius:50%;background:var(--bg)}
 .kopt.multi::after{border-radius:5px}
-.kopt:has(input:checked)::after{background:var(--teal);border-color:var(--teal);box-shadow:inset 0 0 0 3px var(--bg)}
+.kopt:has(input:checked)::after{background:var(--an);border-color:var(--an);box-shadow:inset 0 0 0 3px var(--bg)}
 .kcams{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
 .kcams .kopt{flex:1 1 240px}
-.kstep{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:14px;padding:10px 14px}
+.kstep{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:999px;padding:10px 14px}
 .kstep button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 20px Inter,system-ui,sans-serif;cursor:pointer}
-.kstep button:hover{border-color:var(--teal)}
+.kstep button:hover{border-color:var(--ink)}
 .kstep button:focus-visible,.kfix:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .kstep output{font:800 26px "Inter Tight",Inter,sans-serif;min-width:1.4ch;text-align:center;font-variant-numeric:tabular-nums}
 .kstep span{color:var(--muted);font-size:14px}
-.kside{background:var(--card);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.kside{background:var(--card);border-radius:32px;padding:26px;display:flex;flex-direction:column;gap:14px}
 .kside h3{font-size:22px}
 .kitems{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:15px}
 .kitems li{display:flex;justify-content:space-between;gap:12px}
 .kitems li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
-.kitems .g{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:6px}
+.kitems .g{font-size:14px;font-weight:600;margin-top:8px}
 .ktotal{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;font-weight:600}
 .ktotal b{font:800 28px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
 .khints{display:flex;flex-direction:column;gap:8px}
-.khint{border-left:4px solid var(--teal);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14px}
-.khint.w{border-color:var(--warn)}
+.khint{background:var(--bg);border-radius:16px;padding:12px 14px;font-size:14px}
+.khint.w{color:var(--warn)}
 .kfix{display:block;margin-top:6px;background:none;border:0;padding:0;color:inherit;font:600 14px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 .kside .btn{justify-content:center}
-.kside .btn.plain{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
-.knote{font-size:13px;color:var(--warn);font-weight:600;margin:0}
+.kside .btn.plain{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.knote{font-size:14px;color:var(--muted);font-weight:600;margin:0}
 .kblock .btn{margin-top:14px}
 .kblock .kstep{margin-top:10px;width:fit-content}
 .kstep button:disabled{opacity:.35;cursor:default}
-.kinfo{margin:10px 0 0;font-size:14px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px;max-width:46em}
+.kinfo{margin:10px 0 0;font-size:14px;color:var(--muted);max-width:46em}
 .kin{animation:kin .4s ease both}
 @keyframes kin{from{opacity:0;transform:translateY(12px)}}
 .kside .btn:disabled{opacity:.4;cursor:default;box-shadow:none}
 /* Karten mit Bild: dunkle Bildfläche oben wie im Kopfbereich der Seite, Illustration darauf. */
 .kbody{display:flex;flex-direction:column;gap:4px;flex:1}
 .kopt.fig{padding:0;overflow:hidden}
-.kopt.fig .kbody{padding:14px 14px 12px}
+.kopt.fig .kbody{padding:18px}
 .kopt.fig b{padding-right:0}
-.kfig{display:grid;place-items:center;height:128px;background:radial-gradient(circle at 50% 60%,#0f5a3a 0%,#062014 60%,#030d08 100%)}
+.kfig{display:grid;place-items:center;height:128px;background:radial-gradient(circle at 50% 40%,#39414f 0%,#1a1f28 75%)}
 .kart{display:block;height:96px;width:auto;max-width:86%;filter:drop-shadow(0 6px 14px rgb(0 0 0/.45))}
-.kopt.fig::after{background:rgb(4 18 11/.55);border-color:rgb(255 255 255/.55)}
-.kopt.fig:has(input:checked)::after{background:#2bffa0;border-color:#2bffa0;box-shadow:inset 0 0 0 3px #04120b}
-.kopt.fig:has(input:checked) .kfig{background:radial-gradient(circle at 50% 60%,#168a58 0%,#0a3322 60%,#04120b 100%)}
-.kart .ka{fill:#1f7a55}
-.kart .kb{fill:#06170f}
-.kart .kc{fill:#2bffa0}
-.kart .kd{fill:#8fa69b}
-.kart .kg{fill:#2bbf82}
+.kopt.fig::after{background:rgb(11 14 20/.45);border-color:rgb(255 255 255/.55)}
+.kopt.fig:has(input:checked)::after{background:var(--an);border-color:#fff;box-shadow:none}
+.kopt.fig:has(input:checked) .kfig{background:radial-gradient(circle at 50% 35%,#5f5243 0%,#2a2a30 78%)}
+.kart .ka{fill:#8b95a6}
+.kart .kb{fill:#0d1016}
+.kart .kc{fill:#ffb65c}
+.kart .kd{fill:#c0c7d2}
+.kart .kg{fill:#636d7e}
 .kart .kl{fill:#fff;fill-opacity:.2;stroke:#fff;stroke-opacity:.6;stroke-width:2}
 .kart .kw{fill:#f2f7f4}
-.kart .ks{fill:none;stroke:#2bffa0;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.kart .ks{fill:none;stroke:#ffd9ab;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 .kopt.q{cursor:default}
 .kopt.q::after{display:none}
-.kopt.q.on{border-color:var(--teal)}
-.kopt.q.on .kfig{background:radial-gradient(circle at 50% 60%,#168a58 0%,#0a3322 60%,#04120b 100%)}
+.kopt.q.on{border-color:var(--ink)}
+.kopt.q.on .kfig{background:radial-gradient(circle at 50% 35%,#5f5243 0%,#2a2a30 78%)}
 .kq{display:flex;align-items:center;gap:12px;margin-top:10px}
 .kq button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 20px Inter,system-ui,sans-serif;cursor:pointer}
-.kq button:hover:not(:disabled){border-color:var(--teal)}
+.kq button:hover:not(:disabled){border-color:var(--ink)}
 .kq button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .kq button:disabled{opacity:.35;cursor:default}
 .kq output{font:800 24px "Inter Tight",Inter,sans-serif;min-width:1.2ch;text-align:center;font-variant-numeric:tabular-nums}
 .kq em{font-style:normal;color:var(--muted);font-size:14px}
-.kcat{grid-column:1/-1;margin:10px 0 0;font:700 17px "Inter Tight",Inter,sans-serif}
+.kcat{grid-column:1/-1;margin:18px 0 0;font:700 20px "Inter Tight",Inter,sans-serif}
 .kcat:first-child{margin-top:0}
+.kopt:active{transform:scale(.985)}
