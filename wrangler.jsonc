@@ -14,5 +14,9 @@
 	"send_email": [
 		{ "name": "EMAIL", "destination_address": "info@sceneo.ch" }
 	],
+	// Vorschau pro Branch: ohne E-Mail-Versand, das Formular zeigt dort die Fehlerseite.
+	"previews": {
+		"send_email": []
+	},
 	"observability": { "enabled": true }
 }
