@@ -178,19 +178,21 @@ export async function start(host) {
   function sicht(s) { Z.sicht = s; Z.raum = null; const w = c.clientWidth > 700 ? 0 : 1; if (s === 'haus') ziel([4.5, 1.9, 2.7], w ? 12.6 : 15, 10.4, -62, 17); else if (s === 'og') ziel([4.5, 2.9, 3.3], w ? 10.6 : 12, 8.6, -68, 46); else ziel([4.5, 2.4, .5], w ? 10.8 : 12.5, 8.8, -68, 48); }
   function waehle(r) { Z.raum = r; Z.sicht = r.etage; ziel(r.mitte, r.weit, 4.4, r.az, r.el); zeichneFeld(); }
   const finger = new Map(); let spreiz = 0, tippe = null, aktiv = false;
-  c.addEventListener('pointerdown', e => { finger.set(e.pointerId, [e.clientX, e.clientY]); c.setPointerCapture(e.pointerId); tippe = finger.size === 1 ? [e.clientX, e.clientY, e.timeStamp] : null; spreiz = 0; aktiv = true; wach(); });
-  c.addEventListener('pointermove', e => {
+  // Auch Gesten, die auf einer Beschriftung beginnen, zählen
+  let gezogen = false; buehne.addEventListener('click', e => { if (gezogen) { e.stopPropagation(); e.preventDefault(); gezogen = false; } }, true);
+  buehne.addEventListener('pointerdown', e => { if (e.target.closest('.h3-kopf,.h3-zoom')) return; if (!finger.size) gezogen = false; finger.set(e.pointerId, [e.clientX, e.clientY]); if (e.target === c) c.setPointerCapture(e.pointerId); tippe = finger.size === 1 ? [e.clientX, e.clientY, e.timeStamp] : null; spreiz = 0; aktiv = true; wach(); });
+  buehne.addEventListener('pointermove', e => {
     const a = finger.get(e.pointerId); if (!a) return; const b = [e.clientX, e.clientY], dx = b[0] - a[0], dy = b[1] - a[1]; finger.set(e.pointerId, b);
-    if (tippe && Math.hypot(b[0] - tippe[0], b[1] - tippe[1]) > 8) tippe = null;
+    if (tippe && Math.hypot(b[0] - tippe[0], b[1] - tippe[1]) > 8) tippe = null; if (!tippe) gezogen = true;
     if (finger.size === 1) { if (tippe) return; K.zaz -= dx * .32; if (e.pointerType === 'mouse') K.zel = klemm(K.zel + dy * .22, 6, 80); }
     else { const [p, q] = [...finger.values()], s = Math.hypot(p[0] - q[0], p[1] - q[1]); if (spreiz) K.zd = klemm(K.zd * spreiz / s, 3.2, 46); spreiz = s; K.zaz -= dx * .14; K.zel = klemm(K.zel + dy * .12, 6, 80); }
     wach();
   });
-  const hoch = e => { if (tippe && e.type === 'pointerup' && e.timeStamp - tippe[2] < 500) tippen(e); finger.delete(e.pointerId); spreiz = 0; tippe = null; };
-  c.addEventListener('pointerup', hoch); c.addEventListener('pointercancel', hoch); buehne.addEventListener('pointerleave', () => { if (!finger.size) aktiv = false; });
+  const hoch = e => { if (tippe && e.type === 'pointerup' && e.timeStamp - tippe[2] < 500 && e.target === c) tippen(e); finger.delete(e.pointerId); spreiz = 0; tippe = null; };
+  buehne.addEventListener('pointerup', hoch); buehne.addEventListener('pointercancel', hoch); buehne.addEventListener('pointerleave', e => { if (e.target === buehne && e.pointerType === 'mouse') { finger.clear(); aktiv = false; } });
   c.addEventListener('wheel', e => { if (!aktiv && !e.ctrlKey) return; e.preventDefault(); K.zd = klemm(K.zd * Math.exp(e.deltaY * (e.ctrlKey ? .01 : .0016)), 3.2, 46); wach(); }, { passive: false });
-  for (const g of ['gesturestart', 'gesturechange']) c.addEventListener(g, e => e.preventDefault());
-  c.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  for (const g of ['gesturestart', 'gesturechange']) buehne.addEventListener(g, e => e.preventDefault());
+  buehne.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
   // Tippen: Strahl gegen die Raumboxen
   function tippen(e) {
     const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1, y = 1 - (e.clientY - r.top) / r.height * 2, a = r.width / r.height, t = Math.tan(FOV / 2), f = norm(minus(K.z, auge)), s = norm(kreuz(f, [0, 0, 1])), u = kreuz(s, f), d = f.map((q, i) => q + s[i] * x * t * a + u[i] * y * t); let best = null, bd = 1e9;
