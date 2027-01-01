@@ -7,7 +7,8 @@ from bpy_extras.object_utils import world_to_camera_view as wcv
 modus, breite, samples, ziel = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 os.makedirs(ziel, exist_ok=True); random.seed(7)
 DREH = modus == 'dreh'; MODELL = modus == 'modell'   # modell: begehbares Haus für den Browser, siehe modell.py
-BX, BY, H, Z2 = 9.0, 6.0, 2.55, 2.80
+BX, BY, H, Z2 = 11.6 if MODELL else 9.0, 6.0, 2.55, 2.80   # Das steuerbare Haus ist breiter: oben Flur, Büro und Bad mit eigenen Türen
+EX = BX-9.0; KX = 1.6 if MODELL else 0   # EX: alles rechts vom Haus rückt mit, KX: Küchenzeile
 WARM = (1.0, 0.62, 0.30); TAGF = (1.0, 0.93, 0.84)
 for g_ in ('grund', 'wohnen', 'kueche', 'schlafen', 'buero', 'aussen', 'tag'): gruppe(g_)
 
@@ -71,8 +72,8 @@ def wand(name, achse, fest, dicke, a0, a1, z0, z1, loecher, ma, mi, mr, mg, auss
 W = .26
 def polster(n, x0, x1, y0, y1, z0, z1, m, f=.05): return quader(n, x0, x1, y0, y1, z0, z1, m, fase=f, seg=5)
 # ---- Grundplatte (Architekturmodell) ----
-P = quader('Platte', -2.7, 11.7, -3.9, 7.5, -.55, -.10, SOCKEL, fase=.10, seg=6)
-quader('Rasen', -2.55, 11.55, -3.75, 7.35, -.11, -.03, RASEN, fase=.03)
+P = quader('Platte', -2.7, 11.7+EX, -3.9, 7.5, -.55, -.10, SOCKEL, fase=.10, seg=6)
+quader('Rasen', -2.55, 11.55+EX, -3.75, 7.35, -.11, -.03, RASEN, fase=.03)
 quader('Terrasse', .1, 5.0, -2.7, -.02, -.06, .00, STEIN, fase=.01)
 for k in range(1, 6): quader('Fuge', .1+k*.816, .1+k*.816+.012, -2.7, -.02, -.01, .002, SOCKEL)
 for k in range(1, 3): quader('Fuge', .1, 5.0, -2.7+k*.9, -2.7+k*.9+.012, -.01, .002, SOCKEL)
@@ -83,7 +84,9 @@ quader('Boden EG', 0, BX, 0, BY, -.12, -.001, KANTE); quader('Parkett EG', W/2, 
 if not DREH and not MODELL: quader('Decke EG', .005, BX-.005, .02, BY-.005, H, Z2-.02, KANTE)
 if not DREH: MODELL or quader('Parkett OG', W/2, BX-W/2, .02, BY-W/2, Z2-.02, Z2, PARKETT)
 EGV = [(.7, 4.7, .06, 2.30, 3), (5.55, 6.60, .03, 2.25, 1), (7.25, 8.55, .95, 2.20, 2)]
+if MODELL: EGV[2] = (8.0, 10.4, .95, 2.20, 3)
 OGV = [(.8, 2.9, Z2+.55, Z2+2.1, 2), (3.7, 4.7, Z2+.55, Z2+2.1, 1), (5.9, 8.3, Z2+.55, Z2+2.1, 3)]
+if MODELL: OGV[2:] = [(5.65, 6.75, Z2+.55, Z2+2.1, 1), (8.0, 10.5, Z2+.55, Z2+2.1, 3)]
 if not DREH:
     wand('Vorn EG', 'x', 0, W, 0, BX, -.03, Z2-.13, EGV, VF, VI, VR, VG, -1); wand('Vorn OG', 'x', 0, W, 0, BX, Z2-.13, Z2+H, OGV, VF, VI, VR, VG, -1)
     vor_tuer = set(sc.objects); quader('Türblatt', 5.60, 6.55, .10, .16, .05, 2.20, VL); rohr('Griff', (6.42, .04, .8), (6.42, .04, 1.5), .014, VM); TUER = set(sc.objects)-vor_tuer
@@ -97,7 +100,14 @@ for z, wl, wr, mL, mR in ((0, [(1.6, 3.6, .9, 2.15, 2)], [(1.2, 2.6, .95, 2.15, 
     if DREH: wl, wr = [], []
     z0 = z-.03 if z == 0 else z-.27
     wand('Links', 'y', 0, W, W-.002, BY-W+.002, z0, z+h, wl, FASS, mL, RAHMEN, GLAS, -1); wand('Rechts', 'y', BX-W, W, W-.002, BY-W+.002, z0, z+h, wr, FASS, mR, RAHMEN, GLAS, 1); wand('Hinten', 'x', BY-W, W, 0, BX, z0, z+h, [], FASS, WEISS, RAHMEN, GLAS, 1)
-    quader('Trennwand', 5.12, 5.24, 0.30 if z else 2.6, BY-W, z, z+h-.005, WEISS); quader('Sockelleiste', W, BX-W, BY-W-.02, BY-W, z, z+.07, KANTE)
+    if MODELL and z:   # Obergeschoss: Flur mit Türen zu Schlafzimmer, Büro und Bad
+        o_ = z+h-.005; st = z+2.05
+        for x0, x1, y0, y1, c_ in ((5.12, 5.24, .24, 4.70, z), (5.12, 5.24, 5.56, BY-W, z), (5.12, 5.24, 4.70, 5.56, st), (7.10, 7.20, .24, 2.35, z), (7.10, 7.20, 3.21, 4.56, z), (7.10, 7.20, 5.42, BY-W, z), (7.10, 7.20, 2.35, 3.21, st), (7.10, 7.20, 4.56, 5.42, st), (7.20, BX-W, 3.40, 3.50, z)): quader('Trennwand', x0, x1, y0, y1, c_, o_, WEISS)
+        for x0, x1, y0, y1 in ((5.12, 5.24, 4.70, 5.56), (7.10, 7.20, 2.35, 3.21), (7.10, 7.20, 4.56, 5.42)):
+            for a, b, c_, d_ in ((y0, y0+.04, z, st), (y1-.04, y1, z, st), (y0, y1, st-.04, st)): quader('Zarge', x0-.012, x1+.012, a, b, c_, d_, EICHE)
+        for x0, x1, y in ((4.30, 5.11, 5.60), (7.21, 8.02, 3.23), (7.21, 8.02, 5.44)): quader('Tür innen', x0, x1, y, y+.04, z+.01, st-.05, LACK, fase=.008); a = x0+.07 if x0 < 5 else x1-.07; rohr('Klinke', (a, y-.05, z+1.0), (a+(.11 if x0 < 5 else -.11), y-.05, z+1.0), .011, DUNKEL); rohr('Klinke', (a, y-.05, z+1.0), (a, y, z+1.0), .011, DUNKEL)
+    else: quader('Trennwand', 5.12, 5.24, 0.30 if z else 2.6, BY-W, z, z+h-.005, WEISS)
+    quader('Sockelleiste', W, BX-W, BY-W-.02, BY-W, z, z+.07, KANTE)
 # ---- Dach ----
 def dach():
     ue, ut, zt, zf = .45, .50, Z2+H, Z2+H+2.05; ym = BY/2; d = .20
@@ -112,17 +122,17 @@ def dach():
     # Solarmodule auf der vorderen Dachfläche
     w = math.atan2(zf-zt, ym); L = math.hypot(ym+ut, st*(ym+ut)); e = bpy.data.objects.new('PV', None); sc.collection.objects.link(e); e.location = (0, y0, z_+d); e.rotation_euler = (w, 0, 0)
     def auf(n, x0, x1, s0, s1, h0, h1, m, f=0): o = quader(n, x0, x1, s0, s1, h0, h1, m, fase=f); o.parent = e
-    mw, mh = 1.72, 1.06; n = 5
+    mw, mh = 1.72, 1.06; n = 6 if MODELL else 5; xv = .58 if MODELL else .18
     for i in range(n):
         for j in range(3):
-            x = .18+i*(mw+.02); s = .33+j*(mh+.02); auf('Modulrahmen', x, x+mw, s, s+mh, .06, .095, PVR, .004); auf('Modul', x+.022, x+mw-.022, s+.022, s+mh-.022, .07, .098, PV)
+            x = xv+i*(mw+.02); s = .33+j*(mh+.02); auf('Modulrahmen', x, x+mw, s, s+mh, .06, .095, PVR, .004); auf('Modul', x+.022, x+mw-.022, s+.022, s+mh-.022, .07, .098, PV)
             for k in range(1, 6): auf('Zelle', x+mw*k/6-.004, x+mw*k/6+.004, s+.022, s+mh-.022, .08, .0985, PVR)
             auf('Zelle', x+.022, x+mw-.022, s+mh/2-.004, s+mh/2+.004, .08, .0985, PVR)
     for y in (y0-.05, y1-.05): quader('Rinne', -ue, BX+ue, y, y+.10, z_+.05, z_+.15, METALL if 0 else DUNKEL, fase=.03)
     quader('Kamin', 6.6, 7.2, 3.5, 4.1, zf-.7, zf+.75, FASS); quader('Kaminhut', 6.53, 7.27, 3.43, 4.17, zf+.75, zf+.82, DUNKEL)
 if not DREH: dach()
 # ---- Lampen ----
-TX = .32 if MODELL else 0   # Esstisch weicht der Treppe
+TX = 1.75 if MODELL else 0   # Esstisch weicht der Treppe
 LAMPEN = {}
 def strahler(m, st): LAMPEN.setdefault(m[0], []).append((m[1], st))
 def leuchtkoerper(name, grp, farbe=(1, .66, .36), st=4.0):
@@ -167,11 +177,11 @@ stehlampe(4.72, 4.9, .012, 1.5, 'wohnen', 60); pflanze(.62, 5.35, .012, 1.3, 5);
 stehlampe(.5, 2.15, SB, .22, 'wohnen', 12, .6)
 geraet('zentrale', .50, 4.55 if MODELL else 4.0, SB+.03, (.15, .15, .05)); 
 # Küche und Essen
-quader('Küchenzeile', 5.55, 8.7, 5.10, yb, .012, .88, LACK, fase=.006); quader('Arbeitsplatte', 5.5, 8.74, 5.06, yb, .88, .92, EICHE, fase=.004)
-if not DREH: quader('Oberschrank', 5.55, 8.0, 5.38, yb, 1.45, 2.15, LACK, fase=.006)
-for k in range(1, 5): quader('Fuge', 5.55+k*.63-.004, 5.55+k*.63+.004, 5.09, 5.11, .08, .86, DUNKEL)
-quader('Backofen', 6.82, 7.42, 5.085, 5.11, .22, .74, DUNKEL, fase=.004); quader('Kochfeld', 6.82, 7.42, 5.2, 5.6, .92, .926, DUNKEL)
-if not DREH: quader('LED-Küche', 5.6, 7.95, 5.42, 5.45, 1.435, 1.45, leuchtkoerper('LED', 'kueche', st=9)); licht(flaeche('Küchenlicht', (6.8, 5.45, 1.42), (6.8, 5.4, .9), (2.3, .1), 14, WARM, 'kueche'), 'kueche')
+quader('Küchenzeile', 5.55+KX, 8.7+KX, 5.10, yb, .012, .88, LACK, fase=.006); quader('Arbeitsplatte', 5.5+KX, 8.74+KX, 5.06, yb, .88, .92, EICHE, fase=.004)
+if not DREH: quader('Oberschrank', 5.55+KX, 8.0+KX, 5.38, yb, 1.45, 2.15, LACK, fase=.006)
+for k in range(1, 5): quader('Fuge', 5.55+KX+k*.63-.004, 5.55+KX+k*.63+.004, 5.09, 5.11, .08, .86, DUNKEL)
+quader('Backofen', 6.82+KX, 7.42+KX, 5.085, 5.11, .22, .74, DUNKEL, fase=.004); quader('Kochfeld', 6.82+KX, 7.42+KX, 5.2, 5.6, .92, .926, DUNKEL)
+if not DREH: quader('LED-Küche', 5.6+KX, 7.95+KX, 5.42, 5.45, 1.435, 1.45, leuchtkoerper('LED', 'kueche', st=9)); licht(flaeche('Küchenlicht', (6.8+KX, 5.45, 1.42), (6.8+KX, 5.4, .9), (2.3, .1), 14, WARM, 'kueche'), 'kueche')
 quader('Esstisch', 6.1+TX, 8.1+TX, 2.5, 3.45, .72, .765, EICHE, fase=.008)
 for x in (6.2+TX, 8.0+TX):
     for y in (2.6, 3.35): quader('Bein', x-.03, x+.03, y-.03, y+.03, .012, .72, DUNKEL)
@@ -179,7 +189,7 @@ for x in (6.55+TX, 7.1+TX, 7.65+TX):
     for y, s in ((2.2, -1), (3.75, 1)): polster('Stuhl', x-.21, x+.21, y-.21, y+.21, .42, .47, STOFF, .02); quader('Stuhllehne', x-.20, x+.20, y+s*.19-.012, y+s*.19+.012, .47, .86, EICHE, fase=.006); [rohr('Stuhlbein', (x+a, y+b, .012), (x+a*.9, y+b*.9, .42), .012, DUNKEL) for a in (-.17, .17) for b in (-.17, .17)]
 if not DREH: [pendel(x, 2.97, 1.55, H, 'kueche', 22) for x in (6.6+TX, 7.6+TX)]
 else: licht(punktlicht('Birne', (7.1, 2.97, 1.6), 40, WARM, 'kueche', .08), 'kueche')
-licht(flaeche('Decke Küche', (7.0, 3.4, H-.03), (7, 3.4, 0), (1.6, 1.6), 28, WARM, 'kueche'), 'kueche')
+licht(flaeche('Decke Küche', (7.0+KX, 3.4, H-.03), (7+KX, 3.4, 0), (1.6+KX, 1.6), 28+10*KX, WARM, 'kueche'), 'kueche')
 PZ = .85 if DREH else 1.45; PX = 5.105 if MODELL else 5.27; geraet('panel', PX, 3.4, PZ, (.03, .34, .24)); quader('Panelbild', *((5.083, 5.089) if MODELL else (5.285, 5.292)), 3.25, 3.55, PZ-.1, PZ+.1, BILD); rohr('Schale', (7.1+TX, 2.95, .765), (7.1+TX, 2.95, .82), .16, LACK)
 if not DREH:
     # Schlafen
@@ -189,15 +199,16 @@ if not DREH:
     licht(flaeche('Decke Schlafen', (2.6, 3.0, z+H-.03), (2.6, 3, z), (2.4, 1.6), 42, WARM, 'schlafen'), 'schlafen'); quader('Kommode', .28, .72, 4.2, 5.4, z+.1, z+.8, LACK, fase=.006)
     geraet('klima', 5.10, 3.4, z+1.45, (.03, .09, .09)); geraet('fenster', .30, 2.9, z+2.16, (.04, .14, .05))
     # Büro
-    quader('Pult', 6.2, 8.1, 4.95, 5.70, z+.71, z+.75, EICHE, fase=.006); [quader('Pultbein', x-.02, x+.02, y-.02, y+.02, z, z+.71, DUNKEL) for x in (6.27, 8.03) for y in (5.0, 5.65)]
-    quader('Monitor', 6.75, 7.55, 5.42, 5.45, z+.95, z+1.42, DUNKEL, fase=.004); quader('Monitorbild', 6.77, 7.53, 5.414, 5.42, z+.97, z+1.40, BILD); rohr('Monitorfuss', (7.15, 5.46, z+.75), (7.15, 5.46, z+1.0), .02, DUNKEL)
-    polster('Stuhl', 6.9, 7.4, 4.25, 4.75, z+.44, z+.52, SOFA, .03); polster('Lehne', 6.92, 7.38, 4.18, 4.24, z+.55, z+1.05, SOFA, .02); rohr('Säule', (7.15, 4.5, z+.05), (7.15, 4.5, z+.45), .03, METALL); rohr('Fuss', (7.15, 4.5, z), (7.15, 4.5, z+.05), .26, DUNKEL)
-    RX = 3.12 if MODELL else 0; zz = random.Random(4); quader('Regal', 5.30+RX, 5.62+RX, 3.6, 5.5, z, z+.03, EICHE)
-    for h_ in (.4, .8, 1.2, 1.6, 2.0): quader('Regal', 5.26+RX, 5.58+RX, 3.6, 5.5, z+h_, z+h_+.03, EICHE)
+    OX, OY = (2.2, -2.36) if MODELL else (0, 0)
+    quader('Pult', 6.2+OX, 8.1+OX, 4.95+OY, 5.70+OY, z+.71, z+.75, EICHE, fase=.006); [quader('Pultbein', x+OX-.02, x+OX+.02, y+OY-.02, y+OY+.02, z, z+.71, DUNKEL) for x in (6.27, 8.03) for y in (5.0, 5.65)]
+    quader('Monitor', 6.75+OX, 7.55+OX, 5.42+OY, 5.45+OY, z+.95, z+1.42, DUNKEL, fase=.004); quader('Monitorbild', 6.77+OX, 7.53+OX, 5.414+OY, 5.42+OY, z+.97, z+1.40, BILD); rohr('Monitorfuss', (7.15+OX, 5.46+OY, z+.75), (7.15+OX, 5.46+OY, z+1.0), .02, DUNKEL)
+    polster('Stuhl', 6.9+OX, 7.4+OX, 4.25+OY, 4.75+OY, z+.44, z+.52, SOFA, .03); polster('Lehne', 6.92+OX, 7.38+OX, 4.18+OY, 4.24+OY, z+.55, z+1.05, SOFA, .02); rohr('Säule', (7.15+OX, 4.5+OY, z+.05), (7.15+OX, 4.5+OY, z+.45), .03, METALL); rohr('Fuss', (7.15+OX, 4.5+OY, z), (7.15+OX, 4.5+OY, z+.05), .26, DUNKEL)
+    RX, RY = (1.95, -3.25) if MODELL else (0, 0); zz = random.Random(4); quader('Regal', 5.30+RX, 5.62+RX, 3.6+RY, 5.5+RY, z, z+.03, EICHE)
+    for h_ in (.4, .8, 1.2, 1.6, 2.0): quader('Regal', 5.26+RX, 5.58+RX, 3.6+RY, 5.5+RY, z+h_, z+h_+.03, EICHE)
     for h_ in (.03, .43, .83, 1.23, 1.63):
-        y = 3.65
-        while y < 5.35: w_ = zz.uniform(.03, .07); (zz.random() < .82) and quader('Buch', 5.32+RX, 5.32+RX+zz.uniform(.18, .25), y, y+w_, z+h_, z+h_+zz.uniform(.2, .31), zz.choice([STOFF, SENF, SOFA, BETT, BLAU, LEHM])); y += w_+.004
-    stehlampe(5.6 if MODELL else 8.35, 5.0, z, 1.5, 'buero', 38); licht(flaeche('Decke Büro', (7.0, 3.0, z+H-.03), (7, 3, z), (2, 1.6), 30, WARM, 'buero'), 'buero'); pflanze(8.35, 2.0, z, 1.0, 9); geraet('stecker', 6.2, yb-.03, z+.3, (.08, .06, .08))
+        y = 3.65+RY
+        while y < 5.35+RY: w_ = zz.uniform(.03, .07); (zz.random() < .82) and quader('Buch', 5.32+RX, 5.32+RX+zz.uniform(.18, .25), y, y+w_, z+h_, z+h_+zz.uniform(.2, .31), zz.choice([STOFF, SENF, SOFA, BETT, BLAU, LEHM])); y += w_+.004
+    stehlampe(*((11.0, .62) if MODELL else (8.35, 5.0)), z, 1.5, 'buero', 38); licht(flaeche('Decke Büro', (7.0+OX, 3.0 if not OX else 1.8, z+H-.03), (7+OX, 3 if not OX else 1.8, z), (2, 1.6), 30, WARM, 'buero'), 'buero'); pflanze(*((11.0, 3.08) if MODELL else (8.35, 2.0)), z, 1.0, 9); geraet('stecker', *((8.2, 3.37) if MODELL else (6.2, yb-.03)), z+.3, (.08, .06, .08))
 if MODELL:
     # Decke mit Treppenloch, Treppe, Geländer
     tx0, tx1, ty0, ty1 = 5.30, 6.12, 1.95, 4.62
@@ -208,10 +219,10 @@ if MODELL:
     for x in (tx1+.02,): quader('Handlauf', x, x+.04, ty0, ty1, Z2+.92, Z2+.96, DUNKEL); [quader('Stab', x+.01, x+.03, y, y+.02, Z2, Z2+.92, DUNKEL) for y in [ty0+.12*i for i in range(23)]]
     quader('Handlauf', tx0, tx1+.06, ty0-.04, ty0, Z2+.92, Z2+.96, DUNKEL); [quader('Stab', x, x+.02, ty0-.03, ty0-.01, Z2, Z2+.92, DUNKEL) for x in [tx0+.12*i for i in range(7)]]
     # Küche
-    quader('Kühlschrank', 8.08, 8.70, 5.06, yb, .012, 2.05, METALL, fase=.012); quader('Kühlfuge', 8.08, 8.70, 5.052, 5.066, 1.22, 1.23, DUNKEL); quader('Kühlgriff', 8.13, 8.155, 5.02, 5.05, 1.3, 1.75, DUNKEL)
-    quader('Spüle', 5.85, 6.45, 5.2, 5.6, .905, .925, DUNKEL, fase=.01); rohr('Hahn', (6.15, 5.64, .92), (6.15, 5.64, 1.2), .014, METALL); rohr('Hahn', (6.15, 5.64, 1.2), (6.15, 5.44, 1.2), .012, METALL)
-    for x, h_, m_ in ((7.55, .16, LEHM), (7.68, .22, KANTE), (7.80, .13, SENF)): rohr('Dose', (x, 5.58, .92), (x, 5.58, .92+h_), .05, m_)
-    quader('Brett', 5.60, 5.64, 5.35, 5.62, .92, 1.25, EICHE, fase=.008)
+    quader('Kühlschrank', 8.08+KX, 8.70+KX, 5.06, yb, .012, 2.05, METALL, fase=.012); quader('Kühlfuge', 8.08+KX, 8.70+KX, 5.052, 5.066, 1.22, 1.23, DUNKEL); quader('Kühlgriff', 8.13+KX, 8.155+KX, 5.02, 5.05, 1.3, 1.75, DUNKEL)
+    quader('Spüle', 5.85+KX, 6.45+KX, 5.2, 5.6, .905, .925, DUNKEL, fase=.01); rohr('Hahn', (6.15+KX, 5.64, .92), (6.15+KX, 5.64, 1.2), .014, METALL); rohr('Hahn', (6.15+KX, 5.64, 1.2), (6.15+KX, 5.44, 1.2), .012, METALL)
+    for x, h_, m_ in ((7.55, .16, LEHM), (7.68, .22, KANTE), (7.80, .13, SENF)): rohr('Dose', (x+KX, 5.58, .92), (x+KX, 5.58, .92+h_), .05, m_)
+    quader('Brett', 5.60+KX, 5.64+KX, 5.35, 5.62, .92, 1.25, EICHE, fase=.008)
     for x in (6.55, 7.1, 7.65):
         for y in (2.72, 3.22): rohr('Teller', (x+TX, y, .766), (x+TX, y, .778), .12, LACK); rohr('Glas', (x+TX+.17, y, .766), (x+TX+.17, y, .87), .03, STOFF)
     # Wohnen
@@ -221,8 +232,19 @@ if MODELL:
     # Schlafen und Büro
     quader('Schrank', 4.48, 5.10, 1.0, 3.2, Z2, Z2+2.15, LACK, fase=.01); [quader('Fuge', 4.472, 4.482, 1.0+k*.55-.003, 1.0+k*.55+.003, Z2+.06, Z2+2.1, DUNKEL) for k in range(1, 4)]; [quader('Griff', 4.455, 4.475, 1.0+k*.55+s_*.06-.008, 1.0+k*.55+s_*.06+.008, Z2+.95, Z2+1.25, DUNKEL) for k in (1, 3) for s_ in (-1, 1)]
     quader('Bild', 2.1, 3.2, yb-.03, yb, Z2+1.35, Z2+2.0, DUNKEL, fase=.008); quader('Bildfläche', 2.14, 3.16, yb-.036, yb-.028, Z2+1.39, Z2+1.96, SOFA); quader('Bildform', 2.5, 2.95, yb-.04, yb-.034, Z2+1.5, Z2+1.8, SENF)
-    quader('Bank', 1.75, 3.55, 2.72, 3.08, Z2+.08, Z2+.44, STOFF, fase=.04); quader('Tastatur', 6.85, 7.3, 5.08, 5.22, Z2+.75, Z2+.765, KANTE); quader('Maus', 7.42, 7.48, 5.1, 5.2, Z2+.75, Z2+.775, KANTE); rohr('Becher', (6.45, 5.35, Z2+.75), (6.45, 5.35, Z2+.85), .04, SENF)
-    polster('Teppich', 6.5, 8.2, 1.5, 3.4, Z2, Z2+.02, TEPP, .008); polster('Sessel', 7.4, 8.1, 2.3, 3.0, Z2+.15, Z2+.42, SENF, .06); polster('Sesselrücken', 8.0, 8.2, 2.3, 3.0, Z2+.3, Z2+.85, SENF, .06)
+    quader('Bank', 1.75, 3.55, 2.72, 3.08, Z2+.08, Z2+.44, STOFF, fase=.04); quader('Tastatur', 6.85+OX, 7.3+OX, 5.08+OY, 5.22+OY, Z2+.75, Z2+.765, KANTE); quader('Maus', 7.42+OX, 7.48+OX, 5.1+OY, 5.2+OY, Z2+.75, Z2+.775, KANTE); rohr('Becher', (6.45+OX, 5.35+OY, Z2+.75), (6.45+OX, 5.35+OY, Z2+.85), .04, SENF)
+    polster('Teppich', 8.3, 10.7, .65, 2.2, Z2, Z2+.02, TEPP, .008); polster('Sessel', 10.05, 10.75, 1.0, 1.7, Z2+.15, Z2+.42, SENF, .06); polster('Sesselrücken', 10.65, 10.85, 1.0, 1.7, Z2+.3, Z2+.85, SENF, .06)
+    # Bad
+    q_ = Z2; quader('Platten Bad', 7.2, BX-W, 3.5, yb, q_, q_+.012, STEIN); [quader('Fuge', 7.2+k*.6, 7.206+k*.6, 3.5, yb, q_+.01, q_+.0135, SOCKEL) for k in range(1, 7)]; [quader('Fuge', 7.2, BX-W, 3.5+k*.6, 3.506+k*.6, q_+.01, q_+.0135, SOCKEL) for k in range(1, 4)]
+    for a, b, c_, d_ in ((9.55, 11.32, 4.95, 5.03), (9.55, 11.32, 5.64, 5.72), (9.55, 9.63, 5.03, 5.64), (11.24, 11.32, 5.03, 5.64)): quader('Wanne', a, b, c_, d_, q_+.012, q_+.56, LACK, fase=.02)
+    quader('Wannenboden', 9.63, 11.24, 5.03, 5.64, q_+.012, q_+.16, LACK); rohr('Hahn', (10.4, 5.70, q_+.75), (10.4, 5.55, q_+.75), .016, METALL)
+    quader('Waschtisch', 8.25, 9.35, 5.28, yb, q_+.35, q_+.80, EICHE, fase=.008); quader('Becken', 8.45, 9.15, 5.32, 5.68, q_+.80, q_+.92, LACK, fase=.03); rohr('Hahn', (8.8, 5.70, q_+.92), (8.8, 5.70, q_+1.08), .012, METALL); rohr('Hahn', (8.8, 5.70, q_+1.08), (8.8, 5.58, q_+1.08), .010, METALL)
+    quader('Spiegelrahmen', 8.3, 9.3, yb-.03, yb, q_+1.25, q_+1.95, DUNKEL, fase=.008); quader('Spiegel', 8.33, 9.27, yb-.036, yb-.028, q_+1.28, q_+1.92, METALL)
+    polster('WC', 9.55, 9.93, 3.52, 4.10, q_+.16, q_+.42, LACK, .06); quader('Spülkasten', 9.45, 10.03, 3.50, 3.62, q_+.012, q_+1.1, LACK, fase=.01); polster('Badematte', 9.9, 10.8, 4.25, 4.8, q_+.012, q_+.03, SENF, .008); quader('Badetuch', 10.9, 11.1, 4.935, 4.955, q_+.25, q_+.59, BETT, fase=.008); pflanze(11.05, 3.85, q_, .6, 21)
+    for n_, x, y, w_ in (('Decke Flur', 6.6, 3.4, 22), ('Decke Bad', 9.2, 4.6, 26)): licht(flaeche(n_, (x, y, q_+H-.03), (x, y, q_), (.5, 1.2), w_, WARM, 'buero'), 'buero')
+    quader('Bild Flur', 7.085, 7.10, 3.55, 4.25, q_+1.2, q_+1.9, DUNKEL); quader('Bildform', 7.078, 7.088, 3.6, 4.2, q_+1.25, q_+1.85, SENF)
+    # Küche rechts: Bank unter dem Fenster
+    quader('Bank', 10.92, 11.30, 1.0, 3.0, .08, .44, EICHE, fase=.01); polster('Kissen', 10.94, 11.28, 1.05, 2.95, .44, .50, STOFF, .02); pflanze(11.0, .62, .012, 1.1, 23); polster('Teppich', 7.4, 10.3, 2.0, 4.0, .012, .028, TEPP, .008)
     # Vorhänge
     def vorhang(x0, x1, z0, z1):
         n = 40; v = [(x0+(x1-x0)*k/n, W+.09+.035*math.sin(k*1.3), z) for z in (z0, z1) for k in range(n+1)]; me = bpy.data.meshes.new('Vorhang'); me.from_pydata(v, [], [(k, k+1, n+2+k, n+1+k) for k in range(n)]); me.materials.append(BETT); o = bpy.data.objects.new('Vorhang', me); sc.collection.objects.link(o); [setattr(p, 'use_smooth', True) for p in me.polygons]
@@ -234,14 +256,14 @@ def baum(x, y, h, r, s, m=LAUB):
         a, b = zz.uniform(0, 6.28), zz.uniform(-.5, .8); rr = r*zz.uniform(.45, .72); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=KUGEL, radius=rr, location=(x+math.cos(a)*r*.5*math.cos(b), y+math.sin(a)*r*.5*math.cos(b), h+b*r*.8))
         o = bpy.context.object; o.data.materials.append(m); t = bpy.data.textures.new('T', 'CLOUDS'); t.noise_scale = .16; d = o.modifiers.new('d', 'DISPLACE'); d.texture = t; d.strength = .22*r; d.texture_coords = 'GLOBAL'
         for p in o.data.polygons: p.use_smooth = True
-if not DREH: baum(-1.35, 5.2, 2.7, 1.2, 1); baum(10.35, 6.1, 3.2, 1.3, 2, LAUB2)
-baum(-1.6, -.4, 1.5, .70, 3, LAUB2); baum(8.9, -2.9, 1.25, .55, 4)
-for x, y, r in ((7.6, -.55, .32), (8.2, -.6, .40), (8.8, -.5, .30), (-.5, -.7, .36), (10.2, -.2, .42), (10.6, .7, .36), (-1.9, -2.9, .32)):
+if not DREH: baum(-1.35, 5.2, 2.7, 1.2, 1); baum(10.35+EX, 6.1, 3.2, 1.3, 2, LAUB2)
+baum(-1.6, -.4, 1.5, .70, 3, LAUB2); baum(8.9+EX, -2.9, 1.25, .55, 4)
+for x, y, r in ((7.6, -.55, .32), (8.2, -.6, .40), (8.8, -.5, .30), (-.5, -.7, .36), (10.2+EX, -.2, .42), (10.6+EX, .7, .36), (-1.9, -2.9, .32)):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=KUGEL, radius=r, location=(x, y, r*.62)); o = bpy.context.object; o.data.materials.append(LAUB); t = bpy.data.textures.new('T', 'CLOUDS'); t.noise_scale = .09; d = o.modifiers.new('d', 'DISPLACE'); d.texture = t; d.strength = .13; d.texture_coords = 'GLOBAL'
     for p in o.data.polygons: p.use_smooth = True
 quader('Liege', 1.0, 1.7, -2.3, -.6, .22, .27, EICHE, fase=.01); polster('Auflage', 1.03, 1.67, -2.25, -.65, .27, .35, BETT, .03); [quader('Fuss', x-.03, x+.03, y-.03, y+.03, 0, .22, DUNKEL) for x in (1.08, 1.62) for y in (-2.2, -.7)]
 quader('Liege', 2.3, 3.0, -2.3, -.6, .22, .27, EICHE, fase=.01); polster('Auflage', 2.33, 2.97, -2.25, -.65, .27, .35, BETT, .03); [quader('Fuss', x-.03, x+.03, y-.03, y+.03, 0, .22, DUNKEL) for x in (2.38, 2.92) for y in (-2.2, -.7)]
-quader('Wärmepumpe', 9.35, 9.85, 2.6, 3.7, .0, 1.0, LACK, fase=.03); quader('Gitter', 9.84, 9.865, 2.7, 3.45, .12, .88, DUNKEL, fase=.02)
+quader('Wärmepumpe', 9.35+EX, 9.85+EX, 2.6, 3.7, .0, 1.0, LACK, fase=.03); quader('Gitter', 9.84+EX, 9.865+EX, 2.7, 3.45, .12, .88, DUNKEL, fase=.02)
 for x, y in ((5.2, -3.4), (5.2, -1.9), (7.0, -2.65)):
     rohr('Poller', (x, y, -.03), (x, y, .42), .035, DUNKEL); rohr('Pollerlicht', (x, y, .42), (x, y, .47), .034, leuchtkoerper('Poller', 'aussen', st=14)); rohr('Pollerdeckel', (x, y, .47), (x, y, .50), .045, DUNKEL); licht(punktlicht('Pollerlampe', (x, y, .56), 9, WARM, 'aussen', .05), 'aussen')
 if not DREH: quader('Vordachlicht', 5.7, 6.5, -.6, -.5, 2.352, 2.362, leuchtkoerper('Vordach', 'aussen', st=9)); licht(flaeche('Eingang', (6.1, -.55, 2.34), (6.1, -.4, 0), (.8, .1), 26, WARM, 'aussen'), 'aussen')
