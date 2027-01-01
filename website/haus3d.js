@@ -114,13 +114,14 @@ vec3 bildschirm(vec2 q){float t=uZeit*.02,b1=.50+.10*sin(q.x*5.+t*3.+1.)+.045*si
 void main(){if(uDeck<.999&&korn(gl_FragCoord.xy)>=uDeck)discard;if(uBild>0.){o=vec4(bildschirm(vQ.yz+.5)*uBild,1.);return;}vec3 n=normalize(vN),v=normalize(uAuge-vP);float in_=smoothstep(-.4,.4,dot(n,-uNach));
  if(uGlas>.5){float fr=.05+.95*pow(1.-abs(dot(n,v)),5.);o=vec4(ton(uHimmel*1.3)*fr,fr*.9);return;}
  vec3 l=uSonne*max(dot(n,normalize(vec3(-.52,-.64,.57))),0.)*(1.-in_)+uAmb*(.6+.4*n.z)*(1.-.5*in_)+uInnen*in_;vec3 c=ton(uFarbe*l+uEm);if(uHolo>.002)c=mix(c,vec3(.02,.06,.10)+(dot(uFarbe,vec3(.4))+.03)*(.6+.4*n.z)*vec3(.16,.50,.78)+uEm*.08,uHolo*.94);o=vec4(c,1.);}`;
-/* Stromfluss: feine Lichtlinie mit weichem Schein, darauf wandern Lichtpunkte mit Schweif. Liegt über dem Haus, damit man den Weg immer sieht. */
+/* Stromfluss: feine Lichtlinie mit weichem Schein, darauf wandern Lichtpunkte mit Schweif. Liegt über dem Haus, damit man den Weg immer sieht.
+   Als Tiefe schreibt der Shader den Abstand zur Linie: In engen Bögen überlappt sich das Band selbst, dort zählt nur der nächste Teil (siehe zeichne). */
 const VS3 = `#version 300 es
 layout(location=0) in vec3 aV;layout(location=1) in vec3 aP;layout(location=2) in vec3 aN;layout(location=3) in vec3 aE;uniform mat4 uVP;uniform vec3 uPx;out float vD,vS,vT;
 void main(){vec4 v=uVP*vec4(aV,1.),p=uVP*vec4(aP,1.),n=uVP*vec4(aN,1.);vec2 d=normalize((n.xy/n.w-v.xy/v.w)*uPx.xy+vec2(1e-5,0.));vS=aE.x*uPx.z;vD=aE.y;vT=aE.z;gl_Position=vec4(p.xy+vec2(-d.y,d.x)*vS/uPx.xy*p.w,p.zw);}`;
 const FS3 = `#version 300 es
 precision highp float;in float vD,vS,vT;out vec4 o;uniform vec3 uFarbe;uniform vec4 uLauf;
-void main(){float s=vS/uLauf.w,an=abs(uLauf.y),f=fract((vD-uLauf.x)/2.1);if(uLauf.y<0.)f=1.-f;float schweif=an*exp(-(1.-f)*6.5)*smoothstep(1.,.985,f),rand=smoothstep(0.,.04,vT)*smoothstep(1.,.96,vT);
+void main(){float s=vS/uLauf.w,an=abs(uLauf.y),f=fract((vD-uLauf.x)/2.1);gl_FragDepth=min(abs(s)/18.,1.);if(uLauf.y<0.)f=1.-f;float schweif=an*exp(-(1.-f)*6.5)*smoothstep(1.,.985,f),rand=smoothstep(0.,.04,vT)*smoothstep(1.,.96,vT);
  float kern=exp(-s*s/1.1),schein=exp(-abs(s)/3.6),q=(kern*(.34+.26*an)+schein*.10*(.4+an)+schweif*(exp(-s*s/3.4)+schein*.55))*rand;vec3 c=mix(uFarbe,vec3(1.),clamp(schweif*kern*.85,0.,1.));
  o=vec4(c*q,clamp(q*uLauf.z,0.,1.));}`;
 /* Knoten: Lichtkern mit feinen Ringen, die sich drehen und ausbreiten */
@@ -456,9 +457,13 @@ export async function start(host) {
     // Stromfluss: in der Hauptansicht fein über dem Haus, in der Energie-Ansicht kräftig mit Kern und Ringen
     deck.fluss = nach(deck.fluss ?? 1, !Z.raum && haus ? 1 : 0, schritt, .01); const da = Math.max(eD, deck.fluss);
     if (da > .02) {
-      gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); const P = LEISTUNG(), tag_ = T * (1 - eD), st = da * misch(.85, 1, eD), px = h / 2, W_ = (c.clientWidth > 700 ? 20 : 16) * dpr, mass = dpr * (c.clientWidth > 700 ? 1.15 : .95);
+      gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); const P = LEISTUNG(), tag_ = T * (1 - eD), st = da * misch(.85, 1, eD), px = h / 2, W_ = (c.clientWidth > 700 ? 20 : 16) * dpr, mass = dpr * (c.clientWidth > 700 ? 1.15 : .95);
       gl.useProgram(P3.p); gl.uniformMatrix4fv(P3.u.uVP, false, VP); gl.uniform3f(P3.u.uPx, w / 2, px, W_);
-      for (const n in leitung) { const an = Math.abs(P[n]) >= .05; if (!an && eD < .5) continue; gl.uniform3fv(P3.u.uFarbe, (an ? rgb(FARBE[n]) : [.35, .42, .55]).map(q => q * st)); gl.uniform4f(P3.u.uLauf, lauf3[n] % 2.1, an ? Math.sign(P[n]) : 0, misch(.45, 1, tag_), mass); gl.bindVertexArray(leitung[n].vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, leitung[n].n); }
+      for (const n in leitung) { const an = Math.abs(P[n]) >= .05; if (!an && eD < .5) continue; gl.uniform3fv(P3.u.uFarbe, (an ? rgb(FARBE[n]) : [.35, .42, .55]).map(q => q * st)); gl.uniform4f(P3.u.uLauf, lauf3[n] % 2.1, an ? Math.sign(P[n]) : 0, misch(.45, 1, tag_), mass); gl.bindVertexArray(leitung[n].vao);
+        // Erst nur den Abstand zur Linie in die Tiefe schreiben, dann jeden Bildpunkt genau einmal färben: sonst addiert sich der Schein in engen Bögen zu Streifen
+        gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.colorMask(false, false, false, false); gl.depthFunc(gl.LESS); gl.drawArrays(gl.TRIANGLE_STRIP, 0, leitung[n].n);
+        gl.depthMask(false); gl.colorMask(true, true, true, true); gl.depthFunc(gl.LEQUAL); gl.drawArrays(gl.TRIANGLE_STRIP, 0, leitung[n].n); }
+      gl.depthFunc(gl.LESS); gl.disable(gl.DEPTH_TEST);
       gl.useProgram(P4.p); gl.bindVertexArray(leer); gl.uniformMatrix4fv(P4.u.uVP, false, VP);
       const punkt = (ort, f, r, kern, an) => { gl.uniform3f(P4.u.uPx, w / 2, px, r * dpr); gl.uniform3fv(P4.u.uOrt, ort); gl.uniform3fv(P4.u.uFarbe, f.map(q => q * st)); gl.uniform4f(P4.u.uArt, zeitS, r * dpr, +an, kern); gl.drawArrays(gl.TRIANGLES, 0, 6); };
       const gr = c.clientWidth > 700 ? 1 : .72; for (const [n, ort] of [['solar', BOGEN.solar[0]], ['netz', BOGEN.netz[0]], ['wp', BOGEN.wp[3]]]) if (eD > .5 || Math.abs(P[n]) >= .05) punkt(ort, rgb(FARBE[n]), misch(20, 34, eD) * gr, 0, Math.abs(P[n]) >= .05);
