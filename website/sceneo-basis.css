@@ -4,6 +4,14 @@
 --nacht:#0b0e14;--lampe:#ffb65c;--an:#22c878;--teal:light-dark(#0b7d4b,#46dd98);--warn:light-dark(#b42318,#ff9a8f);--knopf:light-dark(#11141a,#f1f3f7);--knopf-text:light-dark(#ffffff,#11141a);--sky:#0b0e14;--sun:var(--knopf);
 --weich:cubic-bezier(.22,.8,.24,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Browser ohne light-dark() (Safari vor 17.5, Chrome und Samsung Internet vor 123) erhalten dieselben Farben über die Medienabfrage.
+   Neuere Browser überspringen die @supports-Blöcke ganz. Wer oben eine Farbe ändert, ändert sie auch hier.
+   .szene.hell und .leiste .tagfilm sind die hellen Bereiche der Startseite (dort color-scheme:light). */
+@supports not (color:light-dark(#000,#fff)){
+:root,.szene.hell,.leiste .tagfilm{--bg:#f3f4f7;--ink:#11141a;--muted:#545c6a;--card:#ffffff;--line:#d9dde5;--feld:#f3f4f7;--teal:#0b7d4b;--warn:#b42318;--knopf:#11141a;--knopf-text:#ffffff;--glas-a:rgb(255 255 255/.78);--glas-b:rgb(255 255 255/.52);--glas-kante:#fff;--glas-rand:rgb(255 255 255/.6);--glas-linie:rgb(17 20 26/.05);--glas-schatten:rgb(17 20 26/.10);--menu-bg:rgb(255 255 255/.94);--wahl-bg:#e4e7ed;--wahl-knopf:#fff;--wahl-kante:#fff;--chk-an:#dfe4ec}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c0e13;--ink:#f1f3f7;--muted:#a4acba;--card:#161a21;--line:#2b313c;--feld:#0f1217;--teal:#46dd98;--warn:#ff9a8f;--knopf:#f1f3f7;--knopf-text:#11141a;--glas-a:rgb(40 46 58/.72);--glas-b:rgb(24 28 36/.62);--glas-kante:rgb(255 255 255/.28);--glas-rand:rgb(255 255 255/.07);--glas-linie:transparent;--glas-schatten:rgb(0 0 0/.4);--menu-bg:rgb(22 26 33/.95);--wahl-bg:#1a1f28;--wahl-knopf:#38404e;--wahl-kante:rgb(255 255 255/.2);--chk-an:#29303c}}
+:root[data-theme=dark]{--bg:#0c0e13;--ink:#f1f3f7;--muted:#a4acba;--card:#161a21;--line:#2b313c;--feld:#0f1217;--teal:#46dd98;--warn:#ff9a8f;--knopf:#f1f3f7;--knopf-text:#11141a;--glas-a:rgb(40 46 58/.72);--glas-b:rgb(24 28 36/.62);--glas-kante:rgb(255 255 255/.28);--glas-rand:rgb(255 255 255/.07);--glas-linie:transparent;--glas-schatten:rgb(0 0 0/.4);--menu-bg:rgb(22 26 33/.95);--wahl-bg:#1a1f28;--wahl-knopf:#38404e;--wahl-kante:rgb(255 255 255/.2);--chk-an:#29303c}
+}
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 *{box-sizing:border-box;min-width:0}
@@ -28,6 +36,7 @@ a{color:inherit}
 .glas{--g:255 255 255;position:relative;background:linear-gradient(140deg,rgb(var(--g)/.20),rgb(var(--g)/.07) 42%,rgb(var(--g)/.13));-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);
 box-shadow:inset 0 1px 0 rgb(255 255 255/.55),inset 1px 0 0 rgb(255 255 255/.18),inset 0 -1px 0 rgb(255 255 255/.12),inset 0 0 22px rgb(255 255 255/.06),0 14px 44px rgb(0 0 0/.28);color:#fff}
 .glas.hell{background:linear-gradient(140deg,light-dark(rgb(255 255 255/.78),rgb(40 46 58/.72)),light-dark(rgb(255 255 255/.52),rgb(24 28 36/.62)));color:var(--ink);box-shadow:inset 0 1px 0 light-dark(#fff,rgb(255 255 255/.28)),inset 0 0 0 1px light-dark(rgb(255 255 255/.6),rgb(255 255 255/.07)),0 0 0 1px light-dark(rgb(17 20 26/.05),transparent),0 12px 36px light-dark(rgb(17 20 26/.10),rgb(0 0 0/.4))}
+@supports not (color:light-dark(#000,#fff)){.glas.hell{background:linear-gradient(140deg,var(--glas-a),var(--glas-b));box-shadow:inset 0 1px 0 var(--glas-kante),inset 0 0 0 1px var(--glas-rand),0 0 0 1px var(--glas-linie),0 12px 36px var(--glas-schatten)}}
 
 /* Navigation */
 .leiste{position:fixed;z-index:50;top:max(12px,env(safe-area-inset-top));left:0;right:0;margin:0 auto;width:min(1160px,calc(100% - 24px));view-transition-name:leiste}
@@ -49,6 +58,7 @@ box-shadow:inset 0 1px 0 rgb(255 255 255/.55),inset 1px 0 0 rgb(255 255 255/.18)
 .menu[open] summary i{height:2px;border-bottom:0;transform:rotate(45deg);box-shadow:none;position:relative}
 .menu[open] summary i::after{content:"";position:absolute;left:0;top:-2px;width:20px;height:2px;background:currentColor;transform:rotate(-90deg)}
 .menu nav{position:absolute;top:calc(100% + 10px);left:0;right:0;display:grid;padding:12px;border-radius:28px;background:light-dark(rgb(255 255 255/.94),rgb(22 26 33/.95));color:var(--ink);box-shadow:0 24px 60px rgb(0 0 0/.3);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:auf .35s var(--weich)}
+@supports not (color:light-dark(#000,#fff)){.menu nav{background:var(--menu-bg)}}
 .menu nav a{padding:14px 16px;font-size:19px}
 }
 @keyframes auf{from{opacity:0;transform:translateY(-10px) scale(.98)}}

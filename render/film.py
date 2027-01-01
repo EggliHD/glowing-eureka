@@ -1,5 +1,6 @@
 """Setzt die Kamerafahrt zu kurzen Filmen zusammen (je Strecke vorwärts und rückwärts, Hoch- und Querformat).
-Aufruf: film.py <fahrt> <licht> <website/bilder/film>   Bilder 000 bis 118 in <fahrt>."""
+Aufruf: film.py <fahrt> <licht> <website/bilder/film>   Bilder 000 bis 118 in <fahrt>.
+Szenen im Wohnzimmer: film.py <fahrt> <licht> <website/bilder/film> szene <licht bei Bild 78>."""
 import sys, os, json, subprocess
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, cv2
@@ -45,7 +46,12 @@ def stand(fmt):
     for k, i in enumerate(HALT): webp(bild(fmt, i), f'{fmt}-halt{k}', 84)
     A = lies(L+'/aus.png'); g0 = himmel(w, h, 0, 0); aus = setze(fmt, 0, A, g0); webp(fein(aus, 1), f'{fmt}-aus', 86)
     for g in ('wohnen', 'kueche', 'schlafen', 'buero', 'aussen'): webp(np.clip(setze(fmt, 0, lies(f'{L}/{g}.png'), g0)-aus-1, 0, 255).astype(np.uint8), f'{fmt}-{g}', 82)
+def szene(fmt):   # Halt 2 (Wohnzimmer): Bild ohne Innenlicht und drei Lichtschichten, daraus mischt die Seite die Szenen
+    w, h, _ = FORMAT[fmt]; i = HALT[2]; t = i/(N-1); g = himmel(w, h, gl(.70, .97, t), gl(.4, .6, t)); s = lambda n: setze(fmt, i, lies(f'{sys.argv[5]}/{n}.png'), g)
+    aus = s('aus'); webp(fein(aus, 2), f'{fmt}-s2-aus', 86)
+    for n, teile in (('wohnen', ['wohnen']), ('schlafen', ['schlafen']), ('rest', ['kueche', 'buero'])): webp(np.clip(sum(s(k)-aus for k in teile)-1, 0, 255).astype(np.uint8), f'{fmt}-s2-{n}', 82)
 if __name__ == '__main__':
+    if sys.argv[4:5] == ['szene']: [szene(f) for f in FORMAT]; sys.exit()
     nur = sys.argv[4:] or [f'{f}-{s}' for f in FORMAT for s in range(3)]
     an = json.load(open(F+'/anker.json'))[str(HALT[1])]
     json.dump({f: {k: [round((v[0]*1280*s+x)), round((v[1]*960*s+y))] for k, v in an.items()} for f in FORMAT for s, x, y in [lage(f, HALT[1])]}, open('/tmp/w/netz.json', 'w'))
