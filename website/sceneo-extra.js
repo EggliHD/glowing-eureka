@@ -3,7 +3,7 @@
    Der Abo-Preis pro Monat steht in index.html (data-abo im Abschnitt «Betreuung im Abo oder einzeln») und wird von dort gelesen. */
 (() => {
 const TIERS = [
-  { k: 'CHF 60 pro Bildschirm', h: 'Dashboard-Design', p: 'Eine übersichtliche Oberfläche für Handy, Tablet oder Wandpanel, abgestimmt auf Ihre Räume und Geräte.', l: ['Für jeden Bildschirm ein eigenes, zum Beispiel EG, OG, Schlafzimmer oder Bad', 'Lässt sich aus der Ferne umsetzen'] },
+  { k: 'CHF 80 pro Bildschirm', h: 'Dashboard-Design', p: 'Eine übersichtliche Oberfläche für Handy, Tablet oder Wandpanel, abgestimmt auf Ihre Räume und Geräte.', l: ['Für jeden Bildschirm ein eigenes, zum Beispiel EG, OG, Schlafzimmer oder Bad', 'Lässt sich aus der Ferne umsetzen'] },
   { k: 'CHF 290', h: '3D-Modell nach Plan', p: 'Ihr Haus als drehbares Modell zum Antippen. Sie schicken uns Bilder und Pläne, wir bauen es danach.', l: ['Räume, Stockwerke und Lampen an der richtigen Stelle', 'Licht direkt im Modell schalten'] },
   { k: 'CHF 600', h: '3D-Modell vor Ort', p: 'Eine echte Darstellung Ihres Hauses: Wir kommen vorbei, schauen uns alles an und machen Fotos.', l: ['Fassade, Dach und Umgebung nach Ihrem Haus', 'Einrichtung und Leuchten nach Ihren Räumen'] },
 ];
@@ -157,7 +157,7 @@ const GROUPS = [
     { id: 'energie', art: 'energy', n: 'Energie-Übersicht', d: 'Solaranlage, Wärmepumpe und Stromverbrauch auf einen Blick: Was wird gerade produziert, was verbraucht?', p: 120 } ] },
   { id: 'service', title: 'Einrichtung und Gestaltung', text: 'Was wir für Sie übernehmen.', opts: [
     { id: 'install', art: 'setup', n: 'Einrichtung vor Ort', d: 'Wir bauen alles auf, binden Ihre Geräte ein und erklären Ihnen die Bedienung. Der Preis richtet sich nach der Grösse des Hauses und Ihrer Bestellung. Den genauen Betrag sehen Sie in der Offerte.', t: ORT },
-    { id: 'dash', zahl: true, max: 20, art: 'dash', n: 'Dashboard-Design', d: 'Ein übersichtliches Dashboard pro Bildschirm, zum Beispiel fürs Handy, für das EG, das OG, das Schlafzimmer oder das Bad. Auf Wunsch steuern Sie dort auch die Musik.', p: 60 },
+    { id: 'dash', zahl: true, max: 20, art: 'dash', n: 'Dashboard-Design', d: 'Ein übersichtliches Dashboard pro Bildschirm, zum Beispiel fürs Handy, für das EG, das OG, das Schlafzimmer oder das Bad. Auf Wunsch steuern Sie dort auch die Musik.', p: 80 },
     { id: 'plan3d', art: 'plan', n: '3D-Modell nach Plan', d: 'Ihr Haus als drehbares Modell. Sie schicken uns Bilder und Pläne, wir bauen es danach.', p: 290, not: 'ort3d' },
     { id: 'ort3d', art: 'visit', n: '3D-Modell vor Ort', d: 'Eine echte Darstellung Ihres Hauses in 3D: Wir kommen vorbei und machen Fotos.', p: 600, not: 'plan3d' } ] },
   /* m = Preis pro Monat, t = Text statt Preis. Beides zählt nicht zum einmaligen Richtpreis. z = Zusatz, der im Anfragetext hinter dem Preis steht. */
