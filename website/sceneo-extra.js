@@ -198,7 +198,7 @@ const PAKETE = [
   { id: 'wohnung', k: 'Unser Tipp', h: 'Wohnung', preis: 1190, bild: 'sensoren', tipp: true, p: 'Licht, Fenster und Raumklima in der ganzen Wohnung: bedient am Wandpanel und von unterwegs am Handy.',
     l: ['Zentrale mit Home Assistant und SSD', '1 Wandpanel Shelly Wall Display X2i' + WAND_STROM, '4 Birnen von Philips Hue, warm bis kalt', '2 Bewegungsmelder und 3 Fensterkontakte', '1 Temperatursensor', '1 Funktaster mit 4 Tasten und 1 Dimmschalter', '1 Dashboard für Wandpanel und Handy, Zugriff von unterwegs'],
     auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { shelly: 1, e27w: 4, motion: 2, door: 3, temp: 1, taster4: 1, dimmer: 1, dash: 1 } } },
-  { id: 'haus', k: 'Mit zwei Wandpanels', h: 'Haus', preis: 1790, bild: 'panel', p: 'Mehr Räume, mehr Sensoren und zwei Wandpanels, die alle im Haushalt bedienen können: zum Beispiel eines pro Stockwerk.',
+  { id: 'haus', k: 'Mit zwei Wandpanels', h: 'Haus', preis: 1790, bild: 'wandpanel', p: 'Mehr Räume, mehr Sensoren und zwei Wandpanels, die alle im Haushalt bedienen können: zum Beispiel eines pro Stockwerk.',
     l: ['Zentrale mit Home Assistant und SSD', '2 Wandpanels Shelly Wall Display X2i' + WAND_STROM, '6 Birnen von Philips Hue, warm bis kalt', '3 Bewegungsmelder und 6 Fensterkontakte', '2 Temperatursensoren', '2 Funktaster und 2 Zwischenstecker', '2 verschiedene Dashboards, eines pro Wandpanel, und Zugriff von unterwegs'],
     auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { shelly: 2, e27w: 6, motion: 3, door: 6, temp: 2, taster4: 2, plug: 2, dash: 2 } } },
 ];
