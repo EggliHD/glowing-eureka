@@ -190,8 +190,8 @@ const visible = g => ({ zentrale: true, kam: !!state.zentrale, ram: isPi(state) 
    auswahl = was der Konfigurator lädt. Der Anteil für die Einrichtung ergibt sich aus Paketpreis minus Einzelpreise. */
 const PAKETE = [
   { id: 'start', k: 'Für einen Raum', h: 'Start', preis: 590, bild: 'licht', p: 'Klein anfangen: Das Licht geht an, wenn jemand kommt, und lässt sich mit Schalter oder Handy dimmen.',
-    l: ['Zentrale mit Home Assistant', '2 Birnen von Philips Hue, warm bis kalt', '1 Bewegungsmelder und 1 Dimmschalter', '1 Dashboard fürs Handy'],
-    auswahl: { speicher: 'sd64', picks: ['zigbee'], qty: { e27w: 2, motion: 1, dimmer: 1, dash: 1 } } },
+    l: ['Zentrale mit Home Assistant', '3 Birnen von Philips Hue, warm bis kalt', '1 Bewegungsmelder und 1 Dimmschalter', '1 Dashboard fürs Handy'],
+    auswahl: { speicher: 'sd64', picks: ['zigbee'], qty: { e27w: 3, motion: 1, dimmer: 1, dash: 1 } } },
   { id: 'wohnung', k: 'Unser Tipp', h: 'Wohnung', preis: 1090, bild: 'sensoren', tipp: true, p: 'Licht, Fenster und Raumklima in der ganzen Wohnung, und auch unterwegs alles im Blick.',
     l: ['Zentrale mit Home Assistant und SSD', '4 Birnen von Philips Hue, warm bis kalt', '2 Bewegungsmelder und 3 Fensterkontakte', '1 Temperatursensor und 1 Wassermelder', '1 Funktaster mit 4 Tasten und 1 Dimmschalter', '1 Dashboard und Zugriff von unterwegs'],
     auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { e27w: 4, motion: 2, door: 3, temp: 1, water: 1, taster4: 1, dimmer: 1, dash: 1 } } },
