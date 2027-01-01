@@ -248,6 +248,7 @@ function normalize() {
 const modell = $('modell-stufen');
 if (modell) modell.innerHTML = TIERS.map(t => `<article><span class="k">${t.k}</span><h3>${t.h}</h3><p>${t.p}</p><ul>${t.l.map(x => `<li>${x}</li>`).join('')}</ul></article>`).join('');
 
+let konfigText = '', einzelText = '';
 const root = $('konfigurator');
 if (!root) return;
 for (const p of PAKETE) { ladePaket(p.id); state.paket = null; p.waren = warenwert(); p.spart = p.waren + ORT_AB - p.preis; }
@@ -262,7 +263,7 @@ if (karten) {
     if (b.dataset.bestellen) uebernehmen(); else root.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
 }
-root.innerHTML = `<div class="wrap"><h2>Stellen Sie Ihr Smart Home zusammen</h2><p class="sub">Schritt für Schritt: Mit jeder Antwort erscheinen die Möglichkeiten, die zu Ihrer Auswahl passen.</p><div class="kgrid"><div class="ksteps" id="ksteps"></div><aside class="kside" aria-live="polite"><h3>Ihr Paket</h3><ul class="kitems" id="kitems"></ul><div class="ktotal"><span id="kwort">Richtpreis</span><b id="ktotal"></b></div><p class="kabo" id="kort" hidden></p><p class="kabo" id="kabo" hidden></p><p class="knote">Beispielpreise in CHF, unverbindlich</p><div class="khints" id="khints"></div><button class="btn" id="ksend" type="button">In die Anfrage übernehmen</button><button class="btn plain" id="kreset" type="button">Neu beginnen</button></aside></div></div>`;
+root.innerHTML = `<div class="wrap"><h2>Stellen Sie Ihr Smart Home zusammen</h2><p class="sub">Schritt für Schritt: Mit jeder Antwort erscheinen die Möglichkeiten, die zu Ihrer Auswahl passen. Sie möchten kein ganzes Smart Home? <a href="#einzeln">Einzelne Sachen auswählen</a></p><div class="kgrid"><div class="ksteps" id="ksteps"></div><aside class="kside" aria-live="polite"><h3>Ihr Paket</h3><ul class="kitems" id="kitems"></ul><div class="ktotal"><span id="kwort">Richtpreis</span><b id="ktotal"></b></div><p class="kabo" id="kort" hidden></p><p class="kabo" id="kabo" hidden></p><p class="knote">Beispielpreise in CHF, unverbindlich</p><div class="khints" id="khints"></div><button class="btn" id="ksend" type="button">In die Anfrage übernehmen</button><button class="btn plain" id="kreset" type="button">Neu beginnen</button></aside></div></div>`;
 
 /* Wert der Geräte, bei denen Einbinden und Einrichten im Preis inklusive sind */
 const inklWert = () => zaehlbar.filter(([, o]) => o.inkl).flatMap(([, o]) => units(o)).reduce((a, u) => a + (state.qty[u.id] || 0) * u.p, 0);
@@ -352,10 +353,94 @@ $('khints').addEventListener('click', e => { const i = e.target.dataset.fix; if 
 $('kreset').addEventListener('click', () => { state = JSON.parse(JSON.stringify(START)); shown = new Set(); render(); root.scrollIntoView(); });
 $('ksend').addEventListener('click', uebernehmen);
 function uebernehmen() {
-  window.sceneoKonfigText = summary();
+  konfigText = summary(); anfrageText();
   const w8 = $('w8'); if (w8 && state.betreuung) w8.checked = state.betreuung === 'abo';   // Wahl im Konfigurator gilt auch im Formular
+  zumFormular();
+}
+/* Konfigurator und Einzelauswahl landen zusammen im Anfrageformular. */
+function anfrageText() {
+  window.sceneoKonfigText = [einzelText, konfigText].filter(Boolean).join('\n\n');
   const f = $('f'); if (f) f.dispatchEvent(new Event('input'));
-  const k = $('kontakt'); if (k) k.scrollIntoView({ behavior: 'smooth' });
+}
+function zumFormular() { const k = $('kontakt'); if (k) k.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+
+/* ---- Einzelaufträge (#einzeln): einzelne Sachen wählen, ohne Paket und ohne Konfigurator ----
+   kon = Preis und Name aus dem Konfigurator, liste = Preis aus der Liste «Einzeln» in index.html (data-einzel).
+   mont = zum Gerät kommt «Neues Gerät einbinden» dazu, ab = «ab»-Preis, eins = nur einmal wählbar, statt = schliesst den anderen Eintrag aus. */
+const einzelBox = $('einzeln-wahl');
+if (einzelBox) {
+  const liste = k => +document.querySelector(`[data-einzel="${k}"]`).dataset.preis;
+  const kon = id => GROUPS.flatMap(g => g.opts).find(o => o.id === id), BIND = liste('einbinden');
+  const sensor = (id, d) => ({ id, n: kon(id).n, d, p: kon(id).p + BIND, mont: kon(id).p });
+  const EINZELN = [
+    { h: '3D-Modell Ihres Hauses', p: 'Ihr Haus zum Drehen und Antippen: Licht und Geräte direkt im Modell steuern.', bild: 'bilder/energie-klein.webp', voll: true, l: [
+      { id: 'plan3d', n: '3D-Modell nach Plan', d: 'Sie schicken uns Bilder und Pläne.', p: kon('plan3d').p, eins: true, statt: 'ort3d' },
+      { id: 'ort3d', n: '3D-Modell vor Ort', d: 'Wir kommen vorbei und machen Fotos.', p: kon('ort3d').p, eins: true, statt: 'plan3d' } ] },
+    { h: 'Dashboards und Automationen', p: 'Für Ihr bestehendes Home Assistant, abgestimmt auf Ihren Alltag.', bild: 'bilder/panel.webp', l: [
+      { id: 'dash', n: 'Neues Dashboard', d: 'Pro Handy, Tablet oder Wandpanel.', p: liste('dashboard') },
+      { id: 'auto', n: 'Neue Automation', d: 'Zum Beispiel für Licht, Heizung oder Storen.', p: liste('automation') },
+      { id: 'fern', n: kon('fern').n, d: 'Verschlüsselter Zugang vom Handy aus.', p: kon('fern').p, eins: true } ] },
+    { h: 'Sensoren', p: 'Mit Batterie und ohne Kabel. Die Preise sind fürs Gerät und fürs Einbinden.', bild: 'bilder/sensoren.webp', l: [
+      sensor('motion', 'Schaltet das Licht, wenn jemand kommt.'),
+      sensor('door', 'Meldet offene Fenster und Türen.'),
+      sensor('temp', 'Zeigt das Raumklima.'),
+      sensor('water', 'Alarm aufs Handy, wenn Wasser austritt.'),
+      sensor('smoke', 'Alarm im Raum und auf dem Handy.') ] },
+    { h: 'Einbinden und nachrüsten', p: 'Was Sie schon haben, kommt in Ihr Smart Home.', bild: 'bilder/zentrale.webp', l: [
+      { id: 'bind', n: 'Gerät einbinden', d: 'Zum Beispiel ein Sensor oder eine Lampe, die Sie schon haben.', p: BIND },
+      { id: 'smart', n: 'Bestehendes Gerät smart machen', d: 'Zum Beispiel Lichtschalter, Storen oder Garagentor. Material kommt dazu.', p: liste('smart'), ab: true },
+      { id: 'heizung', n: kon('heizung').n, d: 'Heizung oder Wärmepumpe mit Netzwerkanschluss oder WLAN.', p: kon('heizung').p, eins: true },
+      { id: 'energie', n: 'Solaranlage und Energie-Übersicht', d: 'Wechselrichter mit Netzwerkanschluss oder WLAN.', p: kon('energie').p, eins: true } ] },
+  ];
+  const alle = EINZELN.flatMap(k => k.l), wahl = {}, FUNK = ['motion', 'door', 'temp', 'water', 'smoke'], MAX = 30;
+  let ha = '', uebergeben = false;
+  const geld = x => (x.ab ? 'ab ' : '') + chf(x.p);
+  einzelBox.innerHTML = `<div class="ez-wahl"><div class="ez-karten">${EINZELN.map((k, i) => `<article class="ez-karte zeig" style="--i:${i % 2}"><img${k.voll ? ' class="voll"' : ''} src="${k.bild}" width="1000" height="750" loading="lazy" alt=""><h3>${k.h}</h3><p>${k.p}</p><ul>${k.l.map(x => `<li data-ez="${x.id}"><span class="ez-t"><b>${x.n}</b><small>${x.d}</small><i>${geld(x)}${x.mont ? `<small>Gerät ${x.mont}, Einbinden ${BIND}</small>` : ''}</i></span>${x.eins ? `<button type="button" class="ez-eins" data-d="0" aria-pressed="false" aria-label="${x.n} wählen"></button>` : `<span class="ez-zahl"><button type="button" data-d="-1" aria-label="${x.n}: eines weniger" hidden>−</button><output hidden>0</output><button type="button" data-d="1" aria-label="${x.n}: eines mehr">+</button></span>`}</li>`).join('')}</ul></article>`).join('')}</div>
+   <div class="ez-leiste" hidden><span><b id="ez-n"></b><span id="ez-s"></span></span><a class="btn" href="#ez-summe">Zur Anfrage</a></div></div>
+   <div class="ez-summe" id="ez-summe"><div><h3>Haben Sie schon Home Assistant?</h3><p>Home Assistant ist das Programm, das alles verbindet. Es läuft auf einer kleinen Zentrale bei Ihnen zu Hause.</p><div class="ez-ha" role="radiogroup" aria-label="Haben Sie schon Home Assistant?">${[['ja', 'Ja'], ['nein', 'Nein'], ['offen', 'Weiss nicht']].map(([v, t]) => `<label><input type="radio" name="ez-ha" value="${v}"><span>${t}</span></label>`).join('')}</div><p class="ez-hinweis" id="ez-hinweis" aria-live="polite"></p></div>
+   <div><h3>Ihre Auswahl</h3><ul class="kitems" id="ez-liste"></ul><div class="ktotal"><span id="ez-wort">Richtpreis</span><b id="ez-total"></b></div><p class="knote">Unverbindlich, in CHF. Arbeiten an der festen 230-V-Installation übernimmt unser eigener Elektroinstallateur, abgerechnet nach Aufwand.</p><button type="button" class="btn" id="ez-senden">In die Anfrage übernehmen</button></div></div>`;
+  const posten = () => {
+    const l = alle.filter(x => wahl[x.id]).map(x => [(x.eins ? '' : wahl[x.id] + ' × ') + x.n + (x.mont ? ' mit Einbinden' : ''), wahl[x.id] * x.p, x.ab]);
+    if (l.length && ha === 'nein') {
+      l.push(['Zentrale mit Home Assistant (Raspberry Pi 5, SD-Karte)', kon('pi5').p + kon('sd64').p]);
+      if (FUNK.some(k => wahl[k])) l.push(['Zigbee-Funkmodul für die Sensoren', kon('zigbee').p]);
+      l.push(['Einrichtung vor Ort', ORT]);
+    }
+    return l;
+  };
+  const zeige = () => {
+    for (const li of einzelBox.querySelectorAll('[data-ez]')) {
+      const n = wahl[li.dataset.ez] || 0, eins = li.querySelector('.ez-eins'); li.classList.toggle('an', !!n);
+      if (eins) { eins.setAttribute('aria-pressed', !!n); continue; }
+      const [minus, plus] = li.querySelectorAll('button'), o = li.querySelector('output');
+      if (!n && document.activeElement === minus) plus.focus({ preventScroll: true });
+      minus.hidden = o.hidden = !n; o.textContent = n; plus.disabled = n >= MAX;
+    }
+    const l = posten(), sum = l.reduce((a, [, p]) => a + (typeof p === 'number' ? p : 0), 0), stueck = Object.values(wahl).reduce((a, n) => a + n, 0);
+    const total = (l.some(x => x[2]) ? 'ab ' : '') + 'CHF ' + sum.toLocaleString('de-CH');
+    einzelBox.querySelector('.ez-leiste').hidden = !stueck;
+    $('ez-n').textContent = stueck + ' ausgewählt'; $('ez-s').textContent = total; $('ez-total').textContent = total;
+    const wort = ha === 'nein' && stueck ? 'Richtpreis ohne Einrichtung' : 'Richtpreis'; $('ez-wort').textContent = wort;
+    $('ez-liste').innerHTML = l.map(([n, p, ab]) => `<li><span>${n}</span><span>${typeof p === 'string' ? p : (ab ? 'ab ' : '') + chf(p)}</span></li>`).join('') || '<li><span>Noch nichts ausgewählt</span><span></span></li>';
+    $('ez-senden').disabled = !stueck;
+    const start = PAKETE[0];
+    $('ez-hinweis').innerHTML = ha === 'ja' ? 'Gut, dann braucht es keine neue Zentrale.' + (FUNK.some(k => wahl[k]) ? ` Die Sensoren funken mit Zigbee. Fehlt Ihnen das Funkmodul, kostet es ${chf(kon('zigbee').p)}.` : '')
+      : ha === 'nein' ? `Dann kommt einmalig eine Zentrale mit Einrichtung dazu. Den genauen Preis der Einrichtung sehen Sie in der Offerte. Oft günstiger: das <a href="#pakete">Paket «${start.h}» für ${chf(start.preis)}</a>, dort ist beides dabei.`
+      : ha === 'offen' ? 'Kein Problem, das klären wir mit Ihnen, bevor etwas bestellt wird.' : '';
+    einzelText = !stueck ? '' : 'Einzelauftrag:\n' + l.map(([n, p, ab]) => `- ${n} (${typeof p === 'string' ? p : (ab ? 'ab ' : '') + chf(p)})`).join('\n') + `\nHome Assistant vorhanden: ${{ ja: 'ja', nein: 'nein', offen: 'weiss nicht' }[ha] || 'keine Angabe'}\n${wort}: ${total}`;
+    if (uebergeben) anfrageText();   // spätere Änderungen gelten auch im Formular
+  };
+  einzelBox.addEventListener('click', e => {
+    const b = e.target.closest('button'), li = e.target.closest('[data-ez]');
+    if (b && b.id === 'ez-senden') { uebergeben = true; const w = $('w7'); if (w) w.checked = true; anfrageText(); zumFormular(); return; }
+    if (!b || !li) return;
+    const x = alle.find(y => y.id === li.dataset.ez), n = wahl[x.id] || 0;
+    wahl[x.id] = x.eins ? +!n : Math.min(MAX, Math.max(0, n + +b.dataset.d));
+    if (x.statt && wahl[x.id]) wahl[x.statt] = 0;
+    zeige();
+  });
+  einzelBox.addEventListener('change', e => { if (e.target.name === 'ez-ha') { ha = e.target.value; zeige(); } });
+  zeige();
 }
 render();
 })();
