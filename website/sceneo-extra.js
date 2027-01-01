@@ -66,6 +66,8 @@ const ART = {
 };
 /* Abo-Preis pro Monat: aus dem Abschnitt «Betreuung im Abo oder einzeln» der Seite. */
 const aboEl = document.querySelector('[data-abo]'), ABO = aboEl ? +aboEl.dataset.abo : 0;
+/* Mindestvertragsdauer des Abos in Monaten: ebenfalls von dort (data-abo-monate). */
+const ABO_MONATE = aboEl ? +aboEl.dataset.aboMonate || 0 : 0, ABO_DAUER = ABO_MONATE ? `Mindestvertragsdauer ${ABO_MONATE} Monate` : '';
 const GROUPS = [
   { id: 'zentrale', title: 'Zentrale', text: 'Die Zentrale ist ein kleiner Computer, der bei Ihnen zu Hause steht. Darauf läuft Home Assistant und steuert alle Geräte – auch wenn das Internet einmal ausfällt.', one: true, opts: [
     { id: 'pi5', art: 'pi', n: 'Raspberry Pi 5', d: 'Kleiner, sparsamer Computer, etwa so gross wie eine Zigarettenschachtel. Das Gehäuse drucken wir selbst im 3D-Drucker. Gehäuse, Lüfter, Speicher und alle weiteren Teile bauen wir kostenlos für Sie zusammen – Sie erhalten ein fertiges Gerät. Den Arbeitsspeicher (4 oder 8 GB) wählen Sie in einem späteren Schritt.', p: 110, ab: true },
@@ -135,9 +137,9 @@ const GROUPS = [
     { id: 'dash', art: 'dash', n: 'Dashboard-Design', d: 'Ein übersichtliches Dashboard für Tablet und Handy, passend zu Ihren Räumen.', p: 350 },
     { id: 'plan3d', art: 'plan', n: '3D-Modell nach Plan', d: 'Ihr Haus als drehbares Modell, gebaut nach Grundriss oder Skizze.', p: 600, not: 'ort3d' },
     { id: 'ort3d', art: 'visit', n: '3D-Modell vor Ort', d: 'Nach Ihrem echten Haus gebaut: Wir kommen vorbei und machen Fotos.', p: 950, not: 'plan3d' } ] },
-  /* m = Preis pro Monat, t = Text statt Preis. Beides zählt nicht zum einmaligen Richtpreis. */
+  /* m = Preis pro Monat, t = Text statt Preis. Beides zählt nicht zum einmaligen Richtpreis. z = Zusatz, der im Anfragetext hinter dem Preis steht. */
   { id: 'betreuung', title: 'Betreuung danach', text: 'Wie sollen wir Sie nach der Einrichtung betreuen? Die Einzelheiten stehen bei <a href="#abo">Betreuung im Abo oder einzeln</a>.', one: true, opts: [
-    { id: 'abo', art: 'abo', n: 'Im Abo', d: 'Jeden Monat eine Zusammenfassung Ihres Energieverbrauchs, Anpassungen an Ihren Automationen und Optimierungen. Neue Geräte binden wir gratis ein.', m: ABO, t: 'Preis auf Anfrage' },
+    { id: 'abo', art: 'abo', n: 'Im Abo', d: 'Jeden Monat eine Zusammenfassung Ihres Energieverbrauchs, Anpassungen an Ihren Automationen und Optimierungen. Neue Geräte binden wir gratis ein.' + (ABO_DAUER ? ` ${ABO_DAUER}.` : ''), m: ABO, t: 'Preis auf Anfrage', z: ABO_DAUER },
     { id: 'einzeln', art: 'einzeln', n: 'Einzeln, ohne Abo', d: 'Sie zahlen nur, was Sie bestellen: zum Beispiel eine neue Automation, ein neues Dashboard oder ein bestehendes Gerät, das smart werden soll.', t: 'pro Auftrag' } ] },
 ];
 const START = { zentrale: null, kam: null, cams: 1, ram: null, speicher: null, betreuung: null, picks: ['zigbee', 'zwave', 'thread', 'bt'], qty: {}, reached: 0 };
@@ -191,7 +193,7 @@ function lines() {
     const l = [];
     if (g.cam) { if (state.kam && state.kam !== 'nein') { l.push([state.cams + ' × Kamera', state.cams * g.cam]); if (rec(state)) l.push(['Aufzeichnung', g.opts[2].p]); } }
     else if (g.qty) { for (const o of g.opts) { const n = state.qty[o.id] || 0; if (n) l.push([n + ' × ' + o.n, n * o.p]); } }
-    else if (g.one) { const o = g.opts.find(o => o.id === state[g.id]); if (o) l.push([o.n, o.m || o.t ? preis(o) : o.p]); }
+    else if (g.one) { const o = g.opts.find(o => o.id === state[g.id]); if (o) l.push([o.n, o.m || o.t ? preis(o) : o.p, o.z]); }
     else for (const o of g.opts) if (has(o.id)) l.push([o.n, o.p]);
     if (l.length) out.push([g.title, l]);
   }
@@ -218,7 +220,7 @@ function render(scrollTo) {
   $('kitems').innerHTML = lines().map(([t, l]) => `<li class="g">${t}</li>` + l.map(([n, p]) => { const text = typeof p === 'string'; if (!text) sum += p; return `<li><span>${n}</span><span>${text ? p : chf(p)}</span></li>`; }).join('')).join('') || '<li><span>Noch nichts ausgewählt</span><span></span></li>';
   $('ktotal').textContent = 'CHF ' + sum.toLocaleString('de-CH');
   const abo = state.betreuung === 'abo' && ABO && visible(group('betreuung'));
-  $('kabo').hidden = !abo; $('kabo').textContent = abo ? `dazu CHF ${ABO} pro Monat im Abo` : '';
+  $('kabo').hidden = !abo; $('kabo').innerHTML = abo ? `dazu CHF ${ABO} pro Monat im Abo${ABO_DAUER ? `<small>${ABO_DAUER}</small>` : ''}` : '';   // nur Zahlen aus der Seite, darum innerHTML
   fixes = hints();
   $('khints').innerHTML = fixes.map((h, i) => `<div class="khint">${h.t}${h.fix ? `<button type="button" class="kfix" data-fix="${i}">${h.fix}</button>` : ''}</div>`).join('');
   $('ksend').disabled = !state.speicher;
@@ -227,7 +229,7 @@ function render(scrollTo) {
 }
 function summary() {
   let sum = 0;
-  const t = lines().map(([g, l]) => g + ': ' + l.map(([n, p]) => { if (typeof p === 'string') return `${n} (${p})`; sum += p; return p === null ? n + ' (nach Aufwand)' : n; }).join(', ')).join('\n');
+  const t = lines().map(([g, l]) => g + ': ' + l.map(([n, p, z]) => { if (typeof p === 'string') return `${n} (${p}${z ? ', ' + z : ''})`; sum += p; return p === null ? n + ' (nach Aufwand)' : n; }).join(', ')).join('\n');
   return t + '\nRichtpreis laut Konfigurator: CHF ' + sum.toLocaleString('de-CH');
 }
 $('ksteps').addEventListener('change', e => {
