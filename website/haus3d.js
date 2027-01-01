@@ -2,6 +2,7 @@
    Pro Zone gibt es sechs Lichtkarten (Sonne, Himmel, vier Lampen). Der Shader mischt sie, darum kostet Schalten und Dimmen nichts.
    Gezeichnet wird nur, wenn sich etwas ändert. */
 const O = 'bilder/haus3d/', ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HANDY = matchMedia('(max-width:899px)');   // wie in start.css: Darunter sind die Energie-Schilder kurz (ohne Namen), und der Zoom-Knopf steht nicht rechts im Bild
 const klemm = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), misch = (a, b, t) => a + (b - a) * t, RAD = Math.PI / 180;
 
 /* ---------- Räume und Zustand ---------- */
@@ -194,7 +195,7 @@ export async function start(host) {
    <p class="h3-meldung glas" aria-live="polite"><b></b><span></span></p>
    <div class="h3-tag glas"><button type="button" data-spiel aria-label="Ganzen Tag abspielen">${sym('spiel')}</button><div>${TAG.slice(1).map(e => `<i style="--p:${e[0] / 23.9}"></i>`).join('')}<output class="h3-zeit" data-uhr></output><input type="range" min="0" max="23.9" step=".1" value="19.7" data-std aria-label="Tageszeit"></div></div></div>
    <div class="h3-feld"></div>`;
-  const $ = (s, w = host) => w.querySelector(s), $$ = (s, w = host) => [...w.querySelectorAll(s)], buehne = $('.h3-buehne'), pillen = $('.h3-pillen'), feld = $('.h3-feld');
+  const $ = (s, w = host) => w.querySelector(s), $$ = (s, w = host) => [...w.querySelectorAll(s)], buehne = $('.h3-buehne'), pillen = $('.h3-pillen'), feld = $('.h3-feld'), kopfEl = $('.h3-kopf');
   buehne.prepend(c); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Steuerbares 3D-Modell eines Hauses. Ziehen dreht, zwei Finger zoomen.'); host.classList.add('bereit');
   const PILLEN = [...RAEUME.map(r => ({ r, ort: r.pille, html: `<i></i>${r.kurz} <span></span><em>${sym('fenster')}offen</em>` })), { tuer: true, ort: [6.07, -.05, 1.5], html: `${sym('zu')}${sym('auf')}Haustür <span></span>` },
     ...LAMPEN.filter(l => l.raum).map(l => ({ l, ort: { 1: [2.7, 3.0, 2.3], 2: [4.72, 4.9, 1.68], 3: [8.85, 2.97, 1.7], 4: [8.2, 5.4, 1.4], 5: [2.6, 2.4, 5.1], 6: [1.2, 5.38, 3.55], 7: [9.2, 1.8, 5.1], 8: [11.0, .62, 4.45], 10: [6.5, 2.1, 1.9] }[l.nr], html: sym('licht'), aria: l.n })),
@@ -323,7 +324,7 @@ export async function start(host) {
   const passt = (b, h) => { const ch = Math.max(1, c.clientHeight), t = Math.tan(FOV / 2); return Math.max(b / 2 / (t * c.clientWidth / ch), h / 2 / (t * Math.max(.4, (ch - (ch < 300 ? 84 : 108)) / ch))); };
   function ziel(z, b, h, az, el) { K.zz = z; K.zd = passt(b, h); K.zaz = az + Math.round((K.az - az) / 360) * 360; K.zel = el; frei = false; }
   function sicht(s) { Z.sicht = s; Z.raum = null; const w = c.clientWidth > 700 ? 0 : 1; if (s === 'haus') ziel([5.9, 1.9, w ? 3.25 : 2.7], w ? 14.2 : 17.4, w ? 8.7 : 10.4, -62, 17); else if (s === 'og') ziel([5.8, 2.9, 3.3], w ? 14 : 15.2, w ? 7.6 : 8.6, -68, 46); else ziel([5.8, 2.4, .5], w ? 14.2 : 15.6, w ? 7.8 : 8.8, -68, 48); }
-  function kamera(r) { if (r.id === 'wohnen' && reiter === 'tv') ziel([1.55, 3.2, .85], 4.9, 4.2, -47, 22); else if (r === ENERGIE && c.clientWidth <= 700) ziel([6.3, 1.9, 3.2], 15.6, 9.2, r.az, r.el); else ziel(r.mitte, r.weit, r.hoch || 4.4, r.az, r.el); }
+  function kamera(r) { if (r.id === 'wohnen' && reiter === 'tv') ziel([1.55, 3.2, .85], 4.9, 4.2, -47, 22); else if (r === ENERGIE && c.clientWidth <= 700 && HANDY.matches) ziel([5.5, 1.15, 3.2], 16.4, 9.2, r.az, r.el); else ziel(r.mitte, r.weit, r.hoch || 4.4, r.az, r.el); }   // Energie am Handy: so breit, dass der Knoten fürs Netz links und die Wärmepumpe rechts samt Ring im Bild sind
   function waehle(r) { Z.raum = r; Z.sicht = r.etage; if (r === ENERGIE) reiter = 'fluss'; kamera(r); zeichneFeld(); }
   const finger = new Map(); let spreiz = 0, tippe = null, aktiv = false;
   // Auch Gesten, die auf einer Beschriftung beginnen, zählen
@@ -471,15 +472,16 @@ export async function start(host) {
     }
     gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
     // Beschriftungen
-    const cw = c.clientWidth, ch = c.clientHeight;
-    if (massNeu || cw !== massBr) { for (const p of PILLEN) { p.br = p.b.offsetWidth; const em = p.r && !p.w && p.b.lastElementChild; p.ver = em && em.offsetWidth ? (em.offsetWidth + 7) / 2 : 0; } massNeu = false; massBr = cw; }   // ver: Der Zusatz «offen» wächst nach links, damit er die Beschriftung daneben nicht überdeckt
+    const cw = c.clientWidth, ch = c.clientHeight, obenE = cw <= 700 && Z.raum === ENERGIE ? kopfEl.offsetTop + kopfEl.offsetHeight + 16 : 62;   // schmale Bühne: Die Leiste oben reicht über die ganze Breite und kann zweizeilig sein, Energie-Schilder bleiben darunter
+    if (massNeu || cw !== massBr) { for (const p of PILLEN) { p.br = p.b.offsetWidth; p.eng = !!p.e && cw <= 700 && HANDY.matches; const em = p.r && !p.w && p.b.lastElementChild; p.ver = em && em.offsetWidth ? (em.offsetWidth + 7) / 2 : 0; } massNeu = false; massBr = cw; }   // ver: Der Zusatz «offen» wächst nach links, damit er die Beschriftung daneben nicht überdeckt
     for (const p of PILLEN) {
-      const og = p.ort[2] > 2.7, r = Z.raum; let an = p.l ? p.l.raum === r : p.fern ? r?.id === 'wohnen' : p.e ? r === ENERGIE || (p.e === 'solar' && !r && Z.sicht === 'haus' && c.clientWidth > 700) : p.w ? p.w.auf && p.r === r : p.tuer ? Z.sicht !== 'og' && (!r || r.tuer) : !r && (Z.sicht === 'haus' || p.r.etage === Z.sicht || (Z.sicht === 'og' && 0)); const q = [...p.ort, 1], X = [0, 1, 3].map(i => VP[i] * q[0] + VP[i + 4] * q[1] + VP[i + 8] * q[2] + VP[i + 12]), x = (X[0] / X[2] * .5 + .5) * cw, y0 = (.5 - X[1] / X[2] * .5) * ch, y = p.w ? klemm(y0, 80, ch - 92) : y0 + (p.dy || 0);   // die Meldung am offenen Fenster bleibt sichtbar, auch wenn das Fenster am unteren Bildrand liegt
-      if (X[2] < 0 || x < 8 || x > cw - 8 || y < 62 || y > ch - 74) an = false; an = !!an; if (p.an !== an) { p.an = an; p.b.classList.toggle('da', an); p.b.inert = !an; } if (an) { const hb = Math.min(p.br / 2 + 8, cw / 2); p.b.style.transform = `translate(${klemm(x - p.ver, hb, cw - hb).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }   // am Rand ganz im Bild halten
+      const og = p.ort[2] > 2.7, r = Z.raum; let an = p.l ? p.l.raum === r : p.fern ? r?.id === 'wohnen' : p.e ? r === ENERGIE || (p.e === 'solar' && !r && Z.sicht === 'haus' && c.clientWidth > 700) : p.w ? p.w.auf && p.r === r : p.tuer ? Z.sicht !== 'og' && (!r || r.tuer) : !r && (Z.sicht === 'haus' || p.r.etage === Z.sicht || (Z.sicht === 'og' && 0)); const q = [...p.ort, 1], X = [0, 1, 3].map(i => VP[i] * q[0] + VP[i + 4] * q[1] + VP[i + 8] * q[2] + VP[i + 12]), x = (X[0] / X[2] * .5 + .5) * cw, y0 = (.5 - X[1] / X[2] * .5) * ch, y = p.w ? klemm(y0, 80, ch - 92) : y0 + (p.e === 'netz' && p.eng && y0 + 34 <= ch - 80 ? 34 : p.dy || 0);   // die Meldung am offenen Fenster bleibt sichtbar, auch wenn das Fenster am unteren Bildrand liegt. Am Handy steht das Schild fürs Netz unter seinem Knoten, weil darüber die Leitung verläuft. Nur wo darunter die Leiste im Weg ist (sehr niedrige Bühne), steht es wie am Computer darüber
+      if (X[2] < 0 || x < 8 || x > cw - 8 || y < (p.e ? obenE : 62) || y > ch - (p.eng ? 80 : 74)) an = false; an = !!an; if (p.an !== an) { p.an = an; p.b.classList.toggle('da', an); p.b.inert = !an; } if (an) { const hb = Math.min(p.br / 2 + 8, cw / 2); p.b.style.transform = `translate(${klemm(x - p.ver, hb, cw - hb).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }   // am Rand ganz im Bild halten. Am Handy (eng) berühren die Energie-Schilder die Leiste unten nicht, seit das Schild fürs Netz unter seinem Knoten steht
     }
   }
   const HELL = [2.7, 1.12];
-  new ResizeObserver(() => { if (!frei) { const r = Z.raum; if (r) kamera(r); else sicht(Z.sicht); } wach(); }).observe(c);
+  const passeAn = () => { massNeu = true; if (!frei) { const r = Z.raum; if (r) kamera(r); else sicht(Z.sicht); } wach(); };   // Bühne anders gross oder Wechsel zwischen Handy- und Computer-Layout: Ausschnitt und Schilder neu einpassen
+  new ResizeObserver(passeAn).observe(c); HANDY.addEventListener('change', passeAn);
   let begruesst = false; new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; wach(); if (sichtbar && !begruesst && e.intersectionRatio > .6) { begruesst = true; if (Z.raum === ENERGIE) melde('Energie am Mittag', 'Uhr unten verschieben: Die Werte folgen der Tageszeit'); else melde('So gehts', 'Raum antippen oder unten den Tag abspielen'); } }, { threshold: [0, .7] }).observe(c);
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); sichtbar = false; host.classList.add('verloren'); });
   // Temperaturen bewegen sich langsam zum Ziel, bei offenem Fenster sinken sie
