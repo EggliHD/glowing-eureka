@@ -4,7 +4,7 @@ html.rastet{scroll-snap-type:y mandatory;scroll-padding-top:0}
 .rast{position:absolute;left:0;width:1px;height:100vh;height:100svh;pointer-events:none}
 .rastet .rast{scroll-snap-align:start;scroll-snap-stop:always}
 .rast:nth-of-type(2){top:25%}.rast:nth-of-type(3){top:50%}.rast:nth-of-type(4){top:75%}
-.rastet #leistungen{scroll-snap-align:start;scroll-margin-top:36px}
+.rastet #einzeln{scroll-snap-align:start;scroll-margin-top:36px}
 .buehne{position:relative;height:400vh;height:400svh;background:var(--nacht)}
 .halt{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .film,.film *{position:absolute;inset:0;width:100%;height:100%}
@@ -554,6 +554,7 @@ input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--verweis);ou
 .paket{padding:clamp(24px,2.4vw,32px)}
 .paket img{width:100%;height:170px;object-fit:contain;margin-bottom:14px}
 .paket .preis b{font-size:clamp(42px,4vw,54px)}
+.paket .spart{align-self:flex-start;margin:14px 0 0;padding:5px 13px;border-radius:999px;background:var(--an);color:#08160e;font-weight:700;font-size:15px}
 .paket .wozu{margin:18px 0 0}
 .paket ul{margin-top:20px;gap:12px}
 .paket li small{display:block;margin-top:4px;font-weight:400;font-size:15px;line-height:1.4;opacity:.8}
@@ -561,3 +562,75 @@ input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--verweis);ou
 .paket .btn{align-self:stretch;justify-content:center;border:0;cursor:pointer}
 .paket .anpassen{min-height:44px;margin-top:8px;border:0;background:none;color:inherit;font:600 16px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .paket .anpassen:focus-visible{outline:3px solid var(--verweis);outline-offset:2px;border-radius:8px}
+/* Kopf, Liste und Knöpfe einer Paketkarte. Nur die breite Karte (Ultra) stellt sie am Computer nebeneinander: links Bild, Preis und Knöpfe, rechts die Liste in zwei Spalten. */
+.paket .pk-a,.paket .pk-b,.paket .pk-c{display:contents}
+@media(min-width:1000px){
+.paket.breit{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:auto 1fr;column-gap:clamp(36px,4vw,64px)}
+.paket.breit .pk-a,.paket.breit .pk-b,.paket.breit .pk-c{display:flex;flex-direction:column}
+.paket.breit .pk-a{grid-area:1/1}
+.paket.breit .pk-b{grid-area:1/2/3/3}
+.paket.breit .pk-c{grid-area:2/1;justify-content:flex-end}
+.paket.breit img{height:200px}
+.paket.breit ul{display:block;columns:2;column-gap:36px;margin:8px 0 0}
+.paket.breit li{break-inside:avoid;margin-bottom:16px}
+}
+/* ---- Einzelaufträge (#einzeln): vier Karten mit Auswahl, darunter Frage und Summe (sceneo-extra.js) ---- */
+.ez-karten{display:grid;gap:18px;margin-top:clamp(32px,4vw,56px)}
+.ez-karte{display:flex;flex-direction:column;background:var(--card);border-radius:36px;padding:clamp(22px,2.6vw,36px)}
+.ez-karte>img{width:100%;height:clamp(150px,18vw,210px);object-fit:contain;margin-bottom:20px}
+.ez-karte>img.voll{object-fit:cover;border-radius:22px}
+.ez-karte h3{font-size:clamp(24px,2.3vw,32px)}
+.ez-karte ul{list-style:none;margin:18px 0 0;padding:0}
+.ez-karte li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.ez-t{flex:1 1 auto}
+.ez-t b{display:block;font-weight:600}
+.ez-t small{display:block;font-size:15px;line-height:1.4;color:var(--muted)}
+.ez-t i{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin-top:4px;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.ez-t i small{font-weight:400}
+.ez-zahl{flex:none;display:flex;align-items:center;gap:8px}
+.ez-zahl output{min-width:1.3ch;text-align:center;font:800 20px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.ez-karte li button{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--feld);color:var(--verweis);font:600 22px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px var(--line)}
+.ez-karte li button[hidden]{display:none}
+.ez-karte li button:disabled{opacity:.35;cursor:default}
+.ez-eins::before{content:"+"}
+.ez-karte li .ez-eins[aria-pressed=true],.ez-karte li.an [data-d="1"],.ez-karte li .an [data-d="1"]{background:var(--aktion);color:#fff;box-shadow:none}
+.ez-eins[aria-pressed=true]::before{content:"✓"}
+/* Die Leiste bleibt unten im Bild, solange man durch die Karten scrollt. */
+.ez-leiste{position:sticky;z-index:5;bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:14px;width:min(460px,100%);margin:18px auto 0;padding:8px 8px 8px 24px;border-radius:999px;background:var(--knopf);color:var(--knopf-text);box-shadow:0 14px 40px rgb(0 0 0/.28)}
+.ez-leiste[hidden]{display:none}
+.ez-leiste b,.ez-leiste span span{display:block;line-height:1.3}
+.ez-leiste span span{font-size:15px;opacity:.8;font-variant-numeric:tabular-nums}
+.ez-summe{display:grid;gap:36px clamp(32px,5vw,72px);margin-top:18px;background:var(--card);border-radius:36px;padding:clamp(22px,3.4vw,44px)}
+.ez-summe h3{font-size:clamp(22px,2vw,28px)}
+.ez-summe p{margin:10px 0 0;color:var(--muted)}
+.ez-summe .kitems{margin:16px 0}
+.ez-summe .btn{margin-top:20px}
+.ez-summe .btn:disabled{opacity:.4;cursor:default}
+.ez-ha{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ez-ha label{position:relative;cursor:pointer}
+.ez-ha input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.ez-ha span{display:grid;place-items:center;min-height:48px;padding:0 20px;border-radius:999px;color:var(--verweis);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
+.ez-ha input:checked+span{background:var(--aktion);color:#fff;box-shadow:none}
+.ez-ha input:focus-visible+span{outline:3px solid var(--verweis);outline-offset:2px}
+@media(min-width:860px){.ez-summe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Karte mit allen Geräten: aufklappbare Gruppen, am Computer in zwei Spalten */
+.ez-mehr{flex-wrap:wrap}
+.ez-mehr>.ez-t{flex-basis:100%}
+.ez-mehr>div{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.ez-mehr>div i{margin-top:0}
+.ez-gruppen{margin-top:20px;border-bottom:1px solid var(--line)}
+.ez-gruppen summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-top:1px solid var(--line);list-style:none;cursor:pointer;font:700 19px "Inter Tight",Inter,sans-serif;color:var(--verweis)}
+.ez-gruppen summary::-webkit-details-marker{display:none}
+.ez-gruppen summary::after{content:"";flex:none;width:10px;height:10px;margin-right:16px;border:solid;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .25s var(--weich)}
+.ez-gruppen details[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.ez-gruppen em{display:inline-block;margin-left:10px;white-space:nowrap;font:600 15px Inter,system-ui,sans-serif;color:var(--muted)}
+.ez-karte .ez-gruppen ul{margin:0 0 10px}
+.ez-karte p{margin:10px 0 0;color:var(--muted)}
+@media(min-width:1000px){
+.ez-karten{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ez-karte.breit{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:auto 1fr;column-gap:clamp(36px,4vw,64px)}
+.ez-karte.breit .ez-gruppen{grid-area:1/2/3/3;margin-top:0}
+.ez-karte.breit .ez-gruppen details:first-child summary{border-top:0}
+}
+#ez-total{flex:none;white-space:nowrap}
+@media(max-width:599px){#ez-total{font-size:23px}}

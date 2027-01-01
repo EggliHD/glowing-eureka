@@ -27,6 +27,7 @@ python3 karte.py                                         # fotografiert die Ener
 # Einzelbilder der Geräte
 python3 geraete.py panel 1000 48 aus/panel <ordner mit t.png und p.png>   # auch zentrale, sensoren, handy, licht
 python3 geraete.py wandpanel 1000 48 aus/wandpanel <ordner mit w1.png und w2.png>   # zwei Wandpanels fürs Paket «Haus»
+python3 geraete.py ultra 1000 48 aus/ultra                     # Paket «Ultra»: Tablet mit dem 3D-Haus (nimmt website/bilder/energie.webp), Kamera und Türschloss
 AUS=1 python3 geraete.py licht 1000 48 aus/licht-aus    # dieselbe Lampe ausgeschaltet (Kachel «Automationen» zum Schalten)
 python3 streifen.py 1100 40 aus/cob-streifen             # LED-Streifen im Konfigurator, nach website/bilder kopieren
 ```

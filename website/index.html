@@ -33,7 +33,7 @@
   <div class="auftakt"><div class="wrap">
    <h1>Ihr Smart Home, eingerichtet und betreut</h1>
    <p class="lead">Wir sind Sceneo, ein Zweierteam für Home Assistant. Wir richten alles bei Ihnen ein, installieren Sensoren und Geräte und setzen neue Wünsche danach aus der Ferne um.</p>
-   <div class="cta"><a class="btn" href="#kontakt">Termin anfragen</a><a class="btn glas" data-linse="3" href="#pakete">Pakete ab CHF 590</a></div>
+   <div class="cta"><a class="btn" href="#einzeln">Einzeln ab CHF 30</a><a class="btn glas" data-linse="3" href="#pakete">Pakete ab CHF 599</a></div>
   </div></div>
   <fieldset class="lampen glas"><legend>Lampen im Haus schalten</legend>
    <button type="button" data-l="wohnen" aria-pressed="true">Wohnen</button><button type="button" data-l="kueche" aria-pressed="true">Küche</button><button type="button" data-l="schlafen" aria-pressed="true">Oben</button><button type="button" data-l="aussen" aria-pressed="true">Aussen</button>
@@ -44,7 +44,17 @@
  </div>
 </section>
 
-<section class="band" id="leistungen">
+<!-- Einzelaufträge: Inhalt in EINZELN in sceneo-extra.js. Die Preise kommen aus dem Konfigurator und aus der Liste «Einzeln» im Abschnitt #abo (data-einzel).
+     Den Einstiegspreis im Knopf oben auf der Seite («Einzeln ab CHF 30») von Hand anpassen. -->
+<section class="band" id="einzeln">
+ <div class="wrap">
+  <h2 class="zeig">Nur das, was Sie brauchen</h2>
+  <p class="sub zeig">Sie müssen kein ganzes Smart Home kaufen. Wählen Sie einzelne Sachen aus, zum Beispiel nur ein 3D-Modell, ein paar Sensoren oder ein neues Dashboard.</p>
+  <div id="einzeln-wahl"><noscript><p class="sub">Schreiben Sie uns unten im Formular, was Sie brauchen. Die Preise stehen im Abschnitt <a href="#abo">Betreuung im Abo oder einzeln</a>.</p></noscript></div>
+ </div>
+</section>
+
+<section class="band" id="leistungen" style="padding-top:0">
  <div class="wrap">
   <h2 class="zeig">Was wir für Sie machen</h2>
   <p class="sub zeig">Vom ersten Sensor bis zum fertigen Wandpanel: Wir richten Home Assistant so ein, dass es im Alltag einfach funktioniert.</p>
@@ -79,10 +89,10 @@
 <section class="band" id="pakete" style="padding-top:0">
  <div class="wrap">
   <h2 class="zeig">Klein anfangen, später erweitern</h2>
-  <p class="sub zeig">Sie brauchen kein ganzes Haus auf einmal. Wählen Sie ein Paket zum Festpreis: Geräte, Einrichtung vor Ort und Einführung sind dabei. Weitere Geräte kommen dazu, wann Sie möchten.</p>
+  <p class="sub zeig">Sie brauchen kein ganzes Haus auf einmal. Wählen Sie ein Paket zum Festpreis: Geräte, Einrichtung vor Ort und Einführung sind dabei. Weitere Geräte kommen dazu, wann Sie möchten. Nur eine Sache gesucht? <a href="#einzeln">Einzeln auswählen</a>. Und wer gleich alles möchte, nimmt das Paket «Ultra».</p>
   <!-- Inhalt und Preise der Pakete: PAKETE in sceneo-extra.js. Den Einstiegspreis im Knopf oben auf der Seite von Hand anpassen. -->
   <div class="abos drei" id="paket-karten"></div>
-  <p class="info abo-fuss zeig">«Paket bestellen» füllt das Anfrageformular aus. Wir melden uns danach mit Bestätigung und Termin. Voraussetzung ist ein WLAN bei Ihnen zu Hause. Die Birnen haben die grosse Fassung E27, auf Wunsch liefern wir andere Fassungen. Nicht enthalten sind Arbeiten an der festen 230-V-Installation, zum Beispiel der Stromanschluss der Wandpanels: Sie übernimmt unser eigener Elektroinstallateur, abgerechnet nach Aufwand.</p>
+  <p class="info abo-fuss zeig">«Paket bestellen» füllt das Anfrageformular aus. Wir melden uns danach mit Bestätigung und Termin. Voraussetzung ist ein WLAN bei Ihnen zu Hause. Die Birnen haben die grosse Fassung E27, auf Wunsch liefern wir andere Fassungen. Nicht enthalten sind Elektroarbeiten, zum Beispiel der feste Stromanschluss der Wandpanels (230&nbsp;V), der Anschluss der Video-Türklingel und die Netzwerkkabel zu den Kameras: Sie übernimmt unser eigener Elektroinstallateur, abgerechnet nach Aufwand.</p>
  </div>
 </section>
 
@@ -167,14 +177,15 @@
     <p class="k">Ohne Abo</p>
     <h3>Einzeln</h3>
     <p class="preis">Sie zahlen nur, was Sie bestellen.</p>
+    <!-- Preis ändern: Text und data-preis. Der Abschnitt «Nur das, was Sie brauchen» (#einzeln) liest data-preis von hier. -->
     <dl>
-     <div><dt>Neues Dashboard<small>pro Handy, Tablet oder Wandpanel</small></dt><dd>CHF 80</dd></div>
-     <div><dt>Neue Automation<small>zum Beispiel für Licht, Heizung oder Storen</small></dt><dd>CHF 40</dd></div>
-     <div><dt>Bestehendes Gerät smart machen<small>zum Beispiel Lichtschalter, Storen oder Garagentor</small></dt><dd>ab CHF 80</dd></div>
-     <div><dt>Neues Gerät einbinden<small>zum Beispiel ein Sensor oder eine Lampe</small></dt><dd>CHF 30</dd></div>
+     <div><dt>Neues Dashboard<small>pro Handy, Tablet oder Wandpanel</small></dt><dd data-einzel="dashboard" data-preis="80">CHF 80</dd></div>
+     <div><dt>Neue Automation<small>zum Beispiel für Licht, Heizung oder Storen</small></dt><dd data-einzel="automation" data-preis="40">CHF 40</dd></div>
+     <div><dt>Bestehendes Gerät smart machen<small>zum Beispiel Lichtschalter, Storen oder Garagentor</small></dt><dd data-einzel="smart" data-preis="80">ab CHF 80</dd></div>
+     <div><dt>Neue Geräte einbinden<small>zum Beispiel Sensoren oder Lampen; nur einmal pro Auftrag, auch bei mehreren Geräten</small></dt><dd data-einzel="einbinden" data-preis="30">CHF 30</dd></div>
     </dl>
     <p class="klein">Richtpreise pro Auftrag, Material kommt dazu.</p>
-    <a class="btn" href="#kontakt" data-wunsch="w7">Auftrag anfragen</a>
+    <a class="btn" href="#einzeln">Einzeln auswählen</a>
    </article>
   </div>
   <p class="info abo-fuss zeig">Arbeiten an der festen 230-V-Installation übernimmt unser eigener Elektroinstallateur, abgerechnet nach Aufwand.</p>
