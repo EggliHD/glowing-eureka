@@ -17,6 +17,9 @@ python3 holz.py aus/modell                               # Holzbilder, nach webs
 python3 glaetten.py aus/modell ../website/bilder/haus3d  # entrauschen (pip install pyoidn opencv-python-headless)
 python3 haus.py modell 1536 24 aus/modell eg             # nur Möbel im Erdgeschoss geändert: nur diese Zone neu rechnen (rund 5 Minuten), danach glaetten.py
 
+# Karte «Ihr Haus als 3D-Dashboard» auf der Startseite (braucht kein Blender: pip install playwright pillow)
+python3 karte.py                                         # fotografiert die Energie-Ansicht des Dashboards nach website/bilder/energie*.webp
+
 # Einzelbilder der Geräte
 python3 geraete.py panel 1000 48 aus/panel <ordner mit t.png und p.png>   # auch zentrale, sensoren, handy, licht
 AUS=1 python3 geraete.py licht 1000 48 aus/licht-aus    # dieselbe Lampe ausgeschaltet (Kachel «Automationen» zum Schalten)
@@ -32,5 +35,6 @@ AUS=1 python3 geraete.py licht 1000 48 aus/licht-aus    # dieselbe Lampe ausgesc
 - Treppenlicht, Fernseher auf dem Lift, Lüfter der Wärmepumpe und die Leitungen für den Stromfluss stehen nicht im gerechneten Modell. `haus3d.js` zeichnet und beleuchtet sie direkt. Verschiebt sich die Treppe oder das Sideboard in `haus.py`, müssen die Masse dort mit.
 - Alle Modi ausser `dreh` zeigen dasselbe 11.6 m breite Haus mit Flur, Bad und Türen (`GROSS` in `haus.py`). Räume, Lampen, Kameras und Stromleitungen in `haus3d.js` hängen an diesen Massen. Nach neuen Filmen die Antipp-Punkte `PUNKTE` in `start.js` mit den Werten nachführen, die `film.py` ausgibt. `bilder/wohnen.webp` ist das Standbild 126.
 - Energiewerte: Beispielhaus, gerechnet in `strom()` in `haus3d.js` aus Tageszeit und Wetter. Es sind keine Messwerte.
+- Karte «Ihr Haus als 3D-Dashboard»: Das Bild ist eine Aufnahme des Dashboards am Mittag, ohne die Lichtpunkte. Die zeichnet `start.js` darüber, und zwar mit eigenen Kopien von Kamera (`VP`), Leitungen (`BOGEN`, `KERN`) und Mittagswerten. Ändern sich in `haus3d.js` das Haus, die Leitungen, die Energie-Ansicht oder `strom()`: `karte.py` neu laufen lassen und diese Kopien in `start.js` nachführen (`VP` gibt das Skript aus), sonst laufen die Punkte neben den Leitungen. Der Knopf der Karte öffnet das Dashboard mit `steuer.mittag()` in derselben Ansicht.
 - Bildschirminhalte von Tablet und Handy: `oberflaeche.html` (Bereiche `#t` und `#p` als `t.png` und `p.png` fotografieren).
 - `bausteine.py` stammt aus der Video-Pipeline (`bau3d.py`).

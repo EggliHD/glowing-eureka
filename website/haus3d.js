@@ -480,10 +480,12 @@ export async function start(host) {
   }
   const HELL = [2.7, 1.12];
   new ResizeObserver(() => { if (!frei) { const r = Z.raum; if (r) kamera(r); else sicht(Z.sicht); } wach(); }).observe(c);
-  let begruesst = false; new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; wach(); if (sichtbar && !begruesst && e.intersectionRatio > .6) { begruesst = true; melde('So gehts', 'Raum antippen oder unten den Tag abspielen'); } }, { threshold: [0, .7] }).observe(c);
+  let begruesst = false; new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; wach(); if (sichtbar && !begruesst && e.intersectionRatio > .6) { begruesst = true; if (Z.raum === ENERGIE) melde('Energie am Mittag', 'Uhr unten verschieben: Die Werte folgen der Tageszeit'); else melde('So gehts', 'Raum antippen oder unten den Tag abspielen'); } }, { threshold: [0, .7] }).observe(c);
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); sichtbar = false; host.classList.add('verloren'); });
   // Temperaturen bewegen sich langsam zum Ziel, bei offenem Fenster sinken sie
   setInterval(() => { if (!sichtbar || document.hidden) return; for (const r of RAEUME) { const auf = r.fluegel.some(w => w.auf), z = auf ? Math.max(draussen(Z.std), r.ziel - 3) : r.ziel; r.ist += klemm((z - r.ist) * .2, auf ? -.1 : -.05, .1); if (r === Z.raum) { const [t, k] = klimaText(r), e = $('.h3-klima', feld); $('[data-ist]', e).textContent = 'Jetzt ' + grad(r.ist); $('[data-kt]', e).textContent = t; e.className = 'h3-teil h3-klima ' + k; } } anzeige(); }, 1000);
   stunde(Z.std, true); sicht('haus'); Object.assign(K, { z: [...K.zz], d: K.zd * 1.25, az: K.zaz - 40, el: K.zel + 10 }); zeichneFeld();
-  host.steuer = { strom, gehe, lift, get EN() { return EN; }, TREPPE, ENERGIE, Z, K, waehle, sicht, wach, zeichneFeld, stunde, spiele, LAMPEN, RAEUME, HELL };
+  // Von der Karte «Ihr Haus als 3D-Dashboard» auf der Startseite: dieselbe Ansicht wie auf dem Bild dort
+  const mittag = () => { halt_(); stunde(12.4, true); waehle(ENERGIE); wach(); };
+  host.steuer = { mittag, strom, gehe, lift, get EN() { return EN; }, TREPPE, ENERGIE, Z, K, waehle, sicht, wach, zeichneFeld, stunde, spiele, LAMPEN, RAEUME, HELL };
 }
