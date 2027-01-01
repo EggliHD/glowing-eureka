@@ -14,35 +14,66 @@ const pfad = n => `bilder/film/${fmt}-${n}`;
 function neuesBild(name, klasse) { const i = new Image(); i.alt = ''; i.decoding = 'async'; i.className = klasse; if (name) i.src = pfad(name) + '.webp'; return i; }
 function baueFilm() {
   const mein = ++lauf; fmt = hochkant.matches ? 'hoch' : 'quer'; laeuft = null; filme = {};
-  $$('.abend,.stand,video,svg', film).forEach(e => e.remove()); s2 = null;
+  $$('.abend,.stand,video,svg', film).forEach(e => e.remove()); s2 = null; weichPaar = null; clearTimeout(weichUhr);
   standbild = [0, 1, 2, 3].map(() => { const i = neuesBild('', 'stand'); film.append(i); return i; });
   // Der Abend liegt in Schichten: Haus ohne Licht, darüber jede Lampengruppe einzeln
   abend = document.createElement('div'); abend.className = 'abend'; const aus = neuesBild('aus', ''); lichter = {}; abend.append(aus);
   for (const g of GRUPPEN) { lichter[g] = neuesBild(g, 'licht'); abend.append(lichter[g]); }
-  Promise.all([aus, ...Object.values(lichter)].map(i => i.decode())).then(() => {
-    if (mein !== lauf) return; film.append(abend); if (ruhig) { zeigeLicht(); return; }
+  const dort = Promise.all([aus, ...Object.values(lichter)].map(i => i.decode())), mitAuftakt = !ruhig && mein === 1 && auftaktMoeglich();
+  const kern = mitAuftakt ? auftakt(mein, dort) : Promise.resolve(false);   // true: Der Auftakt lief, alle Lichter brennen schon
+  halt.classList.toggle('vor', mitAuftakt);   // die Lampenknöpfe kommen erst nach dem Auftakt
+  Promise.all([dort, kern]).then(([, lief]) => {
+    if (mein !== lauf) return; halt.classList.remove('vor'); if (lief) return; film.append(abend); if (ruhig) { zeigeLicht(); return; }
+    if (!stand && !will && !laeuft) weich(abend, null);   // über dem Startbild einblenden, dann gehen die Lichter an
     ['aussen', 'wohnen', 'kueche', 'schlafen', 'buero'].forEach((g, n) => setTimeout(() => { if (mein === lauf) zeigeLicht(g); }, 350 + n * 260));
-  }).catch(() => {});
+  }).catch(() => { if (mein === lauf) { halt.classList.remove('vor'); grundbild(); } });
   if (ruhig) return;
   // Filme ganz laden, damit die Fahrt ohne Warten beginnt
   [['0v'], ['1v'], ['2v'], ['0r', '1r', '2r']].reduce((vorher, namen) => vorher.then(() => Promise.all(namen.map(n => fetch(pfad(n) + '.mp4').then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
-    if (mein !== lauf) return; const v = document.createElement('video'); v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.disableRemotePlayback = true; v.tabIndex = -1;
-    v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); v.load(); film.append(v); filme[n] = v;
-  }, () => {})))), Promise.resolve()).then(() => { if (mein === lauf) [1, 2, 3].forEach(k => { standbild[k].src = pfad('halt' + k) + '.webp'; }); });
-  netz(); setzeHalt(stand);
+    if (mein !== lauf) return; const v = neuesVideo(b); film.append(v); filme[n] = v;
+  }, () => {})))), mitAuftakt ? geladen : Promise.resolve()).then(() => { if (mein === lauf) [1, 2, 3].forEach(k => { standbild[k].src = pfad('halt' + k) + '.webp'; }); });
+  netz(); if (stand) springe(stand); else setzeHalt(0);   // nach dem Drehen des Geräts wieder am selben Halt
 }
+/* Auftakt: Das Haus dreht ins Bild, die Lichter gehen nacheinander an. Der Film endet genau auf dem Bild mit den schaltbaren Lampen. */
+let geladen = null;
+const auftaktMoeglich = () => scrollY < 80 && !location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward' && !navigator.connection?.saveData;
+function auftakt(mein, dort) {
+  const holen = fetch(pfad('auftakt') + '.mp4').then(r => r.ok ? r.blob() : Promise.reject()); geladen = holen.catch(() => {});
+  const sichtbar = () => document.hidden ? new Promise(ja => document.addEventListener('visibilitychange', ja, { once: true })) : 0;   // im Hintergrund geöffnet: erst spielen, wenn jemand hinschaut
+  return Promise.race([holen, new Promise((_, nein) => setTimeout(nein, 3000))])   // langsames Netz: nicht auf den Film warten, die Lichter gehen trotzdem an
+    .then(async b => { await sichtbar(); return b; }).then(b => new Promise((ja, nein) => {
+    if (mein !== lauf || will || stand) return nein();
+    const v = neuesVideo(b); let fertig = false; laeuft = v; film.append(v);
+    const ende = ok => {
+      if (fertig) return; fertig = true; clearTimeout(wache); if (laeuft === v) laeuft = null; if (mein !== lauf) return v.remove();
+      if (ok === false) { v.remove(); nein(); fahre(); return; }
+      dort.then(() => { if (mein !== lauf) return v.remove(); for (const g in lichter) lichter[g].style.transition = 'none'; zeigeLicht(); film.append(abend); weich(abend, v); setTimeout(() => { for (const g in lichter) lichter[g].style.transition = ''; v.remove(); }, 700); ja(true); fahre(); }, nein);
+    };
+    const wache = setTimeout(() => ende(v.currentTime > 1), 5000); v.onended = () => ende(); v.playbackRate = 1;
+    const zeig = () => oben(v); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(zeig); else v.addEventListener('playing', zeig, { once: true });
+    v.play().catch(() => ende(false));
+  })).catch(() => false);
+}
+function neuesVideo(b) { const v = document.createElement('video'); v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.disableRemotePlayback = true; v.tabIndex = -1; v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); v.load(); return v; }
+/* Vom letzten Filmbild weich auf das schärfere Standbild. Beginnt vorher die nächste Fahrt, endet die Blende sofort. */
+let weichUhr = 0, weichPaar = null;
+function weichEnde() { clearTimeout(weichUhr); if (!weichPaar) return; const [e, v] = weichPaar; weichPaar = null; e.classList.remove('ein'); if (!v) return; v.classList.remove('unter'); if (e === abend && v.classList.contains('oben')) oben(null); }
+function weich(e, v) { weichEnde(); weichPaar = [e, v]; if (v) v.classList.add('unter'); e.classList.add('ein'); weichUhr = setTimeout(weichEnde, 480); }
+/* Lassen sich die Lampenbilder nicht laden, zeigt die unterste Ebene das fertige Abendbild statt des Startbilds */
+function grundbild() { const b = $('picture img', film); if (!b) return; for (const q of $$('picture source', film)) q.remove(); b.src = pfad('halt0') + '.webp'; }
 const zeigeLicht = nur => { for (const g of nur ? [nur] : GRUPPEN) lichter[g].style.opacity = +($(`[data-l="${g === 'buero' ? 'schlafen' : g}"]`).getAttribute('aria-pressed') === 'true'); };
 const oben = e => { for (const k of $$('.oben', film)) if (k !== e) k.classList.remove('oben'); if (e) e.classList.add('oben'); };
 const setzeHalt = n => { halt.dataset.halt = n; nav(); rundgang(); if (n === 2) ladeSzene(); else szene('abend'); };
-function springe(n) { stand = n; if (!standbild[n].src) standbild[n].src = pfad('halt' + n) + '.webp'; oben(n ? standbild[n] : null); setzeHalt(n); }
+function springe(n) { weichEnde(); stand = n; if (!standbild[n].src) standbild[n].src = pfad('halt' + n) + '.webp'; oben(n ? standbild[n] : null); setzeHalt(n); }
 function fahre() {
   if (laeuft || will === stand || !buehne.getBoundingClientRect) return;
   const vor = will > stand, nach = stand + (vor ? 1 : -1), v = filme[(vor ? stand : nach) + (vor ? 'v' : 'r')], mein = lauf;
   if (!v || Math.abs(will - stand) > 1) { springe(v ? will : nach); if (will !== stand) setTimeout(fahre, 350); return; }
-  laeuft = v; v.currentTime = 0; v.playbackRate = 1; setzeHalt(nach);
+  weichEnde(); laeuft = v; v.currentTime = 0; v.playbackRate = 1; setzeHalt(nach);
   let fertig = false; const ende = ok => {
     if (fertig || mein !== lauf) return; fertig = true; clearTimeout(wache); v.onended = null; laeuft = null; stand = nach;
-    if (ok === false) springe(nach); else if (!nach) oben(null);   // zurück am Anfang: wieder die schaltbaren Lampen
+    const s = standbild[nach];
+    if (ok === false) springe(nach); else if (will !== nach) { /* es geht gleich weiter */ } else if (nach) { if (s.complete && s.naturalWidth) { weich(s, v); oben(s); } } else if (abend.isConnected) weich(abend, v); else oben(null);   // am Anfang wieder die schaltbaren Lampen
     fahre();
   };
   const wache = setTimeout(() => ende(false), 2600); v.onended = ende;
@@ -76,7 +107,7 @@ function nav() { const r = buehne.getBoundingClientRect(); leiste.classList.togg
   const d = h3 && h3.getBoundingClientRect(); leiste.parentElement.classList.toggle('weg', !!d && d.top < 76 && d.bottom > innerHeight * .55); }
 $$('.lampen button').forEach(b => b.addEventListener('click', () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); zeigeLicht(); }));
 /* Funknetz über dem offenen Haus */
-const PUNKTE = {hoch: {zentrale: [269, 887], panel: [618, 852], klima: [606, 631], fenster: [220, 572], stecker: [707, 697]}, quer: {zentrale: [888, 780], panel: [1252, 744], klima: [1240, 513], fenster: [836, 451], stecker: [1346, 582]}};
+const PUNKTE = {hoch: {zentrale: [236, 841], panel: [509, 833], klima: [508, 647], fenster: [181, 597], stecker: [719, 730]}, quer: {zentrale: [854, 732], panel: [1139, 724], klima: [1138, 529], fenster: [796, 477], stecker: [1358, 617]}};
 function netz() {
   const P = PUNKTE[fmt]; if (!P) return; const [w, h] = fmt === 'hoch' ? [1080, 1920] : [1920, 1200];
   const linie = ([a, b, bug]) => { const [x0, y0] = P[a], [x1, y1] = P[b], d = `M${x0} ${y0}Q${(x0 + x1) / 2} ${(y0 + y1) / 2 + bug * w} ${x1} ${y1}`; return `<path d="${d}"/><path class="p" pathLength="100" d="${d}"/>`; };
@@ -91,8 +122,8 @@ function lege() { const P = PUNKTE[fmt], [w, h] = fmt === 'hoch' ? [1080, 1920] 
 function zeigeGeraet(k) { for (const b of punkte.children) b.setAttribute('aria-pressed', b.dataset.g === k); for (const c of $$('circle', film)) c.classList.toggle('an', c.dataset.g === k); gText.innerHTML = `<b>${GERAETE[k][0]}</b> ${GERAETE[k][1]}`; }
 function rundgang() { clearInterval(gUhr); if (ruhig || !gText || gHand || +halt.dataset.halt !== 1) return; gUhr = setInterval(() => { if (gHand || +halt.dataset.halt !== 1) return clearInterval(gUhr); if (!document.hidden) zeigeGeraet(Object.keys(GERAETE)[gNr++ % 5]); }, 2600); }
 /* Wohnzimmer: Lichtszenen. Das Bild liegt in Schichten vor, die Szene mischt sie. */
-const SZENEN = { film: [.42, 0, .12], nacht: [0, .34, 0] }, sWahl = $('.szenenwahl'); let s2 = null;
-function ladeSzene() { if (s2 || ruhig || !sWahl) return s2; const e = document.createElement('div'); e.className = 'abend s2'; e.bilder = ['s2-aus', 's2-wohnen', 's2-schlafen', 's2-rest'].map((n, i) => { const b = neuesBild(n, i ? 'licht' : ''); if (i) b.style.opacity = 1; e.append(b); return b; }); film.append(e); e.bereit = Promise.all(e.bilder.map(b => b.decode())).then(() => true, () => false); return s2 = e; }
+const SZENEN = { film: [.34, 0, .12, 1], nacht: [0, .34, 0, 0] }, sWahl = $('.szenenwahl'); let s2 = null;
+function ladeSzene() { if (s2 || ruhig || !sWahl) return s2; const e = document.createElement('div'); e.className = 'abend s2'; e.bilder = ['s2-aus', 's2-wohnen', 's2-schlafen', 's2-rest', 's2-tv'].map((n, i) => { const b = neuesBild(n, i ? 'licht' : ''); if (i) b.style.opacity = 1; e.append(b); return b; }); film.append(e); e.bereit = Promise.all(e.bilder.map(b => b.decode())).then(() => true, () => false); return s2 = e; }
 function szene(name) {
   if (!sWahl) return; for (const b of $$('button', sWahl)) b.setAttribute('aria-pressed', b.dataset.sz === name);
   if (name === 'abend') { s2?.classList.remove('da'); return; }

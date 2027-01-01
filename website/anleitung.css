@@ -7,8 +7,7 @@
 .guide p{margin:10px 0 0}
 .guide ul,.guide ol{margin:10px 0 0;padding-left:22px}
 .guide li+li{margin-top:8px}
-.guide a:not(.btn){color:var(--teal);text-underline-offset:3px}
-@media(prefers-color-scheme:light){:root:not([data-theme=dark]) .guide a:not(.btn){color:#007a4b}}
+.guide a:not(.btn){color:var(--verweis);text-underline-offset:3px}
 .need{background:var(--card);border-radius:28px;padding:28px}
 .need h2{font-size:22px}
 .need .stand{font-size:14px;color:var(--muted)}
@@ -32,7 +31,7 @@
 .guide pre{background:#12161d;color:#eef1f6;border-radius:18px;padding:16px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:12px 0 0}
 .guide p+pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .guide details pre{white-space:pre;overflow-wrap:normal}
-.guide pre:focus-visible,.guide summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.guide pre:focus-visible,.guide summary:focus-visible{outline:3px solid var(--verweis);outline-offset:2px}
 .guide code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
 .guide details{border-bottom:1px solid var(--line)}
 .guide summary{cursor:pointer;font-weight:600;font-size:17px;padding:12px 0;min-height:44px}

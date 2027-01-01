@@ -1,5 +1,5 @@
-"""Haus für die Startseite. Aufruf: haus.py <modus> <breite> <samples> <zielordner> [bilder z.B. 0-118 oder 0,10,20]
-Modi: fahrt (Kamerafahrt beim Scrollen), licht (Bild 0 mit einzeln geschalteten Lampen), dreh (drehbares Modell)."""
+"""Haus für die Startseite. Aufruf: haus.py <modus> <breite> <samples> <zielordner> [bilder z.B. 0-192 oder 0,10,20]
+Modi: auftakt (Haus dreht ins Bild), fahrt (Kamerafahrt beim Scrollen), licht (Bild 0 mit einzeln geschalteten Lampen), dreh (drehbares Modell)."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bausteine import *
 import json
@@ -7,8 +7,9 @@ from bpy_extras.object_utils import world_to_camera_view as wcv
 modus, breite, samples, ziel = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 os.makedirs(ziel, exist_ok=True); random.seed(7)
 DREH = modus == 'dreh'; MODELL = modus == 'modell'   # modell: begehbares Haus für den Browser, siehe modell.py
-BX, BY, H, Z2 = 11.6 if MODELL else 9.0, 6.0, 2.55, 2.80   # Das steuerbare Haus ist breiter: oben Flur, Büro und Bad mit eigenen Türen
-EX = BX-9.0; KX = 1.6 if MODELL else 0   # EX: alles rechts vom Haus rückt mit, KX: Küchenzeile
+GROSS = not DREH   # breites Haus mit Flur, Büro und Bad; nur das alte Drehmodell bleibt schmal
+BX, BY, H, Z2 = 11.6 if GROSS else 9.0, 6.0, 2.55, 2.80
+EX = BX-9.0; KX = 1.6 if GROSS else 0   # EX: alles rechts vom Haus rückt mit, KX: Küchenzeile
 WARM = (1.0, 0.62, 0.30); TAGF = (1.0, 0.93, 0.84)
 for g_ in ('grund', 'wohnen', 'kueche', 'schlafen', 'buero', 'aussen', 'tag'): gruppe(g_)
 
@@ -49,7 +50,7 @@ def schnittbar(m):
     nah = math_(nt, 'MULTIPLY', math_(nt, 'GREATER_THAN', s.outputs[2], math_(nt, 'SUBTRACT', v.outputs[0], 0.035)), math_(nt, 'LESS_THAN', s.outputs[2], v.outputs[0]))
     e = nd(nt, 'ShaderNodeEmission'); e.inputs[0].default_value = (1, .78, .52, 1); e.inputs[1].default_value = 5; y = nd(nt, 'ShaderNodeMixShader')
     nt.links.new(nah, y.inputs[0]); nt.links.new(x.outputs[0], y.inputs[1]); nt.links.new(e.outputs[0], y.inputs[2]); nt.links.new(y.outputs[0], out.inputs[0]); return k
-VF, VR, VG, VI, VL, VD, VK, VM = [schnittbar(m) for m in (FASS, RAHMEN, GLAS, WEISS, LATTE, DUNKEL, KANTE, METALL)]
+VF, VR, VG, VI, VL, VD, VK, VM, VB = [schnittbar(m) for m in (FASS, RAHMEN, GLAS, WEISS, LATTE, DUNKEL, KANTE, METALL, BETT)]
 
 FENSTER = []
 def wand(name, achse, fest, dicke, a0, a1, z0, z1, loecher, ma, mi, mr, mg, aussen):
@@ -81,12 +82,12 @@ for k in range(6): quader('Tritt', 5.45, 6.75, -3.65+k*.6, -3.18+k*.6, -.06, .00
 if not DREH: quader('Vordach', 5.2, 7.0, -1.05, -.0, 2.36, 2.46, VD, fase=.01)
 # ---- Decken und Wände ----
 quader('Boden EG', 0, BX, 0, BY, -.12, -.001, KANTE); quader('Parkett EG', W/2, BX-W/2, W/2, BY-W/2, -.001, .012, PARKETT)
-if not DREH and not MODELL: quader('Decke EG', .005, BX-.005, .02, BY-.005, H, Z2-.02, KANTE)
-if not DREH: MODELL or quader('Parkett OG', W/2, BX-W/2, .02, BY-W/2, Z2-.02, Z2, PARKETT)
+if not DREH and not GROSS: quader('Decke EG', .005, BX-.005, .02, BY-.005, H, Z2-.02, KANTE)
+if not DREH: GROSS or quader('Parkett OG', W/2, BX-W/2, .02, BY-W/2, Z2-.02, Z2, PARKETT)
 EGV = [(.7, 4.7, .06, 2.30, 3), (5.55, 6.60, .03, 2.25, 1), (7.25, 8.55, .95, 2.20, 2)]
-if MODELL: EGV[2] = (8.0, 10.4, .95, 2.20, 3)
+if GROSS: EGV[2] = (8.0, 10.4, .95, 2.20, 3)
 OGV = [(.8, 2.9, Z2+.55, Z2+2.1, 2), (3.7, 4.7, Z2+.55, Z2+2.1, 1), (5.9, 8.3, Z2+.55, Z2+2.1, 3)]
-if MODELL: OGV[2:] = [(5.65, 6.75, Z2+.55, Z2+2.1, 1), (8.0, 10.5, Z2+.55, Z2+2.1, 3)]
+if GROSS: OGV[2:] = [(5.65, 6.75, Z2+.55, Z2+2.1, 1), (8.0, 10.5, Z2+.55, Z2+2.1, 3)]
 if not DREH:
     wand('Vorn EG', 'x', 0, W, 0, BX, -.03, Z2-.13, EGV, VF, VI, VR, VG, -1); wand('Vorn OG', 'x', 0, W, 0, BX, Z2-.13, Z2+H, OGV, VF, VI, VR, VG, -1)
     vor_tuer = set(sc.objects); quader('Türblatt', 5.60, 6.55, .10, .16, .05, 2.20, VL); rohr('Griff', (6.42, .04, .8), (6.42, .04, 1.5), .014, VM); TUER = set(sc.objects)-vor_tuer
@@ -100,7 +101,7 @@ for z, wl, wr, mL, mR in ((0, [(1.6, 3.6, .9, 2.15, 2)], [(1.2, 2.6, .95, 2.15, 
     if DREH: wl, wr = [], []
     z0 = z-.03 if z == 0 else z-.27
     wand('Links', 'y', 0, W, W-.002, BY-W+.002, z0, z+h, wl, FASS, mL, RAHMEN, GLAS, -1); wand('Rechts', 'y', BX-W, W, W-.002, BY-W+.002, z0, z+h, wr, FASS, mR, RAHMEN, GLAS, 1); wand('Hinten', 'x', BY-W, W, 0, BX, z0, z+h, [], FASS, WEISS, RAHMEN, GLAS, 1)
-    if MODELL and z:   # Obergeschoss: Flur mit Türen zu Schlafzimmer, Büro und Bad
+    if GROSS and z:   # Obergeschoss: Flur mit Türen zu Schlafzimmer, Büro und Bad
         o_ = z+h-.005; st = z+2.05
         for x0, x1, y0, y1, c_ in ((5.12, 5.24, .24, 4.70, z), (5.12, 5.24, 5.56, BY-W, z), (5.12, 5.24, 4.70, 5.56, st), (7.10, 7.20, .24, 2.35, z), (7.10, 7.20, 3.21, 4.56, z), (7.10, 7.20, 5.42, BY-W, z), (7.10, 7.20, 2.35, 3.21, st), (7.10, 7.20, 4.56, 5.42, st), (7.20, BX-W, 3.40, 3.50, z)): quader('Trennwand', x0, x1, y0, y1, c_, o_, WEISS)
         for x0, x1, y0, y1 in ((5.12, 5.24, 4.70, 5.56), (7.10, 7.20, 2.35, 3.21), (7.10, 7.20, 4.56, 5.42)):
@@ -122,7 +123,7 @@ def dach():
     # Solarmodule auf der vorderen Dachfläche
     w = math.atan2(zf-zt, ym); L = math.hypot(ym+ut, st*(ym+ut)); e = bpy.data.objects.new('PV', None); sc.collection.objects.link(e); e.location = (0, y0, z_+d); e.rotation_euler = (w, 0, 0)
     def auf(n, x0, x1, s0, s1, h0, h1, m, f=0): o = quader(n, x0, x1, s0, s1, h0, h1, m, fase=f); o.parent = e
-    mw, mh = 1.72, 1.06; n = 6 if MODELL else 5; xv = .58 if MODELL else .18
+    mw, mh = 1.72, 1.06; n = 6 if GROSS else 5; xv = .58 if GROSS else .18
     for i in range(n):
         for j in range(3):
             x = xv+i*(mw+.02); s = .33+j*(mh+.02); auf('Modulrahmen', x, x+mw, s, s+mh, .06, .095, PVR, .004); auf('Modul', x+.022, x+mw-.022, s+.022, s+mh-.022, .07, .098, PV)
@@ -132,7 +133,7 @@ def dach():
     quader('Kamin', 6.6, 7.2, 3.5, 4.1, zf-.7, zf+.75, FASS); quader('Kaminhut', 6.53, 7.27, 3.43, 4.17, zf+.75, zf+.82, DUNKEL)
 if not DREH: dach()
 # ---- Lampen ----
-TX = 1.75 if MODELL else 0   # Esstisch weicht der Treppe
+TX = 1.75 if GROSS else 0   # Esstisch weicht der Treppe
 LAMPEN = {}
 def strahler(m, st): LAMPEN.setdefault(m[0], []).append((m[1], st))
 def leuchtkoerper(name, grp, farbe=(1, .66, .36), st=4.0):
@@ -161,7 +162,7 @@ def geraet(name, x, y, z, gr=(.07, .03, .07)): quader(name, x-gr[0]/2, x+gr[0]/2
 yb = BY-W
 # Wohnen
 polster('Teppich', 1.1, 4.4, 2.0, 4.6, .012, .035, TEPP, .008)
-if not MODELL:
+if not GROSS:
     polster('Sofasitz', 1.3, 4.1, 4.55, 5.55, .14, .44, SOFA); polster('Lehne', 1.3, 4.1, 5.38, 5.68, .32, .88, SOFA, .07); polster('Arm', 1.10, 1.36, 4.55, 5.64, .14, .64, SOFA, .06); polster('Arm', 4.04, 4.30, 4.55, 5.64, .14, .64, SOFA, .06)
     polster('Kissen', 1.5, 1.95, 5.14, 5.34, .44, .82, BETT, .07); polster('Kissen', 3.45, 3.90, 5.14, 5.34, .44, .82, SENF, .07)
 else:   # Im Modell schaut das Sofa zum Sideboard: Dort fährt der Fernseher heraus (bewegt von website/haus3d.js)
@@ -169,13 +170,13 @@ else:   # Im Modell schaut das Sofa zum Sideboard: Dort fährt der Fernseher her
     polster('Kissen', 4.31, 4.51, 2.14, 2.59, .44, .82, BETT, .07); polster('Kissen', 4.31, 4.51, 4.05, 4.50, .44, .82, SENF, .07)
 rohr('Tischplatte', (2.7, 3.35, .36), (2.7, 3.35, .40), .55, EICHE); rohr('Tischfuss', (2.7, 3.35, .02), (2.7, 3.35, .36), .05, DUNKEL); rohr('Tischteller', (2.7, 3.35, .03), (2.7, 3.35, .05), .30, DUNKEL)
 quader('Buch', 2.5, 2.78, 3.25, 3.44, .40, .43, SENF, fase=.003); rohr('Tasse', (2.95, 3.5, .40), (2.95, 3.5, .49), .04, LACK)
-SB = .88 if MODELL else .62   # Oberkante Sideboard
-quader('Sideboard', .28, .72, 1.9, 4.9, .06 if MODELL else .18, SB, EICHE, fase=.008)
-if MODELL: [quader('Fuge', .715, .7235, 1.9+k*.75-.003, 1.9+k*.75+.003, .08, .84, DUNKEL) for k in range(1, 4)]; quader('Liftschlitz', .47, .62, 2.66, 4.14, SB-.01, SB+.002, DUNKEL)
+SB = .88 if GROSS else .62   # Oberkante Sideboard
+quader('Sideboard', .28, .72, 1.9, 4.9, .06 if GROSS else .18, SB, EICHE, fase=.008)
+if GROSS: [quader('Fuge', .715, .7235, 1.9+k*.75-.003, 1.9+k*.75+.003, .08, .84, DUNKEL) for k in range(1, 4)]; quader('Liftschlitz', .47, .62, 2.66, 4.14, SB-.01, SB+.002, DUNKEL)
 if not DREH: quader('Bild', 1.9, 3.5, yb-.04, yb, 1.25, 2.1, DUNKEL, fase=.004); quader('Bildfläche', 1.94, 3.46, yb-.046, yb-.03, 1.29, 2.06, BETT); quader('Bildform', 2.15, 2.75, yb-.05, yb-.04, 1.42, 1.9, SOFA); quader('Bildform', 2.6, 3.2, yb-.053, yb-.045, 1.36, 1.7, SENF)
 stehlampe(4.72, 4.9, .012, 1.5, 'wohnen', 60); pflanze(.62, 5.35, .012, 1.3, 5); licht(flaeche('Decke Wohnen', (2.7, 3.0, H-.03), (2.7, 3.0, 0), (2.4, 1.6), 55, WARM, 'wohnen'), 'wohnen')
 stehlampe(.5, 2.15, SB, .22, 'wohnen', 12, .6)
-geraet('zentrale', .50, 4.55 if MODELL else 4.0, SB+.03, (.15, .15, .05)); 
+geraet('zentrale', .50, 4.55 if GROSS else 4.0, SB+.03, (.15, .15, .05)); 
 # Küche und Essen
 quader('Küchenzeile', 5.55+KX, 8.7+KX, 5.10, yb, .012, .88, LACK, fase=.006); quader('Arbeitsplatte', 5.5+KX, 8.74+KX, 5.06, yb, .88, .92, EICHE, fase=.004)
 if not DREH: quader('Oberschrank', 5.55+KX, 8.0+KX, 5.38, yb, 1.45, 2.15, LACK, fase=.006)
@@ -190,7 +191,7 @@ for x in (6.55+TX, 7.1+TX, 7.65+TX):
 if not DREH: [pendel(x, 2.97, 1.55, H, 'kueche', 22) for x in (6.6+TX, 7.6+TX)]
 else: licht(punktlicht('Birne', (7.1, 2.97, 1.6), 40, WARM, 'kueche', .08), 'kueche')
 licht(flaeche('Decke Küche', (7.0+KX, 3.4, H-.03), (7+KX, 3.4, 0), (1.6+KX, 1.6), 28+10*KX, WARM, 'kueche'), 'kueche')
-PZ = .85 if DREH else 1.45; PX = 5.105 if MODELL else 5.27; geraet('panel', PX, 3.4, PZ, (.03, .34, .24)); quader('Panelbild', *((5.083, 5.089) if MODELL else (5.285, 5.292)), 3.25, 3.55, PZ-.1, PZ+.1, BILD); rohr('Schale', (7.1+TX, 2.95, .765), (7.1+TX, 2.95, .82), .16, LACK)
+PZ = .85 if DREH else 1.45; PX = 5.105 if GROSS else 5.27; geraet('panel', PX, 3.4, PZ, (.03, .34, .24)); quader('Panelbild', *((5.083, 5.089) if GROSS else (5.285, 5.292)), 3.25, 3.55, PZ-.1, PZ+.1, BILD); rohr('Schale', (7.1+TX, 2.95, .765), (7.1+TX, 2.95, .82), .16, LACK)
 if not DREH:
     # Schlafen
     z = Z2; polster('Teppich', 1.2, 4.0, 1.7, 3.9, z, z+.02, TEPP, .008); quader('Bettrahmen', 1.7, 3.6, 3.2, 5.55, z+.10, z+.30, EICHE, fase=.012); quader('Kopfteil', 1.5, 3.8, 5.58, 5.70, z+.10, z+1.1, EICHE, fase=.012)
@@ -199,17 +200,17 @@ if not DREH:
     licht(flaeche('Decke Schlafen', (2.6, 3.0, z+H-.03), (2.6, 3, z), (2.4, 1.6), 42, WARM, 'schlafen'), 'schlafen'); quader('Kommode', .28, .72, 4.2, 5.4, z+.1, z+.8, LACK, fase=.006)
     geraet('klima', 5.10, 3.4, z+1.45, (.03, .09, .09)); geraet('fenster', .30, 2.9, z+2.16, (.04, .14, .05))
     # Büro
-    OX, OY = (2.2, -2.36) if MODELL else (0, 0)
+    OX, OY = (2.2, -2.36) if GROSS else (0, 0)
     quader('Pult', 6.2+OX, 8.1+OX, 4.95+OY, 5.70+OY, z+.71, z+.75, EICHE, fase=.006); [quader('Pultbein', x+OX-.02, x+OX+.02, y+OY-.02, y+OY+.02, z, z+.71, DUNKEL) for x in (6.27, 8.03) for y in (5.0, 5.65)]
     quader('Monitor', 6.75+OX, 7.55+OX, 5.42+OY, 5.45+OY, z+.95, z+1.42, DUNKEL, fase=.004); quader('Monitorbild', 6.77+OX, 7.53+OX, 5.414+OY, 5.42+OY, z+.97, z+1.40, BILD); rohr('Monitorfuss', (7.15+OX, 5.46+OY, z+.75), (7.15+OX, 5.46+OY, z+1.0), .02, DUNKEL)
     polster('Stuhl', 6.9+OX, 7.4+OX, 4.25+OY, 4.75+OY, z+.44, z+.52, SOFA, .03); polster('Lehne', 6.92+OX, 7.38+OX, 4.18+OY, 4.24+OY, z+.55, z+1.05, SOFA, .02); rohr('Säule', (7.15+OX, 4.5+OY, z+.05), (7.15+OX, 4.5+OY, z+.45), .03, METALL); rohr('Fuss', (7.15+OX, 4.5+OY, z), (7.15+OX, 4.5+OY, z+.05), .26, DUNKEL)
-    RX, RY = (1.95, -3.25) if MODELL else (0, 0); zz = random.Random(4); quader('Regal', 5.30+RX, 5.62+RX, 3.6+RY, 5.5+RY, z, z+.03, EICHE)
+    RX, RY = (1.95, -3.25) if GROSS else (0, 0); zz = random.Random(4); quader('Regal', 5.30+RX, 5.62+RX, 3.6+RY, 5.5+RY, z, z+.03, EICHE)
     for h_ in (.4, .8, 1.2, 1.6, 2.0): quader('Regal', 5.26+RX, 5.58+RX, 3.6+RY, 5.5+RY, z+h_, z+h_+.03, EICHE)
     for h_ in (.03, .43, .83, 1.23, 1.63):
         y = 3.65+RY
         while y < 5.35+RY: w_ = zz.uniform(.03, .07); (zz.random() < .82) and quader('Buch', 5.32+RX, 5.32+RX+zz.uniform(.18, .25), y, y+w_, z+h_, z+h_+zz.uniform(.2, .31), zz.choice([STOFF, SENF, SOFA, BETT, BLAU, LEHM])); y += w_+.004
-    stehlampe(*((11.0, .62) if MODELL else (8.35, 5.0)), z, 1.5, 'buero', 38); licht(flaeche('Decke Büro', (7.0+OX, 3.0 if not OX else 1.8, z+H-.03), (7+OX, 3 if not OX else 1.8, z), (2, 1.6), 30, WARM, 'buero'), 'buero'); pflanze(*((11.0, 3.08) if MODELL else (8.35, 2.0)), z, 1.0, 9); geraet('stecker', *((8.2, 3.37) if MODELL else (6.2, yb-.03)), z+.3, (.08, .06, .08))
-if MODELL:
+    stehlampe(*((11.0, .62) if GROSS else (8.35, 5.0)), z, 1.5, 'buero', 38); licht(flaeche('Decke Büro', (7.0+OX, 3.0 if not OX else 1.8, z+H-.03), (7+OX, 3 if not OX else 1.8, z), (2, 1.6), 30, WARM, 'buero'), 'buero'); pflanze(*((11.0, 3.08) if GROSS else (8.35, 2.0)), z, 1.0, 9); geraet('stecker', *((8.2, 3.37) if GROSS else (6.2, yb-.03)), z+.3, (.08, .06, .08))
+if GROSS:
     # Decke mit Treppenloch, Treppe, Geländer
     tx0, tx1, ty0, ty1 = 5.30, 6.12, 1.95, 4.62
     for n_, z0, z1, m_, e in (('Decke EG', H, Z2-.02, KANTE, .005), ('Parkett OG', Z2-.02, Z2, PARKETT, W/2)):
@@ -247,7 +248,7 @@ if MODELL:
     quader('Bank', 10.92, 11.30, 1.0, 3.0, .08, .44, EICHE, fase=.01); polster('Kissen', 10.94, 11.28, 1.05, 2.95, .44, .50, STOFF, .02); pflanze(11.0, .62, .012, 1.1, 23); polster('Teppich', 7.4, 10.3, 2.0, 4.0, .012, .028, TEPP, .008)
     # Vorhänge
     def vorhang(x0, x1, z0, z1):
-        n = 40; v = [(x0+(x1-x0)*k/n, W+.09+.035*math.sin(k*1.3), z) for z in (z0, z1) for k in range(n+1)]; me = bpy.data.meshes.new('Vorhang'); me.from_pydata(v, [], [(k, k+1, n+2+k, n+1+k) for k in range(n)]); me.materials.append(BETT); o = bpy.data.objects.new('Vorhang', me); sc.collection.objects.link(o); [setattr(p, 'use_smooth', True) for p in me.polygons]
+        n = 40; v = [(x0+(x1-x0)*k/n, W+.09+.035*math.sin(k*1.3), z) for z in (z0, z1) for k in range(n+1)]; me = bpy.data.meshes.new('Vorhang'); me.from_pydata(v, [], [(k, k+1, n+2+k, n+1+k) for k in range(n)]); me.materials.append(BETT if MODELL else VB); o = bpy.data.objects.new('Vorhang', me); sc.collection.objects.link(o); [setattr(p, 'use_smooth', True) for p in me.polygons]
     vorhang(.32, .72, .03, 2.42); vorhang(4.66, 5.05, .03, 2.42); vorhang(.5, .85, Z2+.03, Z2+2.35); vorhang(2.88, 3.2, Z2+.03, Z2+2.35)
 # ---- Garten ----
 def baum(x, y, h, r, s, m=LAUB):
@@ -266,8 +267,23 @@ quader('Liege', 2.3, 3.0, -2.3, -.6, .22, .27, EICHE, fase=.01); polster('Auflag
 quader('Wärmepumpe', 9.35+EX, 9.85+EX, 2.6, 3.7, .0, 1.0, LACK, fase=.03); quader('Gitter', 9.84+EX, 9.865+EX, 2.7, 3.45, .12, .88, DUNKEL, fase=.02)
 for x, y in ((5.2, -3.4), (5.2, -1.9), (7.0, -2.65)):
     rohr('Poller', (x, y, -.03), (x, y, .42), .035, DUNKEL); rohr('Pollerlicht', (x, y, .42), (x, y, .47), .034, leuchtkoerper('Poller', 'aussen', st=14)); rohr('Pollerdeckel', (x, y, .47), (x, y, .50), .045, DUNKEL); licht(punktlicht('Pollerlampe', (x, y, .56), 9, WARM, 'aussen', .05), 'aussen')
-if not DREH: quader('Vordachlicht', 5.7, 6.5, -.6, -.5, 2.352, 2.362, leuchtkoerper('Vordach', 'aussen', st=9)); licht(flaeche('Eingang', (6.1, -.55, 2.34), (6.1, -.4, 0), (.8, .1), 26, WARM, 'aussen'), 'aussen')
+def vordachlicht():   # verschwindet beim Öffnen mit der Vorderwand
+    if MODELL: return leuchtkoerper('Vordach', 'aussen', st=9)
+    m = schnittbar(leucht('Vordach', (1, .66, .36), 9)); e = next(n for n in m.node_tree.nodes if n.type == 'EMISSION' and abs(n.inputs[1].default_value-9) < .01); LAMPEN.setdefault('aussen', []).append((e.inputs[1], 9)); return m
+if not DREH: quader('Vordachlicht', 5.7, 6.5, -.6, -.5, 2.352, 2.362, vordachlicht()); licht(flaeche('Eingang', (6.1, -.55, 2.34), (6.1, -.4, 0), (.8, .1), 26, WARM, 'aussen'), 'aussen')
 if not DREH: quader('Wandlampe', -0.0+4.86, 4.98, -.10, -.03, 1.75, 2.0, VD, fase=.01); licht(punktlicht('Wandlampe', (4.92, -.16, 1.70), 12, WARM, 'aussen', .04), 'aussen')
+if GROSS and not MODELL:   # Im steuerbaren Haus zeichnet das der Browser selbst (haus3d.js)
+    led = leuchtkoerper('Treppen-LED', 'treppe', st=16)
+    for k in range(14): quader('Treppen-LED', tx0+.05, tx1-.05, 1.28+k*.24+.006, 1.28+k*.24+.022, .2*k+.143, .2*k+.156, led)
+    quader('Fernseher', .49, .56, 2.70, 4.10, SB+.02, SB+.84, DUNKEL, fase=.006)
+    m_ = bpy.data.materials.new('TV-Bild'); m_.use_nodes = True; nt_ = m_.node_tree; nt_.nodes.clear(); o_ = nd(nt_, 'ShaderNodeOutputMaterial'); e_ = nd(nt_, 'ShaderNodeEmission'); g_ = nd(nt_, 'ShaderNodeNewGeometry'); x_ = nd(nt_, 'ShaderNodeSeparateXYZ'); f_ = nd(nt_, 'ShaderNodeValToRGB')
+    nt_.links.new(g_.outputs['Position'], x_.inputs[0]); nt_.links.new(math_(nt_, 'DIVIDE', math_(nt_, 'SUBTRACT', x_.outputs[2], SB+.04), .78), f_.inputs[0]); nt_.links.new(f_.outputs[0], e_.inputs[0]); nt_.links.new(e_.outputs[0], o_.inputs[0])
+    cr = f_.color_ramp; cr.elements[0].position = .24; cr.elements[0].color = (.035, .025, .10, 1); cr.elements[1].position = .26; cr.elements[1].color = (1, .36, .08, 1)
+    for p_, c_ in ((.52, (.85, .18, .16, 1)), (.76, (.22, .09, .30, 1)), (1.0, (.04, .07, .26, 1))): cr.elements.new(p_).color = c_
+    e_.inputs[1].default_value = 3.2; LAMPEN.setdefault('tv', []).append((e_.inputs[1], 3.2)); quader('TV-Bild', .560, .563, 2.72, 4.08, SB+.04, SB+.82, m_)
+    rohr('TV-Sonne', (.560, 3.55, SB+.36), (.566, 3.55, SB+.36), .085, leuchtkoerper('TV-Sonne', 'tv', (1, .80, .42), 6)); licht(flaeche('TV-Schein', (.62, 3.4, SB+.45), (2.7, 3.3, .6), (1.2, .6), 9, (1, .55, .40), 'wohnen'), 'tv')
+    quader('Trauflicht', .1, BX-.1, -.30, -.27, Z2+H-.20, Z2+H-.185, leuchtkoerper('Trauflicht', 'aussen', st=10)); licht(flaeche('Trauflicht', (BX/2, -.27, Z2+H-.22), (BX/2, -.10, 0), (BX-.6, .05), 46, WARM, 'aussen'), 'aussen')
+    for x, y in ((-1.35, 4.5), (-1.25, -.9), (10.35+EX-.5, 5.2), (8.9+EX-.4, -3.3)): rohr('Baumstrahler', (x, y, -.03), (x, y, .07), .05, DUNKEL); licht(flaeche('Baumlicht', (x, y, .10), (x*.97+.03*BX/2, y+.35, 2.4), (.12, .12), 16, WARM, 'aussen'), 'aussen')
 # ---- Umgebungslicht: Nacht und Tag ----
 if MODELL: exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'modell.py')).read()); sys.exit()
 NACHT = [flaeche('Mond', (-9, -9, 13), (4, 2, 2), (6, 6), 1500, (.40, .56, 1.0), 'grund'), flaeche('Rand', (17, 11, 9), (4.5, 3, 3), (5, 5), 1500, (.55, .62, .95), 'grund'), flaeche('Vorn', (12, -14, 5), (5, 0, 2), (7, 4), 260, (.50, .60, .95), 'grund')]
@@ -295,8 +311,8 @@ def zeit(tag):
 def schnitt(z):
     for v in SCHNITT: v.default_value = z
 # Kamerafahrt: 0 Abend von aussen, .35 Haus offen, .65 Wohnzimmer nah, 1 Morgen
-ORT = [(0, (17.5, -20.0, 6.2)), (.36, (8.2, -21.0, 7.2)), (.66, (4.9, -9.6, 2.9)), (1, (15.0, -19.0, 12.5))]
-AUF = [(0, (4.5, 1.6, 2.75)), (.36, (4.5, 2.0, 3.0)), (.66, (3.2, 3.2, 1.35)), (1, (4.5, 1.8, 2.7))]
+ORT = [(0, (21.0, -23.7, 6.8)), (.36, (10.2, -25.1, 7.95)), (.66, (4.9, -9.6, 2.9)), (1, (18.1, -22.5, 14.2))]
+AUF = [(0, (5.8, 1.6, 2.75)), (.36, (5.8, 2.0, 3.0)), (.66, (3.2, 3.2, 1.35)), (1, (5.8, 1.8, 2.7))]
 BRE = [(0, (42,)), (.36, (39,)), (.66, (46,)), (1, (40,))]
 def fahrt(t):
     stelle(spur(ORT, t), spur(AUF, t), spur(BRE, t)[0]); schnitt(9 if t < .06 else 5.6-5.65*gl(.06, .34, t) if t < .76 else -.05+5.65*gl(.76, .95, t) if t < .955 else 9)
@@ -304,7 +320,20 @@ def fahrt(t):
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x = breite; r.resolution_y = breite*3//4; r.film_transparent = True; r.use_persistent_data = True
 c = sc.cycles; c.device = 'CPU'; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.max_bounces = 6; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transparent_max_bounces = 12; c.sample_clamp_indirect = 4; c.caustics_reflective = c.caustics_refractive = False; c.use_light_tree = True; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; im = r.image_settings; im.file_format = 'PNG'; im.color_mode = 'RGBA'
-N = 119
+HALT = [0, 66, 126, 192]; T_ = [0, .36, .66, 1]; N = 193; NA = 165   # 60 Bilder pro Sekunde; an jedem Halt steht die Kamera. NA: Auftakt beim Öffnen der Seite
+def zeitpunkt(i):
+    for a, b, u, v in zip(HALT, HALT[1:], T_, T_[1:]):
+        if i <= b: return u+(v-u)*max(0, i-a)/(b-a)
+    return 1
+def auftakt(i):   # Das Haus dreht ins Bild und endet genau auf Bild 0 der Fahrt, die Lichter gehen nacheinander an
+    u = min(1, max(0, i/(NA-1))); k = gl(0, 1, u**.72); w = math.radians(-88*(1-k)); g = 1+.42*(1-k); a = Vector(AUF[0][1]); d = Vector(ORT[0][1])-a
+    stelle(a+Vector(((d.x*math.cos(w)-d.y*math.sin(w))*g, (d.x*math.sin(w)+d.y*math.cos(w))*g, d.z+9*(1-k))), a, BRE[0][1][0]); schnitt(9); zeit(0); sc.view_settings.exposure = .55
+    schalte({n: gl(t, t+.10, u) for n, t in (('aussen', .10), ('wohnen', .22), ('tv', .28), ('kueche', .36), ('treppe', .46), ('buero', .52), ('schlafen', .64))})
+r.use_motion_blur = True; r.motion_blur_shutter = .5
+def bewegt(f, i, pose=lambda x: x):   # Kamera kurz vor und nach dem Bild setzen: daraus rechnet Blender die Bewegungsunschärfe
+    ko.animation_data_clear(); sc.frame_set(1000)
+    for d in (-.5, .5): f(pose(i+d)); ko.keyframe_insert('location', frame=1000+d); ko.keyframe_insert('rotation_euler', frame=1000+d)
+    f(pose(i)); sc.frame_set(1000)
 def bild(name): r.filepath = os.path.join(ziel, name+'.png'); t0 = time.time(); bpy.ops.render.render(write_still=True); print('ZEIT', name, round(time.time()-t0, 1), flush=True)
 def liste():
     if len(sys.argv) < 6: return range(72 if DREH else N)
@@ -312,12 +341,16 @@ def liste():
 if modus == 'fahrt':
     anker = {}
     for i in range(N):
-        fahrt(i/(N-1)); bpy.context.view_layer.update(); anker[i] = {k: (lambda v: [round(v.x, 4), round(1-v.y, 4)])(wcv(sc, ko, Vector(p))) for k, p in G.items()}
+        fahrt(zeitpunkt(i)); bpy.context.view_layer.update(); anker[i] = {k: (lambda v: [round(v.x, 4), round(1-v.y, 4)])(wcv(sc, ko, Vector(p))) for k, p in G.items()}
     json.dump(anker, open(os.path.join(ziel, 'anker.json'), 'w'))
-    for i in liste(): fahrt(i/(N-1)); bild(f'{i:03d}')
-elif modus == 'licht':   # 5. Angabe: Bildnummer der Fahrt (0 = Abend von aussen, 78 = Wohnzimmer)
-    fahrt((int(sys.argv[5]) if len(sys.argv) > 5 else 0)/(N-1)); gr = ['wohnen', 'kueche', 'schlafen', 'buero', 'aussen']
-    for name in ['aus']+gr: schalte({k: 1.0 if k == name else 0.0 for k in LAMPEN}); bild(name)
+    for i in liste(): bewegt(fahrt, i, zeitpunkt); bild(f'{i:03d}')
+elif modus == 'auftakt':
+    for i in (range(NA) if len(sys.argv) < 6 else liste()): bewegt(auftakt, i); bild(f'{i:03d}')
+elif modus == 'licht':   # 5. Angabe: Bildnummer der Fahrt (0 = Abend von aussen, 126 = Wohnzimmer)
+    b_ = int(sys.argv[5]) if len(sys.argv) > 5 else 0; r.use_motion_blur = False; fahrt(zeitpunkt(b_))
+    gr = {'aus': (), 'wohnen': ('wohnen', 'tv'), 'kueche': ('kueche',), 'schlafen': ('schlafen',), 'buero': ('buero', 'treppe'), 'aussen': ('aussen',)}
+    if b_: gr['wohnen'] = ('wohnen',); gr['tv'] = ('tv',)
+    for name, an in gr.items(): schalte({k: 1.0 if k in an else 0.0 for k in LAMPEN}); bild(name)
 elif modus == 'dreh':
     r.resolution_y = breite*3//4; schalte({}); zeit(0.55); sc.view_settings.exposure = .25; n = 72
     for i in liste():
