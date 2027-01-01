@@ -11,7 +11,9 @@ python3 haus.py fahrt 1600 12 aus/fahrt 7-12,54-59,73-78,120-132,180-185  # davo
 python3 haus.py fahrt 1280 12 aus/fahrt 13-53,79-119,133-179             # in voller Fahrt sieht man den Unterschied nicht
 python3 haus.py fahrt 2560 64 aus/halt 0,66,126,192      # die vier Standbilder, doppelt so gross wie die Filme in voller Fahrt (Bild 126 allein: eine Viertelstunde)
 python3 haus.py licht 2560 48 aus/licht
-python3 haus.py licht 2048 24 aus/licht78 126 aus,wohnen,schlafen,tv    # dieselben Lichtgruppen beim Halt im Wohnzimmer
+python3 haus.py licht 2048 24 aus/licht78 126 aus                       # dieselben Lichtgruppen beim Halt im Wohnzimmer: das Bild ohne Innenlicht am genausten,
+python3 haus.py licht 2048 16 aus/licht78 126 tv                        # der Fernseher (in der Szene «Film» voll zu sehen),
+python3 haus.py licht 2048 12 aus/licht78 126 wohnen,schlafen           # die Lampen, die die Szenen nur zu einem Drittel zeigen,
 python3 haus.py licht 1600 8 aus/licht78 126 kueche,buero               # Küche und Büro leuchten dort nur schwach ins Bild
 python3 film.py aus ../website/bilder/film                # Filme und Standbilder, Hoch- und Querformat (ffmpeg). Die Bilder dürfen verschieden gross gerechnet sein
 
