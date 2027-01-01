@@ -79,6 +79,9 @@ const cats=[
  ]},
  {id:'sensoren',name:'Zigbee und Sensoren',items:[
   {n:'Sonoff Zigbee-Stick und Sensoren',d:'Günstiger Einstieg in Zigbee für Home Assistant: Temperatur, Türkontakte und Bewegung ohne WLAN-Last.',t:['Zigbee','Batterie'],w:[],url:'https://sonoff.tech'}
+ ]},
+ {id:'musik',name:'Musik',items:[
+  {n:'Sonos Era 100',d:'Kompakter WLAN-Lautsprecher für Spotify, Apple Music und Internetradio. Home Assistant findet ihn von selbst im Netzwerk und steuert Lautstärke, Wiedergabe und Gruppen direkt vom Dashboard aus.',t:['WLAN','Home Assistant'],w:[],url:'https://www.sonos.com'}
  ]}
 ];
 document.getElementById('list').innerHTML=cats.map(c=>`<div class="cat"><h3 class="ch">${c.name}</h3><div class="grid">${c.items.map(i=>`<article class="card"><h4>${i.n}</h4><p>${i.d}</p><div class="tags">${i.t.map(x=>`<span class="tag">${x}</span>`).join('')}${i.w.map(x=>`<span class="tag w">${x}</span>`).join('')}</div><a class="btn" href="${i.url}" target="_blank" rel="noopener sponsored">Ansehen <span aria-hidden="true">→</span></a></article>`).join('')}</div></div>`).join('');
