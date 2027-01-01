@@ -121,8 +121,8 @@ const GROUPS = [
       { id: 'gu53w', k: 'Warm bis kalt', n: 'Spot GU5.3 (warm bis kalt)', p: 45 },
       { id: 'gu53c', k: 'Mit Farbe', n: 'Spot GU5.3 (mit Farbe)', p: 65 } ] },
     { id: 'cob', cat: 'Licht', bild: 'bilder/cob-streifen.webp', n: 'COB-LED-Streifen nach Mass', d: 'Von BTF-Lighting: durchgehende Lichtlinie ohne sichtbare Punkte und mit guter Farbwiedergabe (Ra über 90), für Möbel, Küche, Decke oder Treppe. Sie wählen die Länge in Metern. Pro Streifen braucht es ein Set aus Netzteil und Zigbee-Steuerung, das für bis zu 5 Meter reicht; wir rechnen es automatisch dazu. Preis ohne Aluprofil.', ok: s => has('zigbee'), v: [
-      { id: 'cobw', k: 'Warm bis kalt', n: 'COB-LED-Streifen (warm bis kalt)', p: 25, m: true },
-      { id: 'cobc', k: 'Mit Farbe und Weiss', n: 'COB-LED-Streifen (mit Farbe und Weiss)', p: 35, m: true },
+      { id: 'cobw', k: 'Warm bis kalt', n: 'COB-LED-Streifen (warm bis kalt)', p: 15, m: true },
+      { id: 'cobc', k: 'Mit Farbe und Weiss', n: 'COB-LED-Streifen (mit Farbe und Weiss)', p: 15, m: true },
       { id: 'cobset', k: 'Netzteil und Steuerung', n: 'Netzteil und Steuerung für LED-Streifen', p: 90, min: s => Math.ceil((s.qty.cobw || 0) / 5) + Math.ceil((s.qty.cobc || 0) / 5) } ] },
     { id: 'plug', cat: 'Schalten und Strom messen', art: 'plug', n: 'Zwischenstecker mit Strommessung', d: 'Kommt zwischen Steckdose und Gerät. Schaltet das Gerät ein und aus und zeigt, wie viel Strom es braucht. Mit Schweizer Stecker, ohne Installation.', p: 45 },
     { id: 'aktor', elektro: true, cat: 'Schalten und Strom messen', art: 'relay', n: 'Unterputz-Schalter', d: 'Kleines Modul hinter dem bestehenden Lichtschalter. Ihre Schalter bleiben, werden aber smart. Einbau durch unseren Elektroinstallateur.', p: 40 },
@@ -256,7 +256,7 @@ function render(scrollTo) {
   $('khints').innerHTML = fixes.map((h, i) => `<div class="khint">${h.t}${h.fix ? `<button type="button" class="kfix" data-fix="${i}">${h.fix}</button>` : ''}</div>`).join('');
   $('ksend').disabled = !state.speicher;
   if (active && $(active)) $(active).focus({ preventScroll: true });
-  if (scrollTo && fresh.length && shown.size > 1) $('kb-' + fresh[0]).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  if (scrollTo && fresh.length && shown.size > 1) $('kb-' + fresh[0]).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });   // oben anfangen: Schritt 7 ist viel höher als der Bildschirm
 }
 function summary() {
   let sum = 0;

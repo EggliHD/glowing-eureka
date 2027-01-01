@@ -8,7 +8,7 @@ sceneoZeig();
 /* Navigation: hell, sobald der dunkle Kopfbereich vorbei ist */
 const leiste = document.querySelector('.leiste .glas'), kopf = document.querySelector('header.hero, .buehne');
 if (leiste && kopf && !kopf.matches('.buehne')) {
-  const f = () => leiste.classList.toggle('hell', kopf.getBoundingClientRect().bottom < 50);
+  const f = () => { leiste.classList.toggle('hell', kopf.getBoundingClientRect().bottom < 50); leiste.classList.toggle('dicht', scrollY > 24); };   // dicht: Der Titel läuft unter dem Glas durch und darf das Logo nicht stören
   addEventListener('scroll', f, { passive: true }); f();
 }
 /* Menü schliessen, wenn ein Punkt gewählt oder daneben getippt wird */
