@@ -3,12 +3,13 @@
 Gerechnet mit Blender (`pip install bpy numpy pillow`, getestet mit 5.3.1), ohne gekaufte Bilder.
 
 ```
-# Bühne: Kamerafahrt und schaltbare Lampen
-python3 haus.py licht 1280 48 aus/licht
-python3 haus.py fahrt 1280 14 aus/fahrt                  # 119 Bilder, 000 bis 118
-python3 film.py aus/fahrt aus/licht ../website/bilder/film   # Filme vorwärts und rückwärts, Hoch- und Querformat (ffmpeg)
-python3 haus.py licht 1280 24 aus/licht78 78               # dieselben Lichtgruppen beim Halt im Wohnzimmer (Bild 78)
-python3 film.py aus/fahrt aus/licht ../website/bilder/film szene aus/licht78   # Schichten für die Lichtszenen (film/*-s2-*.webp)
+# Bühne: Auftakt, Kamerafahrt und schaltbare Lampen (zusammen gut eine Stunde auf 4 Kernen)
+python3 haus.py auftakt 1280 12 aus/auftakt               # 165 Bilder: Haus dreht ins Bild, Lichter gehen an
+python3 haus.py fahrt 1280 12 aus/fahrt                  # 193 Bilder, 60 pro Sekunde, mit Bewegungsunschärfe
+python3 haus.py fahrt 1600 32 aus/halt 0,66,126,192      # die vier Standbilder, schärfer
+python3 haus.py licht 1600 36 aus/licht
+python3 haus.py licht 1600 20 aus/licht78 126             # dieselben Lichtgruppen beim Halt im Wohnzimmer
+python3 film.py aus ../website/bilder/film                # Filme und Standbilder, Hoch- und Querformat (ffmpeg)
 
 # Haus zum Steuern (WebGL, website/haus3d.js)
 python3 haus.py modell 1536 24 aus/modell                # Netz und Lichtkarten, rund 30 Minuten
@@ -22,12 +23,14 @@ AUS=1 python3 geraete.py licht 1000 48 aus/licht-aus    # dieselbe Lampe ausgesc
 ```
 
 - Ein Wisch löst genau einen Film aus (rund eine Sekunde). Verweigert das Handy das Abspielen, etwa im Stromsparmodus, blendet `start.js` zum nächsten Standbild über.
+- Beim Öffnen läuft `film/*-auftakt.mp4` (2.75 Sekunden), bis dahin steht `*-start.webp`. Danach übernehmen die schaltbaren Lampen, ihre Knöpfe erscheinen erst dann. Wer zurückkommt, schon scrollt oder weniger Bewegung wünscht, sieht ihn nicht. Ist der Film nach drei Sekunden nicht geladen, gehen stattdessen nur die Lichter an.
+- Die Lage des Hauses im Fenster steht je Halt in `FORMAT` in `film.py`. Im Querformat muss links Platz für den Text bleiben (geprüft von 1024 bis 1920 px Breite).
 - `film/*-<lampe>.webp` enthält nur das zusätzliche Licht einer Gruppe, das auf `*-aus.webp` addiert wird.
 - `film/*-s2-*.webp`: dasselbe für den Halt im Wohnzimmer. `start.js` mischt daraus die Szenen «Film» und «Gute Nacht»; «Abend» ist das Standbild.
 - Dashboard auf einem Bildschirm: Die Tageszeiten und Automationen stehen in der Liste `TAG` in `website/haus3d.js`.
 - Lichtkarten: pro Zone (eg, og, aussen) sechs Graustufenbilder: Sonne, Himmel und vier Lampengruppen. Der Shader mischt und färbt sie, darum braucht Schalten kein neues Rechnen.
 - Treppenlicht, Fernseher auf dem Lift, Lüfter der Wärmepumpe und die Leitungen für den Stromfluss stehen nicht im gerechneten Modell. `haus3d.js` zeichnet und beleuchtet sie direkt. Verschiebt sich die Treppe oder das Sideboard in `haus.py`, müssen die Masse dort mit.
-- Das Haus fürs Dashboard (Modus `modell`, in `haus.py` unter `MODELL`) ist 11.6 m breit und hat oben Flur, Bad und Türen. Die Filme und Standbilder zeigen weiterhin das 9 m breite Haus. Räume, Lampen, Kameras und Stromleitungen in `haus3d.js` hängen an diesen Massen.
+- Alle Modi ausser `dreh` zeigen dasselbe 11.6 m breite Haus mit Flur, Bad und Türen (`GROSS` in `haus.py`). Räume, Lampen, Kameras und Stromleitungen in `haus3d.js` hängen an diesen Massen. Nach neuen Filmen die Antipp-Punkte `PUNKTE` in `start.js` mit den Werten nachführen, die `film.py` ausgibt. `bilder/wohnen.webp` ist das Standbild 126.
 - Energiewerte: Beispielhaus, gerechnet in `strom()` in `haus3d.js` aus Tageszeit und Wetter. Es sind keine Messwerte.
 - Bildschirminhalte von Tablet und Handy: `oberflaeche.html` (Bereiche `#t` und `#p` als `t.png` und `p.png` fotografieren).
 - `bausteine.py` stammt aus der Video-Pipeline (`bau3d.py`).

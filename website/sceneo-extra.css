@@ -10,19 +10,19 @@
 .kopt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .kopt:hover{border-color:var(--line)}
 .kopt:has(input:checked){border-color:var(--ink)}
-.kopt:has(input:focus-visible){outline:3px solid var(--teal);outline-offset:2px}
+.kopt:has(input:focus-visible){outline:3px solid var(--verweis);outline-offset:2px}
 .kopt b{font-weight:600;padding-right:28px}
 .kopt small{color:var(--muted);font-size:15px;line-height:1.4;flex:1}
 .kopt i{font-style:normal;font-weight:600;font-size:14px;margin-top:6px;font-variant-numeric:tabular-nums}
 .kopt::after{content:"";position:absolute;top:14px;right:14px;width:18px;height:18px;border:2px solid var(--line);border-radius:50%;background:var(--bg)}
 .kopt.multi::after{border-radius:5px}
-.kopt:has(input:checked)::after{background:var(--an);border-color:var(--an);box-shadow:inset 0 0 0 3px var(--bg)}
+.kopt:has(input:checked)::after{background:var(--aktion);border-color:var(--aktion);box-shadow:inset 0 0 0 3px var(--bg)}
 .kcams{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
 .kcams .kopt{flex:1 1 240px}
 .kstep{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:999px;padding:10px 14px}
 .kstep button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 20px Inter,system-ui,sans-serif;cursor:pointer}
 .kstep button:hover{border-color:var(--ink)}
-.kstep button:focus-visible,.kfix:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.kstep button:focus-visible,.kfix:focus-visible{outline:3px solid var(--verweis);outline-offset:2px}
 .kstep output{font:800 26px "Inter Tight",Inter,sans-serif;min-width:1.4ch;text-align:center;font-variant-numeric:tabular-nums}
 .kstep span{color:var(--muted);font-size:14px}
 .kside{background:var(--card);border-radius:32px;padding:26px;display:flex;flex-direction:column;gap:14px}
@@ -38,11 +38,10 @@
 .khint.w{color:var(--warn)}
 .kfix{display:block;margin-top:6px;background:none;border:0;padding:0;color:inherit;font:600 14px Inter,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 .kside .btn{justify-content:center}
-.kside .btn.plain{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .knote{font-size:14px;color:var(--muted);font-weight:600;margin:0}
 .kabo{margin:-6px 0 0;text-align:right;font-weight:600;font-size:15px}
 .kabo small{display:block;margin-top:2px;font-weight:400;font-size:14px;color:var(--muted)}
-.kt a{color:inherit;font-weight:600;text-underline-offset:3px}
+.kt a{font-weight:600;text-underline-offset:3px}
 .kblock .btn{margin-top:14px}
 .kblock .kstep{margin-top:10px;width:fit-content}
 .kstep button:disabled{opacity:.35;cursor:default}
@@ -56,26 +55,26 @@
 .kopt.fig .kbody{padding:18px}
 .kopt.fig b{padding-right:0}
 .kfig{display:grid;place-items:center;height:128px;background:radial-gradient(circle at 50% 40%,#39414f 0%,#1a1f28 75%)}
-.kart{display:block;height:96px;width:auto;max-width:86%;filter:drop-shadow(0 6px 14px rgb(0 0 0/.45))}
+.kart{display:block;height:96px;width:auto;max-width:86%;filter:grayscale(1) drop-shadow(0 6px 14px rgb(0 0 0/.45))}   /* Zeichnungen ohne Farbe: Farbe bleibt dem Klickbaren */
 .kopt.fig::after{background:rgb(11 14 20/.45);border-color:rgb(255 255 255/.55)}
-.kopt.fig:has(input:checked)::after{background:var(--an);border-color:#fff;box-shadow:none}
-.kopt.fig:has(input:checked) .kfig{background:radial-gradient(circle at 50% 35%,#5f5243 0%,#2a2a30 78%)}
+.kopt.fig:has(input:checked)::after{background:var(--aktion);border-color:#fff;box-shadow:none}
+.kopt.fig:has(input:checked) .kfig{background:radial-gradient(circle at 50% 35%,#31476f 0%,#1c2230 78%)}
 .kart .ka{fill:#8b95a6}
 .kart .kb{fill:#0d1016}
-.kart .kc{fill:#ffb65c}
+.kart .kc{fill:#e6e9ee}
 .kart .kd{fill:#c0c7d2}
 .kart .kg{fill:#636d7e}
 .kart .kl{fill:#fff;fill-opacity:.2;stroke:#fff;stroke-opacity:.6;stroke-width:2}
 .kart .kw{fill:#f2f7f4}
-.kart .ks{fill:none;stroke:#ffd9ab;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.kart .ks{fill:none;stroke:#e6e9ee;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 .kopt.q{cursor:default}
 .kopt.q::after{display:none}
 .kopt.q.on{border-color:var(--ink)}
-.kopt.q.on .kfig{background:radial-gradient(circle at 50% 35%,#5f5243 0%,#2a2a30 78%)}
+.kopt.q.on .kfig{background:radial-gradient(circle at 50% 35%,#31476f 0%,#1c2230 78%)}
 .kq{display:flex;align-items:center;gap:12px;margin-top:10px}
 .kq button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 20px Inter,system-ui,sans-serif;cursor:pointer}
 .kq button:hover:not(:disabled){border-color:var(--ink)}
-.kq button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.kq button:focus-visible{outline:3px solid var(--verweis);outline-offset:2px}
 .kq button:disabled{opacity:.35;cursor:default}
 .kq output{font:800 24px "Inter Tight",Inter,sans-serif;min-width:1.2ch;text-align:center;font-variant-numeric:tabular-nums}
 .kq em{font-style:normal;color:var(--muted);font-size:14px}

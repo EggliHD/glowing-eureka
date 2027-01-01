@@ -29,7 +29,7 @@
 <section class="buehne" id="start">
  <i class="rast"></i><i class="rast"></i><i class="rast"></i><i class="rast"></i>
  <div class="halt" data-halt="0">
-  <div class="film" role="img" aria-label="Haus am Abend als 3D-Modell, in den Zimmern brennt Licht"><picture><source media="(max-aspect-ratio:9/10)" srcset="bilder/film/hoch-halt0.webp"><img src="bilder/film/quer-halt0.webp" alt="" fetchpriority="high"></picture></div>
+  <div class="film" role="img" aria-label="Haus am Abend als 3D-Modell, in den Zimmern brennt Licht"><picture><source media="(prefers-reduced-motion:reduce) and (max-aspect-ratio:9/10)" srcset="bilder/film/hoch-halt0.webp"><source media="(prefers-reduced-motion:reduce)" srcset="bilder/film/quer-halt0.webp"><source media="(max-aspect-ratio:9/10)" srcset="bilder/film/hoch-start.webp"><img src="bilder/film/quer-start.webp" alt="" fetchpriority="high"></picture><noscript><picture><source media="(max-aspect-ratio:9/10)" srcset="bilder/film/hoch-halt0.webp"><img src="bilder/film/quer-halt0.webp" alt=""></picture></noscript></div>
   <div class="auftakt"><div class="wrap">
    <h1>Ihr Smart Home, eingerichtet und betreut</h1>
    <p class="lead">Wir sind Sceneo, ein Zweierteam für Home Assistant. Wir richten alles bei Ihnen ein, installieren Sensoren und Geräte und setzen neue Wünsche danach aus der Ferne um.</p>
@@ -220,7 +220,7 @@
    <div class="out">
     <h3 style="font-size:22px">Ihre Anfrage</h3>
     <textarea id="txt" readonly aria-label="Fertige Anfrage"></textarea>
-    <button class="btn" id="copy" type="button">Anfrage kopieren</button>
+    <button class="btn plain" id="copy" type="button">Anfrage kopieren</button>
     <p class="msg" id="msg" aria-live="polite"></p>
     <p class="info"><b>E-Mail:</b> <a href="mailto:info@sceneo.ch">info@sceneo.ch</a><br><b>Telefon:</b> <a href="tel:+41787939980">+41 78 793 99 80</a></p>
    </div>
