@@ -17,15 +17,18 @@ const hoehe = h => Math.sin(Math.PI * (h - 6.9) / 11.4), solar = h => 6.2 * Math
 const uhr = h => { const m = Math.round(h * 60) % 1440; return `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 const Z = { raum: null, sicht: 'haus', std: 19.7, tag: tagHell(19.7), tagIst: 0, tuer: false, zu: true, fenster: {} };
 const LICHTART = l => [.55, .47, .5, .5, .5, .5, .5, .5, .7][l.nr - 1];   // Grundstärken, damit Decke und Stehlampe zusammenpassen
-/* Ein Tag mit Automationen: Zeit, Auslöser, was passiert. L = Lampen (Nummer: Helligkeit), S = Storen je Raum, T = Zieltemperatur je Raum */
+/* Ein Tag mit Automationen: Zeit, Auslöser, was passiert. L = Lampen (Nummer: Helligkeit), S = Storen je Raum, T = Zieltemperatur je Raum,
+   F = offene Fenster als [Raum, Flügel]. Fenster öffnet nur ein Mensch von Hand, das Haus erfährt es vom Kontaktsensor. */
 const TAG = [
-  [0, 'Nacht', 'Alles ist aus und verriegelt', { alleAus: 1, S: [100, 100, 100, 100], T: [19, 19, 18, 18], zu: true }],
-  [6.5, 'Wecker', 'Storen im Schlafzimmer gehen auf, sanftes Licht', { L: { 6: 35 }, S: [100, 100, 40, 100], T: [21, 21, 19, 19] }],
+  [0, 'Nacht', 'Alles ist aus und verriegelt', { alleAus: 1, F: [], S: [100, 100, 100, 100], T: [19, 19, 18, 18], zu: true }],
+  [6.5, 'Wecker', 'Storen im Schlafzimmer auf, sanftes Licht', { L: { 6: 35 }, S: [100, 100, 40, 100], T: [21, 21, 19, 19] }],
   [7, 'Bewegung in der Küche', 'Licht an, Storen auf', { L: { 6: 0, 3: 80, 4: 70 }, S: [0, 0, 0, 0] }],
-  [8.4, 'Alle sind weg', 'Licht aus, Tür verriegelt, Heizung tiefer', { alleAus: 1, T: [19, 19, 18, 18], zu: true }],
+  [7.5, 'Jemand lüftet das Schlafzimmer', 'Fenster offen, die Heizung pausiert', { F: [[2, 0]] }],
+  [8, 'Fenster wieder zu', 'Die Heizung im Schlafzimmer läuft weiter', { F: [] }],
+  [8.5, 'Alle sind weg', 'Licht aus, Tür verriegelt, Heizung tiefer', { alleAus: 1, T: [19, 19, 18, 18], zu: true }],
   [11.3, 'Solarstrom im Überschuss', 'Der Wassererwärmer lädt mit eigenem Strom', {}],
   [12.5, 'Sonne scheint stark', 'Storen im Wohnzimmer halb zu', { S: [50, 0, 0, 0] }],
-  [16.8, 'Jemand kommt nach Hause', 'Tür geht auf, Heizung wärmer', { zu: false, tuerAuf: 1, S: [0, 0, 0, 0], T: [21.5, 21, 18.5, 20] }],
+  [16.8, 'Jemand kommt nach Hause', 'Tür entriegelt, Heizung wärmer', { zu: false, tuerAuf: 1, S: [0, 0, 0, 0], T: [21.5, 21, 18.5, 20] }],
   [17.7, 'Sonne geht unter', 'Warmes Licht geht an, auch draussen', { L: { 2: 70, 3: 80, 4: 60, 8: 60, 9: 80 } }],
   [20.2, 'Film startet', 'Licht gedimmt, Storen zu, Tür verriegelt', { L: { 2: 25, 3: 0, 4: 15, 8: 0, 9: 40 }, S: [100, 0, 0, 0], zu: true }],
   [22.5, 'Gute Nacht', 'Nur noch das Nachttischlicht', { alleAus: 1, L: { 6: 25 }, S: [100, 100, 100, 100], T: [19, 19, 18, 18] }]];
@@ -92,7 +95,8 @@ const holeBild = n => new Promise((ok, nein) => { const i = new Image(); i.onloa
 /* ---------- Bedienfeld ---------- */
 const SYM = {
   licht: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>', klima: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.800a4 4 0 1 0 4 0z"/><path d="M12 9v8"/>', fenster: '<rect x="4" y="3.500" width="16" height="17" rx="1.500"/><path d="M12 3.500v17M4 12h16"/>',
-  storen: '<path d="M4 4h16M5 8h14M5 12h14M5 16h14M12 16v4"/>', tuer: '<path d="M6 21V4.500A1.500 1.500 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21M3.500 21h17M14.500 12v1"/>', spiel: '<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>', pause: '<path d="M8.500 5.500v13M15.500 5.500v13" stroke-width="3"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', haus: '<path d="M4 11l8-7 8 7M6 9.500V20h12V9.500"/>', sonne: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M5.600 18.400l1.500-1.500M16.900 7.100l1.500-1.500"/>', mond: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>' };
+  storen: '<path d="M4 4h16M5 8h14M5 12h14M5 16h14M12 16v4"/>', tuer: '<path d="M6 21V4.500A1.500 1.500 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21M3.500 21h17M14.500 12v1"/>', spiel: '<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>', pause: '<path d="M8.500 5.500v13M15.500 5.500v13" stroke-width="3"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', haus: '<path d="M4 11l8-7 8 7M6 9.500V20h12V9.500"/>', sonne: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M5.600 18.400l1.500-1.500M16.900 7.100l1.500-1.500"/>', mond: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>',
+  zu: '<rect x="5" y="10.500" width="14" height="10" rx="2.200"/><path d="M8 10.500V7.800a4 4 0 0 1 8 0v2.700"/>', auf: '<rect x="5" y="10.500" width="14" height="10" rx="2.200"/><path d="M8 10.500V7.800a4 4 0 0 1 7.700-1.500"/>' };
 const sym = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${SYM[n]}</svg>`, grad = t => t.toFixed(1).replace('.', ',').replace(',', '.') + '°';
 const SZENEN = [['Abend', { 1: 0, 2: 80, 3: 70, 4: 60, 5: 0, 6: 60, 7: 0, 8: 60, 9: 80 }, 0], ['Hell', { 1: 90, 2: 90, 3: 90, 4: 90, 5: 90, 6: 90, 7: 90, 8: 90, 9: 90 }, 0], ['Film', { 1: 0, 2: 25, 3: 0, 4: 15, 5: 0, 6: 0, 7: 0, 8: 0, 9: 40 }, 100, [0]], ['Nacht', { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 25, 7: 0, 8: 0, 9: 0 }, 100], ['Aus', { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 }, 0]];
 
@@ -130,25 +134,29 @@ export async function start(host) {
    <div class="h3-feld"></div>`;
   const $ = (s, w = host) => w.querySelector(s), $$ = (s, w = host) => [...w.querySelectorAll(s)], buehne = $('.h3-buehne'), pillen = $('.h3-pillen'), feld = $('.h3-feld');
   buehne.prepend(c); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Steuerbares 3D-Modell eines Hauses. Ziehen dreht, zwei Finger zoomen.'); host.classList.add('bereit');
-  const PILLEN = [...RAEUME.map(r => ({ r, ort: r.pille, html: `<i></i>${r.kurz} <span></span>` })), { tuer: true, ort: [6.07, -.05, 1.5], html: `<i></i>Haustür <span></span>` },
+  const PILLEN = [...RAEUME.map(r => ({ r, ort: r.pille, html: `<i></i>${r.kurz} <span></span><em>${sym('fenster')}offen</em>` })), { tuer: true, ort: [6.07, -.05, 1.5], html: `${sym('zu')}${sym('auf')}Haustür <span></span>` },
     ...LAMPEN.filter(l => l.raum).map(l => ({ l, ort: { 1: [2.7, 3.0, 2.3], 2: [4.72, 4.9, 1.68], 3: [7.42, 2.97, 1.7], 4: [6.6, 5.4, 1.4], 5: [2.6, 2.4, 5.1], 6: [1.2, 5.38, 3.55], 7: [7, 3, 5.1], 8: [5.6, 5.0, 4.45] }[l.nr], html: sym('licht'), aria: l.n })),
-    ...RAEUME.flatMap(r => r.fluegel.map(w => ({ w, r, ort: w.f.achse === 'x' ? [(w.f.u + w.f.v) / 2, .1, w.f.z1 - .35] : [w.f.mitte, (w.f.u + w.f.v) / 2, w.f.z1 - .3], html: sym('fenster'), aria: w.n })))];
-  for (const p of PILLEN) { const b = p.b = document.createElement('button'); b.type = 'button'; b.className = p.l || p.w ? 'punkt' : 'pille'; b.innerHTML = p.html; if (p.aria) b.setAttribute('aria-label', p.aria); pillen.append(b);
-    b.addEventListener('click', () => { if (p.r && !p.w) waehle(p.r); else if (p.tuer) { if (Z.raum !== RAEUME[1]) { waehle(RAEUME[1]); reiter = 'tuer'; zeichneFeld(); } else tuer(); } else if (p.l) { p.l.an = !p.l.an; zeichneFeld(); } else fluegel(p.w); wach(); }); }
+    ...RAEUME.flatMap(r => r.fluegel.map(w => ({ w, r, ort: w.f.achse === 'x' ? [(w.f.u + w.f.v) / 2, .1, w.f.z1 - .35] : [w.f.mitte, (w.f.u + w.f.v) / 2, w.f.z1 - .3], html: `${sym('fenster')}offen`, aria: `${r.n}: ${w.n} offen` })))];
+  for (const p of PILLEN) { const b = p.b = document.createElement('button'); b.type = 'button'; b.className = p.l ? 'punkt' : p.w ? 'pille melder' : p.tuer ? 'pille schloss' : 'pille'; b.innerHTML = p.html; if (p.aria) b.setAttribute('aria-label', p.aria); pillen.append(b);
+    b.addEventListener('click', () => { if (p.w) fensterInfo(p.w); else if (p.r) waehle(p.r); else if (p.tuer) tuerTipp(); else { p.l.an = !p.l.an; zeichneFeld(); } wach(); }); }
 
   let reiter = 'licht';
-  const tuer = () => { if (Z.tuer) { Z.tuer = false; } else { Z.zu = false; Z.tuer = true; } zeichneFeld(); wach(); };
-  const fluegel = w => { w.auf = !w.auf; w.f.kippSoll = +w.auf; if (w.auf) melde('Fenster offen', 'Der Sensor meldet es, die Heizung im Raum pausiert.'); zeichneFeld(); wach(); };
+  // Bedienen lässt sich an der Haustür nur das Schloss. Ob sie offen steht, meldet der Türkontakt
+  const riegel = () => { Z.zu = !Z.zu; if (Z.zu) Z.tuer = false; }, tuerText = () => Z.tuer ? 'offen' : Z.zu ? 'verriegelt' : 'entriegelt';
+  const tuerTipp = () => { if (Z.raum !== RAEUME[1]) waehle(RAEUME[1]); else riegel(); reiter = 'tuer'; zeichneFeld(); wach(); };   // in der Übersicht: zur Tür gehen; dort: Schloss umstellen
+  // Fenster und Terrassentür haben nur einen Kontaktsensor: Das Dashboard zeigt, ob sie offen sind, öffnen kann es sie nicht
+  const fensterInfo = w => { reiter = 'fenster'; zeichneFeld(); melde(`${w.n}: ${w.auf ? 'offen' : 'geschlossen'}`, 'Der Kontaktsensor meldet nur offen oder zu.'); wach(); };
+  const stand = auf => `<b class="h3-stand${auf ? ' auf' : ''}">${auf ? 'offen' : 'geschlossen'}</b>`;
   const klimaText = r => r.fluegel.some(w => w.auf) ? ['Fenster offen, Heizung pausiert', 'pause'] : r.ist < r.ziel - .15 ? ['Heizt auf ' + grad(r.ziel), 'heizt'] : r.ist > r.ziel + .3 ? ['Kühlt langsam ab', ''] : ['Zieltemperatur erreicht', ''];
   const schalter = (an, name, attr) => `<button type="button" class="h3-schalter" role="switch" aria-checked="${an}" aria-label="${name}" ${attr}></button>`;
   function zeichneFeld() {
     const r = Z.raum;
     if (!r) {
-      const kachel = (attr, an, icon, n, text) => `<button type="button" class="h3-kachel" ${attr} aria-pressed="${an}">${sym(icon)}<b>${n}</b><small>${text}</small></button>`, alle = RAEUME.every(q => q.stor > 50);
-      feld.innerHTML = `<div class="h3-titel"><h3>Ganzes Haus</h3><p>${LAMPEN.filter(l => l.an).length} von ${LAMPEN.length} Lichtern an</p></div>
-       <div class="h3-raeume">${RAEUME.map((q, i) => `<button type="button" data-raum="${i}"><b>${q.kurz}</b><span>${grad(q.ist)}</span></button>`).join('')}</div>
+      const kachel = (attr, an, icon, n, text) => `<button type="button" class="h3-kachel" ${attr} aria-pressed="${an}">${sym(icon)}<b>${n}</b><small>${text}</small></button>`, alle = RAEUME.every(q => q.stor > 50), an = LAMPEN.filter(l => l.an).length, offen = RAEUME.reduce((n, q) => n + q.fluegel.filter(w => w.auf).length, 0);
+      feld.innerHTML = `<div class="h3-titel"><h3>Ganzes Haus</h3><p>${offen ? `${an} ${an === 1 ? 'Licht' : 'Lichter'} an<b>${offen} Fenster offen</b>` : `${an} von ${LAMPEN.length} Lichtern an`}</p></div>
+       <div class="h3-raeume">${RAEUME.map((q, i) => `<button type="button" data-raum="${i}"${q.fluegel.some(w => w.auf) ? ' class="kalt"' : ''}><b>${q.kurz}</b><span>${grad(q.ist)}</span></button>`).join('')}</div>
        <div class="h3-szenen">${SZENEN.map(([n], i) => `<button type="button" data-szene="${i}">${n}</button>`).join('')}</div>
-       <div class="h3-kacheln">${kachel('data-an="9"', LAMPEN[8].an, 'licht', 'Aussenlicht', LAMPEN[8].an ? 'an' : 'aus')}${kachel('data-allestoren', alle, 'storen', 'Storen', alle ? 'zu' : 'offen')}${kachel('data-riegel', Z.zu, 'tuer', 'Haustür', Z.tuer ? 'steht offen' : Z.zu ? 'verriegelt' : 'entriegelt')}</div>
+       <div class="h3-kacheln">${kachel('data-an="9"', LAMPEN[8].an, 'licht', 'Aussenlicht', LAMPEN[8].an ? 'an' : 'aus')}${kachel('data-allestoren', alle, 'storen', 'Storen', alle ? 'zu' : 'offen')}${kachel('data-riegel', Z.zu, Z.zu ? 'zu' : 'auf', 'Haustür', tuerText())}</div>
        <div class="h3-plan"><h4>Automationen an diesem Tag</h4><ol>${TAG.slice(1).map((e, i) => `<li><button type="button" data-plan="${i + 1}"${schrittNr === i + 1 ? ' aria-current="true"' : ''}><time>${uhr(e[0])}</time>${e[1]}</button></li>`).join('')}</ol></div>`;
     } else {
       const R = [['licht', 'Licht'], ['klima', 'Klima'], ['fenster', 'Fenster'], ['storen', 'Storen'], ...(r.tuer ? [['tuer', 'Tür']] : [])]; if (!R.some(x => x[0] === reiter)) reiter = 'licht';
@@ -157,31 +165,31 @@ export async function start(host) {
        <div class="h3-reiter" role="group" aria-label="Was steuern?">${R.map(([k, n]) => `<button type="button" data-reiter="${k}" aria-pressed="${k === reiter}">${sym(k)}${n}</button>`).join('')}</div>
        <div class="h3-teil" data-t="licht">${L.map(l => `<div class="h3-reihe h3-zeile"><span>${l.n}</span><input type="range" min="5" max="100" value="${l.hell}" data-hell="${l.nr}" aria-label="Helligkeit ${l.n}" style="--v:${l.an ? l.hell : 0}%">${schalter(l.an, l.n, `data-an="${l.nr}"`)}</div>`).join('')}<div class="h3-reihe h3-zeile"><span>Lichtfarbe</span><input class="warm" type="range" min="0" max="100" value="${r.warm}" data-warm aria-label="Lichtfarbe, warm bis neutral"></div></div>
        <div class="h3-teil h3-klima ${kk}" data-t="klima"><button type="button" data-grad="-.5" aria-label="Kühler">${sym('minus')}</button><p><b data-ziel>${grad(r.ziel)}</b><span data-kt>${kt}</span><small data-ist>Jetzt ${grad(r.ist)}</small></p><button type="button" data-grad=".5" aria-label="Wärmer">${sym('plus')}</button></div>
-       <div class="h3-teil" data-t="fenster">${r.fluegel.map((w, i) => `<div class="h3-reihe"><span>${w.n} <small>${w.auf ? 'offen' : 'zu'}</small></span>${schalter(w.auf, w.n + ' öffnen', `data-fluegel="${i}"`)}</div>`).join('')}<p class="h3-klein">Im Alltag meldet ein Sensor, ob ein Fenster offen ist.</p></div>
+       <div class="h3-teil" data-t="fenster">${r.fluegel.map(w => `<div class="h3-reihe"><span>${w.n}</span>${stand(w.auf)}</div>`).join('')}<p class="h3-klein">Kontaktsensoren melden, ob etwas offen steht. Dann pausiert die Heizung im Raum.</p></div>
        <div class="h3-teil" data-t="storen"><div class="h3-reihe h3-zeile"><span>Storen <small data-st>${r.stor ? r.stor + ' % zu' : 'offen'}</small></span><input type="range" min="0" max="100" value="${r.stor}" data-stor aria-label="Storen schliessen" style="--v:${r.stor}%"></div><div class="h3-szenen"><button type="button" data-storen="0">Auf</button><button type="button" data-storen="50">Halb</button><button type="button" data-storen="100">Zu</button></div></div>
-       ${r.tuer ? `<div class="h3-teil" data-t="tuer"><div class="h3-reihe"><span>Haustür <small>${Z.tuer ? 'offen' : 'zu'}</small></span>${schalter(Z.tuer, 'Haustür öffnen', 'data-tueroffen')}</div><div class="h3-reihe"><span>Schloss <small>${Z.zu ? 'verriegelt' : 'entriegelt'}</small></span>${schalter(Z.zu, 'Haustür verriegeln', 'data-riegel')}</div></div>` : ''}`;
+       ${r.tuer ? `<div class="h3-teil" data-t="tuer"><div class="h3-reihe"><span>Schloss <small>${Z.zu ? 'verriegelt' : 'entriegelt'}</small></span>${schalter(Z.zu, 'Haustür verriegeln', 'data-riegel')}</div><div class="h3-reihe"><span>Türkontakt</span>${stand(Z.tuer)}</div></div>` : ''}`;
       feld.dataset.reiter = reiter;
     }
     feld.classList.toggle('imraum', !!r); anzeige();
   }
   let massNeu = true, massArt = '', massBr = 0;   // Breite der Beschriftungen: nur neu messen, wenn sich Ansicht, Türtext oder Bühne ändern
   function anzeige() {
-    host.dataset.ansicht = Z.raum ? 'raum' : Z.sicht; { const m = host.dataset.ansicht + +Z.tuer; if (m !== massArt) { massArt = m; massNeu = true; } }
-    $('[data-uhr]').textContent = uhr(Z.std); $('[data-temp]').textContent = 'Draussen ' + grad(draussen(Z.std)); const kw = solar(Z.std), so = $('[data-solar]'); so.hidden = kw < .05; so.textContent = 'Solar ' + kw.toFixed(1) + ' kW'; const tl = $('[data-tuerlage]'); tl.textContent = Z.tuer ? 'Tür offen' : Z.zu ? 'Tür verriegelt' : 'Tür zu'; tl.dataset.w = Z.tuer;
+    host.dataset.ansicht = Z.raum ? 'raum' : Z.sicht; { const m = host.dataset.ansicht + tuerText() + RAEUME.map(q => +q.fluegel.some(w => w.auf)).join(''); if (m !== massArt) { massArt = m; massNeu = true; } }
+    $('[data-uhr]').textContent = uhr(Z.std); $('[data-temp]').textContent = 'Draussen ' + grad(draussen(Z.std)); const kw = solar(Z.std), so = $('[data-solar]'); so.hidden = kw < .05; so.textContent = 'Solar ' + kw.toFixed(1) + ' kW'; const tl = $('[data-tuerlage]'); tl.textContent = 'Tür ' + tuerText(); tl.dataset.w = Z.tuer;
     for (const b of $$('[data-sicht]')) b.setAttribute('aria-pressed', b.dataset.sicht === Z.sicht); const zr = $('[data-std]'); if (document.activeElement !== zr) zr.value = Z.std; zr.parentElement.style.setProperty('--v', Z.std / 23.9); zr.setAttribute('aria-valuetext', uhr(Z.std) + ' Uhr');
     for (const p of PILLEN) {
-      if (p.l) p.b.classList.toggle('an', p.l.an); else if (p.w) p.b.classList.toggle('auf', p.w.auf);
-      else if (p.tuer) { p.b.classList.toggle('offen', Z.tuer); $('span', p.b).textContent = Z.tuer ? 'offen' : 'zu'; } else { $('span', p.b).textContent = grad(p.r.ist); p.b.classList.toggle('an', LAMPEN.some(l => l.raum === p.r && l.an)); p.b.classList.toggle('kalt', p.r.fluegel.some(w => w.auf)); }
+      if (p.l) p.b.classList.toggle('an', p.l.an); else if (p.w) continue;
+      else if (p.tuer) { p.b.classList.toggle('offen', Z.tuer); p.b.classList.toggle('zu', Z.zu && !Z.tuer); $('span', p.b).textContent = tuerText(); } else { $('span', p.b).textContent = grad(p.r.ist); p.b.classList.toggle('an', LAMPEN.some(l => l.raum === p.r && l.an)); p.b.classList.toggle('kalt', p.r.fluegel.some(w => w.auf)); }
     }
   }
   host.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset, r = Z.raum, fok = feld.contains(b) && document.activeElement === b;   // fok: der Knopf hatte den Fokus. Safari gibt ihn beim Tippen nicht, dort bliebe sonst ein Fokusrahmen stehen
     if (d.sicht) { Z.raum = null; sicht(d.sicht); } else if (d.zoom) { K.zd = klemm(K.zd * d.zoom, 3.2, 46); frei = true; }
     else if ('spiel' in d) return spiele(!spielt); else if (d.plan) { halt_(); stunde(TAG[d.plan][0] + .05); } else if (d.raum) { waehle(RAEUME[d.raum]); if (fok) $('[data-reiter][aria-pressed=true]', feld)?.focus({ preventScroll: true }); return wach(); } else if ('zurueck' in d) { const von = RAEUME.indexOf(r); Z.raum = null; sicht('haus'); zeichneFeld(); if (fok) $(`[data-raum="${von}"]`, feld)?.focus({ preventScroll: true }); return wach(); }
-    else if (d.reiter) reiter = d.reiter; else if (d.szene) { const [, L, st, nur] = SZENEN[d.szene]; for (const l of LAMPEN) { l.an = L[l.nr] > 0; if (l.an) l.hell = L[l.nr]; } RAEUME.forEach((q, i) => { q.stor = !nur || nur.includes(i) ? st : 0; }); if (d.szene === '3') { Z.tuer = false; Z.zu = true; for (const q of RAEUME) for (const w of q.fluegel) { w.auf = false; w.f.kippSoll = 0; } } halt_(); melde('Szene «' + SZENEN[d.szene][0] + '»', ['Warmes Licht im ganzen Haus', 'Alle Lichter sind an', 'Licht gedimmt, Storen im Wohnzimmer zu', 'Storen zu, Tür verriegelt, Nachttischlicht', 'Alle Lichter sind aus'][d.szene]); }
-    else if (d.an) { const l = LAMPEN[d.an - 1]; l.an = !l.an; } else if (d.grad) r.ziel = klemm(r.ziel + +d.grad, 15, 25); else if (d.fluegel) fluegel(r.fluegel[d.fluegel]); else if (d.storen) r.stor = +d.storen;
-    else if ('allestoren' in d) { const zu = RAEUME.every(q => q.stor > 50); for (const q of RAEUME) q.stor = zu ? 0 : 100; } else if ('tueroffen' in d) tuer(); else if ('riegel' in d) { Z.zu = !Z.zu; if (Z.zu) Z.tuer = false; } else return;
-    const merk = ['szene', 'an', 'reiter', 'grad', 'storen', 'allestoren', 'riegel', 'fluegel', 'tueroffen', 'sicht', 'plan'].find(k => k in d), alt = merk && fok ? `[data-${merk}${d[merk] ? `="${d[merk]}"` : ''}]` : null;
+    else if (d.reiter) reiter = d.reiter; else if (d.szene) { const [, L, st, nur] = SZENEN[d.szene]; for (const l of LAMPEN) { l.an = L[l.nr] > 0; if (l.an) l.hell = L[l.nr]; } RAEUME.forEach((q, i) => { q.stor = !nur || nur.includes(i) ? st : 0; }); if (d.szene === '3') { Z.tuer = false; Z.zu = true; } halt_(); melde('Szene «' + SZENEN[d.szene][0] + '»', ['Warmes Licht im ganzen Haus', 'Alle Lichter sind an', 'Licht gedimmt, Storen im Wohnzimmer zu', 'Storen zu, Tür verriegelt, Nachttischlicht', 'Alle Lichter sind aus'][d.szene]); }
+    else if (d.an) { const l = LAMPEN[d.an - 1]; l.an = !l.an; } else if (d.grad) r.ziel = klemm(r.ziel + +d.grad, 15, 25); else if (d.storen) r.stor = +d.storen;
+    else if ('allestoren' in d) { const zu = RAEUME.every(q => q.stor > 50); for (const q of RAEUME) q.stor = zu ? 0 : 100; } else if ('riegel' in d) riegel(); else return;
+    const merk = ['szene', 'an', 'reiter', 'grad', 'storen', 'allestoren', 'riegel', 'sicht', 'plan'].find(k => k in d), alt = merk && fok ? `[data-${merk}${d[merk] ? `="${d[merk]}"` : ''}]` : null;
     zeichneFeld(); if (alt) $(alt, feld)?.focus({ preventScroll: true }); wach();
   });
   host.addEventListener('input', e => {
@@ -194,7 +202,8 @@ export async function start(host) {
   let spielt = false, schrittNr = -1, meldeUhr = 0;
   const meldung = $('.h3-meldung'), melde = (kopf, text) => { $('b', meldung).textContent = kopf; $('span', meldung).textContent = text; meldung.classList.add('da'); clearTimeout(meldeUhr); meldeUhr = setTimeout(() => meldung.classList.remove('da'), 4600); };
   function wende(a) {
-    if (a.alleAus) for (const l of LAMPEN) l.an = false; if (a.alleAus) for (const q of RAEUME) for (const w of q.fluegel) { w.auf = false; w.f.kippSoll = 0; }
+    if (a.alleAus) for (const l of LAMPEN) l.an = false;
+    if (a.F) RAEUME.forEach((q, i) => q.fluegel.forEach((w, k) => { w.auf = a.F.some(([x, y]) => x === i && y === k); w.f.kippSoll = +w.auf; }));
     for (const n in a.L || {}) { const l = LAMPEN[n - 1]; l.an = a.L[n] > 0; if (l.an) l.hell = a.L[n]; } a.S?.forEach((v, i) => { RAEUME[i].stor = v; }); a.T?.forEach((v, i) => { RAEUME[i].ziel = v; }); if ('zu' in a) { Z.zu = a.zu; Z.tuer = false; }
   }
   const schrittBei = h => { let n = 0; TAG.forEach((e, i) => { if (e[0] <= h) n = i; }); return n; };
@@ -202,10 +211,10 @@ export async function start(host) {
   function stunde(h, still) {   // Uhr stellen; wird eine Automation überschritten, läuft sie ab
     Z.std = h; Z.tag = tagHell(h); const n = schrittBei(h);
     if (n !== schrittNr) {
-      for (let i = 0; i <= n; i++) wende(TAG[i][3]); clearTimeout(tuerUhr);
+      schrittNr = n; for (let i = 0; i <= n; i++) wende(TAG[i][3]); clearTimeout(tuerUhr);
       if (!still) { melde(`${uhr(TAG[n][0])}  ${TAG[n][1]}`, TAG[n][2]); if (TAG[n][3].tuerAuf) { Z.tuer = true; tuerUhr = setTimeout(() => { Z.tuer = false; zeichneFeld(); wach(); }, 2600); } }
       zeichneFeld();
-    } else anzeige(); schrittNr = n; wach();
+    } else anzeige(); wach();
   }
   const halt_ = () => { if (spielt) spiele(false); };
   function spiele(an) {
@@ -238,10 +247,10 @@ export async function start(host) {
   // Tippen: Strahl gegen die Raumboxen
   function tippen(e) {
     const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1, y = 1 - (e.clientY - r.top) / r.height * 2, a = r.width / r.height, t = Math.tan(FOV / 2), f = norm(minus(K.z, auge)), s = norm(kreuz(f, [0, 0, 1])), u = kreuz(s, f), d = f.map((q, i) => q + s[i] * x * t * a + u[i] * y * t); let best = null, bd = 1e9;
-    if (Z.raum) { const D = norm(d), nahe = (p, m) => { const v = minus(p, auge), k = skalar(v, D); return Math.hypot(...v.map((q, i) => q - D[i] * k)) < m; };   // Lampen, Fenster und Tür selbst antippen
+    if (Z.raum) { const D = norm(d), nahe = (p, m) => { const v = minus(p, auge), k = skalar(v, D); return Math.hypot(...v.map((q, i) => q - D[i] * k)) < m; };   // Lampen und Türschloss selbst antippen, Fenster zeigen ihren Zustand
       const p = PILLEN.find(p => p.l?.raum === Z.raum && nahe(p.ort, .42)); if (p) { p.b.click(); return; }
-      if (Z.raum.tuer) { const k = (.13 - auge[1]) / d[1], x_ = auge[0] + d[0] * k, z_ = auge[2] + d[2] * k; if (k > 0 && x_ > 5.55 && x_ < 6.6 && z_ > 0 && z_ < 2.25) return tuer(); }
-      const w = PILLEN.find(p => p.w && p.r === Z.raum && nahe(p.ort, .55)); if (w) { w.b.click(); return; } }
+      if (Z.raum.tuer) { const k = (.13 - auge[1]) / d[1], x_ = auge[0] + d[0] * k, z_ = auge[2] + d[2] * k; if (k > 0 && x_ > 5.55 && x_ < 6.6 && z_ > 0 && z_ < 2.25) return tuerTipp(); }
+      const w = PILLEN.find(p => p.w && p.r === Z.raum && nahe(p.ort, .55)); if (w) return fensterInfo(w.w); }
 
     for (const q of RAEUME) { if (Z.sicht === 'eg' && q.etage === 'og') continue; const o = q.etage === 'og', B = [[q.pille[0] < 5 ? 0 : 5.18, 0, o ? 2.8 : 0], [q.pille[0] < 5 ? 5.18 : 9, 6, o ? 5.35 : 2.5]]; let n = 0, w = 1e9; for (let i = 0; i < 3; i++) { let p = (B[0][i] - auge[i]) / d[i], v = (B[1][i] - auge[i]) / d[i]; if (p > v) [p, v] = [v, p]; n = Math.max(n, p); w = Math.min(w, v); } if (n < w && n < bd) { bd = n; best = q; } }
     if (best) { if (best !== Z.raum) waehle(best); } else if (Z.raum) { sicht('haus'); zeichneFeld(); }
@@ -305,18 +314,18 @@ export async function start(host) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(v.uGlas, 1); for (const [, d, ...q] of glaeser) { gl.uniform1f(v.uDeck, d); kiste(...q); } gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
     // Beschriftungen
     const cw = c.clientWidth, ch = c.clientHeight;
-    if (massNeu || cw !== massBr) { for (const p of PILLEN) p.br = p.b.offsetWidth; massNeu = false; massBr = cw; }
+    if (massNeu || cw !== massBr) { for (const p of PILLEN) { p.br = p.b.offsetWidth; const em = p.r && !p.w && p.b.lastElementChild; p.ver = em && em.offsetWidth ? (em.offsetWidth + 7) / 2 : 0; } massNeu = false; massBr = cw; }   // ver: Der Zusatz «offen» wächst nach links, damit er die Beschriftung daneben nicht überdeckt
     for (const p of PILLEN) {
-      const og = p.ort[2] > 2.7, r = Z.raum; let an = p.l ? p.l.raum === r : p.w ? p.r === r : p.tuer ? Z.sicht !== 'og' && (!r || r.tuer) : !r && (Z.sicht === 'haus' || p.r.etage === Z.sicht || (Z.sicht === 'og' && 0)); const q = [...p.ort, 1], X = [0, 1, 3].map(i => VP[i] * q[0] + VP[i + 4] * q[1] + VP[i + 8] * q[2] + VP[i + 12]), x = (X[0] / X[2] * .5 + .5) * cw, y = (.5 - X[1] / X[2] * .5) * ch;
-      if (X[2] < 0 || x < 8 || x > cw - 8 || y < 62 || y > ch - 74) an = false; if (p.an !== an) { p.an = an; p.b.classList.toggle('da', an); p.b.inert = !an; } if (an) { const hb = Math.min(p.br / 2 + 8, cw / 2); p.b.style.transform = `translate(${klemm(x, hb, cw - hb).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }   // am Rand ganz im Bild halten
+      const og = p.ort[2] > 2.7, r = Z.raum; let an = p.l ? p.l.raum === r : p.w ? p.w.auf && p.r === r : p.tuer ? Z.sicht !== 'og' && (!r || r.tuer) : !r && (Z.sicht === 'haus' || p.r.etage === Z.sicht || (Z.sicht === 'og' && 0)); const q = [...p.ort, 1], X = [0, 1, 3].map(i => VP[i] * q[0] + VP[i + 4] * q[1] + VP[i + 8] * q[2] + VP[i + 12]), x = (X[0] / X[2] * .5 + .5) * cw, y0 = (.5 - X[1] / X[2] * .5) * ch, y = p.w ? klemm(y0, 80, ch - 92) : y0;   // die Meldung am offenen Fenster bleibt sichtbar, auch wenn das Fenster am unteren Bildrand liegt
+      if (X[2] < 0 || x < 8 || x > cw - 8 || y < 62 || y > ch - 74) an = false; if (p.an !== an) { p.an = an; p.b.classList.toggle('da', an); p.b.inert = !an; } if (an) { const hb = Math.min(p.br / 2 + 8, cw / 2); p.b.style.transform = `translate(${klemm(x - p.ver, hb, cw - hb).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }   // am Rand ganz im Bild halten
     }
   }
   const HELL = [2.7, 1.12];
   new ResizeObserver(() => { if (!frei) { const r = Z.raum; if (r) ziel(r.mitte, r.weit, 4.4, r.az, r.el); else sicht(Z.sicht); } wach(); }).observe(c);
-  let begruesst = false; new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; wach(); if (sichtbar && !begruesst && e.intersectionRatio > .6) { begruesst = true; melde('So gehts', 'Tippen Sie auf einen Raum oder spielen Sie unten einen ganzen Tag ab.'); } }, { threshold: [0, .7] }).observe(c);
+  let begruesst = false; new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; wach(); if (sichtbar && !begruesst && e.intersectionRatio > .6) { begruesst = true; melde('So gehts', 'Raum antippen oder unten den Tag abspielen'); } }, { threshold: [0, .7] }).observe(c);
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); sichtbar = false; host.classList.add('verloren'); });
   // Temperaturen bewegen sich langsam zum Ziel, bei offenem Fenster sinken sie
-  setInterval(() => { if (!sichtbar || document.hidden) return; for (const r of RAEUME) { const auf = r.fluegel.some(w => w.auf), z = auf ? draussen(Z.std) : r.ziel; r.ist += klemm((z - r.ist) * .2, auf ? -.1 : -.05, .1); if (r === Z.raum) { const [t, k] = klimaText(r), e = $('.h3-klima', feld); $('[data-ist]', e).textContent = 'Jetzt ' + grad(r.ist); $('[data-kt]', e).textContent = t; e.className = 'h3-teil h3-klima ' + k; } } anzeige(); }, 1000);
+  setInterval(() => { if (!sichtbar || document.hidden) return; for (const r of RAEUME) { const auf = r.fluegel.some(w => w.auf), z = auf ? Math.max(draussen(Z.std), r.ziel - 3) : r.ziel; r.ist += klemm((z - r.ist) * .2, auf ? -.1 : -.05, .1); if (r === Z.raum) { const [t, k] = klimaText(r), e = $('.h3-klima', feld); $('[data-ist]', e).textContent = 'Jetzt ' + grad(r.ist); $('[data-kt]', e).textContent = t; e.className = 'h3-teil h3-klima ' + k; } } anzeige(); }, 1000);
   stunde(Z.std, true); sicht('haus'); Object.assign(K, { z: [...K.zz], d: K.zd * 1.25, az: K.zaz - 40, el: K.zel + 10 }); zeichneFeld();
   host.steuer = { Z, K, waehle, sicht, wach, zeichneFeld, stunde, spiele, LAMPEN, RAEUME, HELL };
 }
