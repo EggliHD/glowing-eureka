@@ -6,12 +6,13 @@ Gerechnet mit Blender (`pip install bpy numpy pillow`, getestet mit 5.3.1), ohne
 # Bühne: Auftakt, Kamerafahrt und schaltbare Lampen (zusammen rund drei Stunden auf 4 Kernen)
 python3 haus.py auftakt 1920 16 aus/auftakt 0-140         # 165 Bilder: Haus dreht ins Bild, Lichter gehen an
 python3 haus.py auftakt 1920 32 aus/auftakt 141-164       # die letzten stehen fast still: genauer
-python3 haus.py fahrt 1920 16 aus/fahrt 0-6,60-72,120-132,186-192                 # 193 Bilder, 60 pro Sekunde, mit Bewegungsunschärfe: an den Halten gross,
-python3 haus.py fahrt 1600 12 aus/fahrt 7-12,54-59,73-78,114-119,133-138,180-185  # davor und danach eine Stufe kleiner,
-python3 haus.py fahrt 1280 12 aus/fahrt 13-53,79-113,139-179                      # in voller Fahrt sieht man den Unterschied nicht
-python3 haus.py fahrt 2560 64 aus/halt 0,66,126,192      # die vier Standbilder, doppelt so gross wie die Filme in voller Fahrt
+python3 haus.py fahrt 1920 16 aus/fahrt 0-6,60-72,186-192                # 193 Bilder, 60 pro Sekunde, mit Bewegungsunschärfe: an den Halten gross,
+python3 haus.py fahrt 1600 12 aus/fahrt 7-12,54-59,73-78,120-132,180-185  # davor und danach eine Stufe kleiner (auch am Halt im Wohnzimmer: Dort kostet ein Bild das Vierfache),
+python3 haus.py fahrt 1280 12 aus/fahrt 13-53,79-119,133-179             # in voller Fahrt sieht man den Unterschied nicht
+python3 haus.py fahrt 2560 64 aus/halt 0,66,126,192      # die vier Standbilder, doppelt so gross wie die Filme in voller Fahrt (Bild 126 allein: eine Viertelstunde)
 python3 haus.py licht 2560 48 aus/licht
-python3 haus.py licht 2560 32 aus/licht78 126 aus,wohnen,kueche,schlafen,buero,tv   # dieselben Lichtgruppen beim Halt im Wohnzimmer
+python3 haus.py licht 2048 24 aus/licht78 126 aus,wohnen,schlafen,tv    # dieselben Lichtgruppen beim Halt im Wohnzimmer
+python3 haus.py licht 1600 8 aus/licht78 126 kueche,buero               # Küche und Büro leuchten dort nur schwach ins Bild
 python3 film.py aus ../website/bilder/film                # Filme und Standbilder, Hoch- und Querformat (ffmpeg). Die Bilder dürfen verschieden gross gerechnet sein
 
 # Haus zum Steuern (WebGL, website/haus3d.js)
