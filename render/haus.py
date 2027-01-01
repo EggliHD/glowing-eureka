@@ -151,15 +151,21 @@ def geraet(name, x, y, z, gr=(.07, .03, .07)): quader(name, x-gr[0]/2, x+gr[0]/2
 yb = BY-W
 # Wohnen
 polster('Teppich', 1.1, 4.4, 2.0, 4.6, .012, .035, TEPP, .008)
-polster('Sofasitz', 1.3, 4.1, 4.55, 5.55, .14, .44, SOFA); polster('Lehne', 1.3, 4.1, 5.38, 5.68, .32, .88, SOFA, .07); polster('Arm', 1.10, 1.36, 4.55, 5.64, .14, .64, SOFA, .06); polster('Arm', 4.04, 4.30, 4.55, 5.64, .14, .64, SOFA, .06)
-polster('Kissen', 1.5, 1.95, 5.14, 5.34, .44, .82, BETT, .07); polster('Kissen', 3.45, 3.90, 5.14, 5.34, .44, .82, SENF, .07)
+if not MODELL:
+    polster('Sofasitz', 1.3, 4.1, 4.55, 5.55, .14, .44, SOFA); polster('Lehne', 1.3, 4.1, 5.38, 5.68, .32, .88, SOFA, .07); polster('Arm', 1.10, 1.36, 4.55, 5.64, .14, .64, SOFA, .06); polster('Arm', 4.04, 4.30, 4.55, 5.64, .14, .64, SOFA, .06)
+    polster('Kissen', 1.5, 1.95, 5.14, 5.34, .44, .82, BETT, .07); polster('Kissen', 3.45, 3.90, 5.14, 5.34, .44, .82, SENF, .07)
+else:   # Im Modell schaut das Sofa zum Sideboard: Dort fährt der Fernseher heraus (bewegt von website/haus3d.js)
+    polster('Sofasitz', 3.72, 4.72, 2.02, 4.62, .14, .44, SOFA); polster('Lehne', 4.55, 4.85, 2.02, 4.62, .32, .88, SOFA, .07); polster('Arm', 3.72, 4.81, 1.82, 2.08, .14, .64, SOFA, .06); polster('Arm', 3.72, 4.81, 4.56, 4.82, .14, .64, SOFA, .06)
+    polster('Kissen', 4.31, 4.51, 2.14, 2.59, .44, .82, BETT, .07); polster('Kissen', 4.31, 4.51, 4.05, 4.50, .44, .82, SENF, .07)
 rohr('Tischplatte', (2.7, 3.35, .36), (2.7, 3.35, .40), .55, EICHE); rohr('Tischfuss', (2.7, 3.35, .02), (2.7, 3.35, .36), .05, DUNKEL); rohr('Tischteller', (2.7, 3.35, .03), (2.7, 3.35, .05), .30, DUNKEL)
 quader('Buch', 2.5, 2.78, 3.25, 3.44, .40, .43, SENF, fase=.003); rohr('Tasse', (2.95, 3.5, .40), (2.95, 3.5, .49), .04, LACK)
-quader('Sideboard', .28, .72, 1.9, 4.9, .18, .62, EICHE, fase=.008)
+SB = .88 if MODELL else .62   # Oberkante Sideboard
+quader('Sideboard', .28, .72, 1.9, 4.9, .06 if MODELL else .18, SB, EICHE, fase=.008)
+if MODELL: [quader('Fuge', .715, .7235, 1.9+k*.75-.003, 1.9+k*.75+.003, .08, .84, DUNKEL) for k in range(1, 4)]; quader('Liftschlitz', .47, .62, 2.66, 4.14, SB-.01, SB+.002, DUNKEL)
 if not DREH: quader('Bild', 1.9, 3.5, yb-.04, yb, 1.25, 2.1, DUNKEL, fase=.004); quader('Bildfläche', 1.94, 3.46, yb-.046, yb-.03, 1.29, 2.06, BETT); quader('Bildform', 2.15, 2.75, yb-.05, yb-.04, 1.42, 1.9, SOFA); quader('Bildform', 2.6, 3.2, yb-.053, yb-.045, 1.36, 1.7, SENF)
 stehlampe(4.72, 4.9, .012, 1.5, 'wohnen', 60); pflanze(.62, 5.35, .012, 1.3, 5); licht(flaeche('Decke Wohnen', (2.7, 3.0, H-.03), (2.7, 3.0, 0), (2.4, 1.6), 55, WARM, 'wohnen'), 'wohnen')
-stehlampe(.5, 2.15, .62, .22, 'wohnen', 12, .6)
-geraet('zentrale', .50, 4.0, .65, (.15, .15, .05)); 
+stehlampe(.5, 2.15, SB, .22, 'wohnen', 12, .6)
+geraet('zentrale', .50, 4.55 if MODELL else 4.0, SB+.03, (.15, .15, .05)); 
 # Küche und Essen
 quader('Küchenzeile', 5.55, 8.7, 5.10, yb, .012, .88, LACK, fase=.006); quader('Arbeitsplatte', 5.5, 8.74, 5.06, yb, .88, .92, EICHE, fase=.004)
 if not DREH: quader('Oberschrank', 5.55, 8.0, 5.38, yb, 1.45, 2.15, LACK, fase=.006)
@@ -210,7 +216,7 @@ if MODELL:
         for y in (2.72, 3.22): rohr('Teller', (x+TX, y, .766), (x+TX, y, .778), .12, LACK); rohr('Glas', (x+TX+.17, y, .766), (x+TX+.17, y, .87), .03, STOFF)
     # Wohnen
     quader('Regalbrett', 2.0, 3.4, yb-.22, yb, 2.18, 2.22, EICHE, fase=.008); [quader('Buch', 2.1+k*.055, 2.145+k*.055, yb-.18, yb-.02, 2.22, 2.22+.18+.05*(k % 3), (SENF, BLAU, BETT, LEHM, SOFA)[k % 5]) for k in range(12)]
-    pflanze(3.2, yb-.1, 2.22, .35, 11); polster('Hocker', 4.1, 4.55, 2.9, 3.35, .06, .42, SENF, .08); quader('Decke Sofa', 1.62, 2.35, 4.50, 5.0, .43, .462, BETT, fase=.01)
+    pflanze(3.2, yb-.1, 2.22, .35, 11); polster('Sessel', 1.75, 2.55, 4.72, 5.45, .15, .42, STOFF, .06); polster('Sesselrücken', 1.75, 2.55, 5.35, 5.60, .30, .85, STOFF, .06); polster('Hocker', 2.95, 3.40, 4.72, 5.17, .06, .42, SENF, .08); quader('Decke Sofa', 3.68, 4.2, 2.75, 3.4, .43, .462, BETT, fase=.01)
     quader('Matte', 5.6, 6.6, .5, 1.0, .012, .03, DUNKEL, fase=.008); [rohr('Haken', (7.3+k*.18, .28, 1.6), (7.3+k*.18, .36, 1.6), .012, DUNKEL) for k in ()]
     # Schlafen und Büro
     quader('Schrank', 4.48, 5.10, 1.0, 3.2, Z2, Z2+2.15, LACK, fase=.01); [quader('Fuge', 4.472, 4.482, 1.0+k*.55-.003, 1.0+k*.55+.003, Z2+.06, Z2+2.1, DUNKEL) for k in range(1, 4)]; [quader('Griff', 4.455, 4.475, 1.0+k*.55+s_*.06-.008, 1.0+k*.55+s_*.06+.008, Z2+.95, Z2+1.25, DUNKEL) for k in (1, 3) for s_ in (-1, 1)]

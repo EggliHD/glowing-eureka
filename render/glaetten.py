@@ -2,7 +2,7 @@
 Aufruf: glaetten.py <ordner mit roh-*.npz und haus.json> <website/bilder/haus3d>   (braucht pyoidn, numpy, opencv)"""
 import sys, json, glob, os, gzip
 import numpy as np, cv2, pyoidn
-Q, Z = sys.argv[1:3]; kopf = json.load(open(Q+'/haus.json')); kopf['skala'] = {}
+Q, Z = sys.argv[1:3]; kopf = json.load(open(Q+'/haus.json')); alt = Z+'/haus.json'; kopf['skala'] = json.load(open(alt))['skala'] if os.path.exists(alt) else {}   # nur eine Zone neu gerechnet: die anderen behalten ihre Werte
 for p in sorted(glob.glob(Q+'/roh-*.npz')):
     z, k = os.path.basename(p)[4:-4].split('-'); d = np.load(p); a, g = d['a'], d['al']; innen = cv2.erode(g.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0   # Randpixel der Flächen liegen halb im Leeren: weglassen und von innen füllen
     nah = cv2.dilate(innen.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0; g = np.where(nah, innen, g); f = g.astype(np.float32)

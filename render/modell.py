@@ -1,6 +1,6 @@
 """Wird von haus.py (Modus modell) ausgeführt: macht aus dem Haus ein Modell für den Browser.
 Lichtkarten: pro Zone sechs Graustufenbilder (Sonne, Himmel, vier Lampen). Die Seite mischt sie selbst und färbt sie ein.
-Aufruf: haus.py modell <Pixel der Karten> <samples> <ziel> [netz|alles]"""
+Aufruf: haus.py modell <Pixel der Karten> <samples> <ziel> [netz|alles|eg|og|aussen]"""
 import numpy as np, gzip, cv2
 from mathutils import Matrix
 from mathutils.bvhtree import BVHTree
@@ -134,7 +134,7 @@ def glaette(a, al):
 def speichere(z, k, a, al):
     np.savez(f'{ziel}/roh-{z}-{k}.npz', a=a.astype(np.float32), al=al > .5); w_, s_ = glaette(a, al); cv2.imwrite(f'{ziel}/{z}-{k}.webp', cv2.cvtColor(np.clip(np.round(w_*255), 0, 255).astype(np.uint8), cv2.COLOR_GRAY2BGR), [cv2.IMWRITE_WEBP_QUALITY, 86]); kopf['skala'].setdefault(z, [0]*6)[k] = round(s_*s_, 4)
 LAGE = {'eg': [(1,), (2,), (3,), (4, 9)], 'og': [(5,), (6,), (7,), (8, 9)], 'aussen': [(9,), (1, 2), (3, 4), (5, 6, 7, 8)]}
-for z in ('eg', 'og', 'aussen'):
+for z in ('eg', 'og', 'aussen') if NUR == 'alles' else (NUR,):
     speichere(z, 0, *brenne(z, sonne_=4.2))
     h_, al = brenne(z, himmel_=1)
     if z != 'aussen':
