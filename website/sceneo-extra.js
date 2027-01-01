@@ -3,9 +3,9 @@
    Der Abo-Preis pro Monat steht in index.html (data-abo im Abschnitt «Betreuung im Abo oder einzeln») und wird von dort gelesen. */
 (() => {
 const TIERS = [
-  { k: 'Für jedes Zuhause', h: 'Dashboard-Design', p: 'Eine übersichtliche Oberfläche für Handy, Tablet oder Wandpanel, abgestimmt auf Ihre Räume und Geräte.', l: ['Licht, Heizung, Energie und Kameras auf einen Blick', 'Lässt sich aus der Ferne umsetzen'] },
-  { k: 'Ohne Besuch', h: '3D-Modell nach Plan', p: 'Ihr Haus als drehbares Modell zum Antippen. Wir bauen es nach Grundriss oder Handskizze.', l: ['Räume, Stockwerke und Lampen an der richtigen Stelle', 'Licht direkt im Modell schalten'] },
-  { k: 'Mit Besuch und Fotos', h: '3D-Modell vor Ort', p: 'Wir kommen vorbei, schauen uns das Haus an und machen Fotos. Das Modell richtet sich nach den echten Gegebenheiten.', l: ['Fassade, Dach und Umgebung nach Ihrem Haus', 'Einrichtung und Leuchten nach Ihren Räumen'] },
+  { k: 'CHF 60 pro Bildschirm', h: 'Dashboard-Design', p: 'Eine übersichtliche Oberfläche für Handy, Tablet oder Wandpanel, abgestimmt auf Ihre Räume und Geräte.', l: ['Für jeden Bildschirm ein eigenes, zum Beispiel EG, OG, Schlafzimmer oder Bad', 'Lässt sich aus der Ferne umsetzen'] },
+  { k: 'CHF 290', h: '3D-Modell nach Plan', p: 'Ihr Haus als drehbares Modell zum Antippen. Sie schicken uns Bilder und Pläne, wir bauen es danach.', l: ['Räume, Stockwerke und Lampen an der richtigen Stelle', 'Licht direkt im Modell schalten'] },
+  { k: 'CHF 600', h: '3D-Modell vor Ort', p: 'Eine echte Darstellung Ihres Hauses: Wir kommen vorbei, schauen uns alles an und machen Fotos.', l: ['Fassade, Dach und Umgebung nach Ihrem Haus', 'Einrichtung und Leuchten nach Ihren Räumen'] },
 ];
 /* Konfigurator: Die Schritte erscheinen nacheinander. Jede Option kann eine Bedingung "ok" haben;
    Optionen, die zur bisherigen Auswahl nicht passen, werden ausgeblendet ("why" erklärt, warum). */
@@ -32,8 +32,6 @@ const ART = {
   mic: svg('<rect class="ka" x="66" y="10" width="28" height="48" rx="14"/><path class="ks" d="M54 42a26 26 0 0 0 52 0M80 68v16M64 86h32M72 26h16M72 36h16"/><path class="ks" d="M118 30a20 20 0 0 1 0 28M42 30a20 20 0 0 0 0 28" opacity=".6"/>'),
   phone: svg('<rect class="kd" x="56" y="8" width="48" height="84" rx="9"/><rect class="kb" x="60" y="14" width="40" height="72" rx="5"/><path class="ks" d="M70 62V46l10-9 10 9v16z"/><path class="ks" d="M116 36a22 22 0 0 1 0 28M44 36a22 22 0 0 0 0 28" opacity=".6"/>'),
   energy: svg('<circle cx="40" cy="32" r="14" fill="#ffc531"/><path d="M40 8v6M40 50v6M16 32h6M58 32h6M23 15l4 4M53 45l4 4M23 49l4-4M53 19l4-4" stroke="#ffc531" stroke-width="3.5" stroke-linecap="round"/><path class="ka" d="M70 86h66l-12-44H82z"/><path class="ks" d="M76 64h54M103 42v44" opacity=".7"/><path class="kc" d="M98 10 84 34h12l-4 18 16-26H96z"/>'),
-  backup: svg('<ellipse class="ka" cx="60" cy="70" rx="34" ry="11"/><path class="ka" d="M26 46v24h68V46z"/><ellipse class="kg" cx="60" cy="46" rx="34" ry="11"/><path class="ka" d="M26 24v22h68V24z"/><ellipse class="kg" cx="60" cy="24" rx="34" ry="11"/><path class="ks" d="M112 34a20 20 0 1 1 6 30M112 20v14h14"/>'),
-  usv: svg('<rect class="kd" x="132" y="38" width="10" height="24" rx="3"/><rect class="kb" x="20" y="22" width="112" height="56" rx="10" stroke="#8fa69b" stroke-width="3"/><rect class="kc" x="30" y="32" width="56" height="36" rx="4"/><path class="kb" d="M62 36 48 52h10l-4 12 14-16H58z"/>'),
   walld: svg('<rect class="kd" x="44" y="12" width="72" height="76" rx="10"/><rect class="kb" x="50" y="18" width="60" height="64" rx="6"/><rect class="kc" x="56" y="24" width="22" height="16" rx="3"/><rect class="ka" x="82" y="24" width="22" height="16" rx="3"/><rect class="ka" x="56" y="44" width="48" height="14" rx="3"/><circle class="kc" cx="66" cy="70" r="6"/><circle class="ka" cx="94" cy="70" r="6"/>'),
   mount: svg('<path class="ks" d="M30 22v56M130 22v56M30 22h14M30 78h14M130 22h-14M130 78h-14"/><rect class="kd" x="40" y="28" width="80" height="44" rx="6" opacity=".35"/><path class="ks" d="M80 72v10h30"/><rect class="kc" x="110" y="76" width="16" height="12" rx="3"/>'),
   bulb: svg('<path class="ks" d="M80 6v8M44 22l6 6M116 22l-6 6M34 48h8M118 48h8" stroke="#ffe08a"/><circle cx="80" cy="46" r="24" fill="#ffe08a"/><path d="M68 62h24v8H68z" fill="#ffe08a"/><rect class="kd" x="67" y="68" width="26" height="18" rx="4"/><path d="M67 75h26M67 81h26" stroke="#06170f" stroke-width="2"/>'),
@@ -69,6 +67,7 @@ const ART = {
 const aboEl = document.querySelector('[data-abo]'), ABO = aboEl ? +aboEl.dataset.abo : 0;
 /* Mindestvertragsdauer des Abos in Monaten: ebenfalls von dort (data-abo-monate). */
 const ABO_MONATE = aboEl ? +aboEl.dataset.aboMonate || 0 : 0, ABO_DAUER = ABO_MONATE ? `Mindestvertragsdauer ${ABO_MONATE} Monate` : '';
+const ORT = 'CHF 250 bis 800';   // Einrichtung vor Ort: genauer Preis in der Offerte
 const GROUPS = [
   { id: 'zentrale', title: 'Zentrale', text: 'Die Zentrale ist ein kleiner Computer, der bei Ihnen zu Hause steht. Darauf läuft Home Assistant und steuert alle Geräte – auch wenn das Internet einmal ausfällt.', one: true, opts: [
     { id: 'pi5', art: 'pi', n: 'Raspberry Pi 5', d: 'Kleiner, sparsamer Computer, etwa so gross wie eine Zigarettenschachtel. Das Gehäuse drucken wir selbst im 3D-Drucker. Gehäuse, Lüfter, Speicher und alle weiteren Teile bauen wir kostenlos für Sie zusammen – Sie erhalten ein fertiges Gerät. Den Arbeitsspeicher (4 oder 8 GB) wählen Sie in einem späteren Schritt.', p: 160, ab: true },
@@ -146,17 +145,15 @@ const GROUPS = [
     { id: 'dimmer', cat: 'Bedienen und Heizen', art: 'dimmer', n: 'Funk-Dimmschalter', d: 'Schaltet und dimmt Ihre smarten Lampen: an, heller, dunkler, aus. Mit Batterie, zum Aufkleben oder in die Hand nehmen.', p: 40, ok: s => has('zigbee') },
     { id: 'trv', cat: 'Bedienen und Heizen', art: 'trv', n: 'Heizkörperthermostat', d: 'Ersetzt den Drehknopf am Heizkörper. Heizt nach Zeitplan und dreht automatisch zurück, wenn ein Fenster offen ist.', p: 60, ok: s => has('zigbee') } ],
     note: s => [has('zigbee') ? '' : 'Lampen, LED-Streifen, Sensoren, Funktaster und Thermostate erscheinen hier, sobald Sie im Schritt «Funkmodule» Zigbee wählen.', has('thread') ? '' : 'Der Luftqualitätssensor erscheint, sobald Sie im Schritt «Funkmodule» «Thread und Matter» wählen.', needsElektro('geraete') ? 'Den Einbau übernimmt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Richtpreis nicht enthalten.' : ''].filter(Boolean).join(' ') },
-  { id: 'extras', title: 'Extras', text: 'Was Ihr Smart Home zusätzlich können soll.', opts: [
+  { id: 'extras', title: 'Extras', text: 'Was Ihr Smart Home zusätzlich können soll. Automatische Backups sind bei jedem Smart Home inklusive: Die Zentrale sichert sich jede Nacht selbst an einen zweiten Ort.', opts: [
     { id: 'sprache', art: 'mic', n: 'Sprachsteuerung ohne Cloud', d: 'Befehle per Stimme. Ihre Sprache wird bei Ihnen zu Hause verarbeitet und nicht an einen Internetdienst geschickt.', p: 80, ok: s => !isGreen(s), why: 'Sprachsteuerung ohne Cloud: dafür ist der Home Assistant Green zu langsam.' },
     { id: 'fern', art: 'phone', n: 'Zugriff von unterwegs', d: 'Verschlüsselter Zugang vom Handy aus, ohne dass Ihr Heimnetz offen im Internet steht.', p: 60 },
-    { id: 'energie', art: 'energy', n: 'Energie-Übersicht', d: 'Solaranlage, Wärmepumpe und Stromverbrauch auf einen Blick: Was wird gerade produziert, was verbraucht?', p: 120 },
-    { id: 'backup', art: 'backup', n: 'Automatische Backups', d: 'Die Zentrale sichert sich jede Nacht selbst an einen zweiten Ort. Nach einem Defekt ist alles rasch wiederhergestellt.', p: 50 },
-    { id: 'usv', art: 'usv', n: 'Notstrom (USV)', d: 'Eine kleine Batterie überbrückt kurze Stromausfälle, damit die Zentrale ohne Unterbruch weiterläuft.', p: 110 } ] },
+    { id: 'energie', art: 'energy', n: 'Energie-Übersicht', d: 'Solaranlage, Wärmepumpe und Stromverbrauch auf einen Blick: Was wird gerade produziert, was verbraucht?', p: 120 } ] },
   { id: 'service', title: 'Einrichtung und Gestaltung', text: 'Was wir für Sie übernehmen.', opts: [
-    { id: 'install', art: 'setup', n: 'Einrichtung vor Ort', d: 'Wir bauen alles auf, binden Ihre Geräte ein und erklären Ihnen die Bedienung.', p: 280 },
-    { id: 'dash', art: 'dash', n: 'Dashboard-Design', d: 'Ein übersichtliches Dashboard für Tablet und Handy, passend zu Ihren Räumen.', p: 350 },
-    { id: 'plan3d', art: 'plan', n: '3D-Modell nach Plan', d: 'Ihr Haus als drehbares Modell, gebaut nach Grundriss oder Skizze.', p: 600, not: 'ort3d' },
-    { id: 'ort3d', art: 'visit', n: '3D-Modell vor Ort', d: 'Nach Ihrem echten Haus gebaut: Wir kommen vorbei und machen Fotos.', p: 950, not: 'plan3d' } ] },
+    { id: 'install', art: 'setup', n: 'Einrichtung vor Ort', d: 'Wir bauen alles auf, binden Ihre Geräte ein und erklären Ihnen die Bedienung. Der Preis richtet sich nach der Grösse des Hauses und Ihrer Bestellung. Den genauen Betrag sehen Sie in der Offerte.', t: ORT },
+    { id: 'dash', zahl: true, max: 20, art: 'dash', n: 'Dashboard-Design', d: 'Ein übersichtliches Dashboard pro Bildschirm, zum Beispiel fürs Handy, für das EG, das OG, das Schlafzimmer oder das Bad.', p: 60 },
+    { id: 'plan3d', art: 'plan', n: '3D-Modell nach Plan', d: 'Ihr Haus als drehbares Modell. Sie schicken uns Bilder und Pläne, wir bauen es danach.', p: 290, not: 'ort3d' },
+    { id: 'ort3d', art: 'visit', n: '3D-Modell vor Ort', d: 'Eine echte Darstellung Ihres Hauses in 3D: Wir kommen vorbei und machen Fotos.', p: 600, not: 'plan3d' } ] },
   /* m = Preis pro Monat, t = Text statt Preis. Beides zählt nicht zum einmaligen Richtpreis. z = Zusatz, der im Anfragetext hinter dem Preis steht. */
   { id: 'betreuung', title: 'Betreuung danach', text: 'Wie sollen wir Sie nach der Einrichtung betreuen? Die Einzelheiten stehen bei <a href="#abo">Betreuung im Abo oder einzeln</a>.', one: true, opts: [
     { id: 'abo', art: 'abo', n: 'Im Abo', d: 'Jeden Monat eine Zusammenfassung Ihres Energieverbrauchs, Anpassungen an Ihren Automationen und Optimierungen. Neue Geräte binden wir gratis ein.' + (ABO_DAUER ? ` ${ABO_DAUER}.` : ''), m: ABO, t: 'Preis auf Anfrage', z: ABO_DAUER },
@@ -170,6 +167,8 @@ const preis = o => o.m ? 'CHF ' + o.m + ' pro Monat' : o.t || (o.ab ? 'ab ' : ''
 const has = id => state.picks.includes(id);
 /* Zählbare Einträge einer Option: die Ausführungen oder die Option selbst. */
 const units = o => o.v || [o];
+/* Option mit Anzahl (zahl: true oder ganzer Schritt mit qty: true) */
+const mitZahl = (g, o) => !!(g.qty || o.zahl), zaehlbar = GROUPS.flatMap(g => g.opts.filter(o => mitZahl(g, o)).map(o => [g, o]));
 const avail = g => g.opts.filter(o => !o.ok || o.ok(state));
 /* Options with "elektro: true" need a fixed connection: they add the line «Elektroarbeiten – nach Aufwand». */
 const needsElektro = id => group(id).opts.some(o => o.elektro && state.qty[o.id]);
@@ -179,12 +178,36 @@ const camMax = () => rec(state) && isPi(state) ? 2 : isGreen(state) ? 4 : 8;
 const visible = g => ({ zentrale: true, kam: !!state.zentrale, ram: isPi(state) && !!state.kam, speicher: !!state.kam && (!isPi(state) || !!state.ram), funk: !!state.speicher,
   wand: !!state.speicher && state.reached >= 1, geraete: !!state.speicher && state.reached >= 2, extras: !!state.speicher && state.reached >= 3, service: !!state.speicher && state.reached >= 4, betreuung: !!state.speicher && state.reached >= 4 })[g.id];
 
+/* Starter-Pakete zum Festpreis inkl. Einrichtung vor Ort. preis = Paketpreis, hier ändern.
+   auswahl = was der Konfigurator lädt. Der Anteil für die Einrichtung ergibt sich aus Paketpreis minus Einzelpreise. */
+const PAKETE = [
+  { id: 'start', k: 'Für einen Raum', h: 'Start', preis: 590, bild: 'licht', p: 'Klein anfangen: Das Licht geht an, wenn jemand kommt, und lässt sich mit Schalter oder Handy dimmen.',
+    l: ['Zentrale mit Home Assistant', '2 Birnen von Philips Hue, warm bis kalt', '1 Bewegungsmelder und 1 Dimmschalter', '1 Dashboard fürs Handy'],
+    auswahl: { speicher: 'sd64', picks: ['zigbee'], qty: { e27w: 2, motion: 1, dimmer: 1, dash: 1 } } },
+  { id: 'wohnung', k: 'Unser Tipp', h: 'Wohnung', preis: 1090, bild: 'sensoren', tipp: true, p: 'Licht, Fenster und Raumklima in der ganzen Wohnung, und auch unterwegs alles im Blick.',
+    l: ['Zentrale mit Home Assistant und SSD', '4 Birnen von Philips Hue, warm bis kalt', '2 Bewegungsmelder und 3 Fensterkontakte', '1 Temperatursensor und 1 Wassermelder', '1 Funktaster mit 4 Tasten und 1 Dimmschalter', '1 Dashboard und Zugriff von unterwegs'],
+    auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { e27w: 4, motion: 2, door: 3, temp: 1, water: 1, taster4: 1, dimmer: 1, dash: 1 } } },
+  { id: 'haus', k: 'Mit iPad an der Wand', h: 'Haus', preis: 1890, bild: 'panel', p: 'Mehr Räume, mehr Sensoren und ein Bildschirm an der Wand, den alle im Haushalt bedienen können.',
+    l: ['Zentrale mit Home Assistant und SSD', 'iPad mit Wandhalterung', '6 Birnen von Philips Hue, warm bis kalt', '3 Bewegungsmelder und 4 Fensterkontakte', '2 Temperatursensoren und 2 Wassermelder', '2 Funktaster und 2 Zwischenstecker', '2 Dashboards und Zugriff von unterwegs'],
+    auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { ipadneu: 1, e27w: 6, motion: 3, door: 4, temp: 2, water: 2, taster4: 2, plug: 2, dash: 2 } } },
+];
+const LAMPEN = ['e27', 'e14', 'gu10', 'gu53'].flatMap(f => [f + 'w', f + 'c']);   // Birnen lassen sich gegen andere Fassungen und Farbe tauschen
+const paket = () => PAKETE.find(p => p.id === state.paket);
+const paketGilt = () => { const p = paket(); if (!p || !['pi5', 'minipc'].includes(state.zentrale) || !state.speicher || !p.auswahl.picks.concat('install').every(has)) return false;
+  return Object.entries(p.auswahl.qty).every(([id, n]) => (LAMPEN.includes(id) ? LAMPEN : [id]).reduce((a, k) => a + (state.qty[k] || 0), 0) >= n); };
+/* Summe der Auswahl ohne Einrichtung vor Ort */
+const warenwert = () => lines().flatMap(([, l]) => l).reduce((a, [n, p]) => a + (typeof p === 'number' && !n.startsWith('Einrichtung vor Ort') ? p : 0), 0);
+function ladePaket(id) {
+  const a = PAKETE.find(p => p.id === id).auswahl;
+  state = { ...JSON.parse(JSON.stringify(START)), zentrale: 'pi5', kam: 'nein', ram: 'r4', speicher: a.speicher, picks: [...a.picks, 'install'], qty: { ...a.qty }, reached: 4, paket: id };
+}
+
 /* After every change: drop choices that no longer fit. */
 function normalize() {
   if (state.kam && !avail(group('kam')).some(o => o.id === state.kam)) state.kam = 'live';
   const ok = new Set(GROUPS.filter(g => !g.one).flatMap(g => avail(g).map(o => o.id)));
   state.picks = state.picks.filter(p => ok.has(p));
-  for (const g of GROUPS.filter(g => g.qty)) for (const o of g.opts) {
+  for (const [, o] of zaehlbar) {
     if (o.ok && !o.ok(state)) { for (const u of units(o)) delete state.qty[u.id]; continue; }
     /* min: nötige Anzahl ergibt sich aus der übrigen Auswahl. Selbst dazugenommene Stücke bleiben erhalten. */
     for (const u of units(o)) if (u.min) {
@@ -207,13 +230,29 @@ if (modell) modell.innerHTML = TIERS.map(t => `<article><span class="k">${t.k}</
 
 const root = $('konfigurator');
 if (!root) return;
-root.innerHTML = `<div class="wrap"><h2>Stellen Sie Ihr Smart Home zusammen</h2><p class="sub">Schritt für Schritt: Mit jeder Antwort erscheinen die Möglichkeiten, die zu Ihrer Auswahl passen.</p><div class="kgrid"><div class="ksteps" id="ksteps"></div><aside class="kside" aria-live="polite"><h3>Ihr Paket</h3><ul class="kitems" id="kitems"></ul><div class="ktotal"><span>Richtpreis</span><b id="ktotal"></b></div><p class="kabo" id="kabo" hidden></p><p class="knote">Beispielpreise in CHF, unverbindlich</p><div class="khints" id="khints"></div><button class="btn" id="ksend" type="button">In die Anfrage übernehmen</button><button class="btn plain" id="kreset" type="button">Neu beginnen</button></aside></div></div>`;
+for (const p of PAKETE) { ladePaket(p.id); p.waren = warenwert(); p.ort = p.preis - p.waren; }
+state = JSON.parse(JSON.stringify(START));
+const karten = $('paket-karten');
+if (karten) {
+  karten.innerHTML = PAKETE.map(p => `<article class="abo-karte paket${p.tipp ? ' fest' : ''}"><img src="bilder/${p.bild}.webp" width="1000" height="750" loading="lazy" alt=""><p class="k">${p.k}</p><h3>${p.h}</h3><p class="preis"><b>${chf(p.preis)}</b> mit Einrichtung vor Ort</p><p class="wozu">${p.p}</p><ul>${p.l.concat('Einrichtung vor Ort, Einführung und automatische Backups').map(x => `<li>${x}</li>`).join('')}</ul><p class="klein">Einzeln im Konfigurator ab ${chf(p.waren + 250)}.</p><button type="button" class="btn" data-bestellen="${p.id}">Paket bestellen</button><button type="button" class="anpassen" data-anpassen="${p.id}">Paket anpassen</button></article>`).join('');
+  karten.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.dataset.bestellen || b.dataset.anpassen; ladePaket(id); shown = new Set(); render();
+    if (b.dataset.bestellen) uebernehmen(); else root.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+}
+root.innerHTML = `<div class="wrap"><h2>Stellen Sie Ihr Smart Home zusammen</h2><p class="sub">Schritt für Schritt: Mit jeder Antwort erscheinen die Möglichkeiten, die zu Ihrer Auswahl passen.</p><div class="kgrid"><div class="ksteps" id="ksteps"></div><aside class="kside" aria-live="polite"><h3>Ihr Paket</h3><ul class="kitems" id="kitems"></ul><div class="ktotal"><span id="kwort">Richtpreis</span><b id="ktotal"></b></div><p class="kabo" id="kort" hidden></p><p class="kabo" id="kabo" hidden></p><p class="knote">Beispielpreise in CHF, unverbindlich</p><div class="khints" id="khints"></div><button class="btn" id="ksend" type="button">In die Anfrage übernehmen</button><button class="btn plain" id="kreset" type="button">Neu beginnen</button></aside></div></div>`;
 
 function hints() {
   const h = [];
   if (!state.zentrale) return [{ t: 'Wählen Sie zuerst eine Zentrale. Danach erscheinen die nächsten Schritte.' }];
   if (state.reached >= 1 && !['zigbee', 'zwave', 'thread', 'bt'].some(has)) h.push({ t: 'Ohne Funkmodul lassen sich nur Geräte einbinden, die über WLAN oder Netzwerkkabel laufen.' });
-  if ((has('plan3d') || has('ort3d')) && !has('dash')) h.push({ t: 'Das 3D-Modell ersetzt kein Dashboard für Details wie Heizung oder Energie. Beides zusammen ergibt die beste Bedienung.', fix: 'Dashboard-Design dazunehmen', do: () => { state.picks.push('dash'); } });
+  if ((has('plan3d') || has('ort3d')) && !state.qty.dash) h.push({ t: 'Das 3D-Modell ersetzt kein Dashboard für Details wie Heizung oder Energie. Beides zusammen ergibt die beste Bedienung.', fix: 'Dashboard-Design dazunehmen', do: () => { state.qty.dash = 1; } });
+  const wand = ['shelly', 'ipadset', 'ipadneu'].reduce((a, k) => a + (state.qty[k] || 0), 0), dash = state.qty.dash || 0;
+  if (state.reached >= 4 && dash && wand > dash) h.push({ t: `Sie haben ${wand} Bildschirme für die Wand gewählt, aber erst ${dash} Dashboard${dash > 1 ? 's' : ''}.`, fix: `${wand} Dashboards daraus machen`, do: () => { state.qty.dash = wand; } });
+  const p = paket();
+  if (p && !paketGilt()) h.push({ t: `Ihre Auswahl enthält nicht mehr alles aus dem Paket «${p.h}». Darum gilt der Paketpreis nicht.`, fix: 'Paket wiederherstellen', do: () => { ladePaket(p.id); } });
+  else if (p && warenwert() > p.waren) h.push({ t: 'Sie haben das Paket erweitert. Was die Einrichtung der zusätzlichen Geräte kostet, sehen Sie in der Offerte.' });
   return h;
 }
 function lines() {
@@ -221,12 +260,13 @@ function lines() {
   for (const g of GROUPS) {
     if (!visible(g)) continue;
     const l = [];
+    const zahl = o => { for (const u of units(o)) { const n = state.qty[u.id] || 0; if (n) l.push([n + (u.m ? ' m ' : ' × ') + u.n, n * u.p]); } };
     if (g.cam) { if (state.kam && state.kam !== 'nein') { l.push([state.cams + ' × Kamera', state.cams * g.cam]); if (rec(state)) l.push(['Aufzeichnung', g.opts[2].p]); } }
-    else if (g.qty) { for (const u of g.opts.flatMap(units)) { const n = state.qty[u.id] || 0; if (n) l.push([n + (u.m ? ' m ' : ' × ') + u.n, n * u.p]); } }
-    else if (g.one) { const o = g.opts.find(o => o.id === state[g.id]); if (o) l.push([o.n, o.m || o.t ? preis(o) : o.p, o.z]); }
-    else for (const o of g.opts) if (has(o.id)) l.push([o.n, o.p]);
+        else if (g.one) { const o = g.opts.find(o => o.id === state[g.id]); if (o) l.push([o.n, o.m || o.t ? preis(o) : o.p, o.z]); }
+    else for (const o of g.opts) if (mitZahl(g, o)) zahl(o); else if (has(o.id)) l.push(o.id === 'install' && paketGilt() ? [`${o.n} (Paket «${paket().h}»)`, paket().ort] : [o.n, o.t || o.p]);
     if (l.length) out.push([g.title, l]);
   }
+  if (state.speicher) out.push(['Immer dabei', [['Automatische Backups', 'inklusive']]]);
   if (GROUPS.some(g => needsElektro(g.id))) out.push(['Elektroarbeiten', [['Fester Anschluss und Einbau', null]]]);
   return out;
 }
@@ -237,8 +277,8 @@ function render(scrollTo) {
   const vis = GROUPS.filter(visible);
   $('ksteps').innerHTML = vis.map((g, i) => {
     const a = avail(g), hidden = g.opts.filter(o => !a.includes(o) && o.why);
-    const zahl = u => { const n = state.qty[u.id] || 0, min = u.min ? u.min(state) : 0, was = u.m ? 'einen Meter' : 'eines'; return `<button type="button" id="q-${u.id}-m" data-q="${u.id}" data-d="-1" aria-label="${u.n}: ${was} weniger"${n > min ? '' : ' disabled'}>−</button><output>${n}</output><button type="button" id="q-${u.id}-p" data-q="${u.id}" data-d="1" aria-label="${u.n}: ${was} mehr"${n >= (g.max || 6) || (u.min && !min) ? ' disabled' : ''}>+</button>`; };
-    const opts = g.qty ? a.map((o, j) => `${o.cat && (!j || a[j - 1].cat !== o.cat) ? `<h4 class="kcat">${o.cat}</h4>` : ''}<div class="kopt fig q${units(o).some(u => state.qty[u.id]) ? ' on' : ''}">${o.bild ? `<span class="kfig foto"><img src="${o.bild}" alt="" width="1100" height="550" decoding="sync"></span>` : `<span class="kfig">${ART[o.art]}</span>`}<span class="kbody"><b>${o.n}</b><small>${o.d}</small>${o.v ? o.v.map(u => `<span class="kv"><span>${u.k}<i>${chf(u.p)}${u.m ? ' pro Meter' : ''}</i></span><span class="kq">${zahl(u)}</span></span>`).join('') : `<i>${chf(o.p)}</i><span class="kq">${zahl(o)}<em>Stück</em></span>`}</span></div>`).join('') : a.map(o => `<label class="kopt${g.one ? '' : ' multi'}${o.art ? ' fig' : ''}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}>${o.art ? `<span class="kfig">${ART[o.art]}</span>` : ''}<span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${preis(o)}</i></span></label>`).join('');
+    const zahl = (u, o) => { const n = state.qty[u.id] || 0, min = u.min ? u.min(state) : 0, was = u.m ? 'einen Meter' : 'eines'; return `<button type="button" id="q-${u.id}-m" data-q="${u.id}" data-d="-1" aria-label="${u.n}: ${was} weniger"${n > min ? '' : ' disabled'}>−</button><output>${n}</output><button type="button" id="q-${u.id}-p" data-q="${u.id}" data-d="1" aria-label="${u.n}: ${was} mehr"${n >= (o.max || g.max || 6) || (u.min && !min) ? ' disabled' : ''}>+</button>`; };
+    const opts = a.map((o, j) => mitZahl(g, o) ? `${o.cat && (!j || a[j - 1].cat !== o.cat) ? `<h4 class="kcat">${o.cat}</h4>` : ''}<div class="kopt fig q${units(o).some(u => state.qty[u.id]) ? ' on' : ''}">${o.bild ? `<span class="kfig foto"><img src="${o.bild}" alt="" width="1100" height="550" decoding="sync"></span>` : `<span class="kfig">${ART[o.art]}</span>`}<span class="kbody"><b>${o.n}</b><small>${o.d}</small>${o.v ? o.v.map(u => `<span class="kv"><span>${u.k}<i>${chf(u.p)}${u.m ? ' pro Meter' : ''}</i></span><span class="kq">${zahl(u, o)}</span></span>`).join('') : `<i>${chf(o.p)}</i><span class="kq">${zahl(o, o)}<em>Stück</em></span>`}</span></div>` : `<label class="kopt${g.one ? '' : ' multi'}${o.art ? ' fig' : ''}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}>${o.art ? `<span class="kfig">${ART[o.art]}</span>` : ''}<span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${o.id === 'install' && paketGilt() ? 'im Paketpreis enthalten' : preis(o)}</i></span></label>`).join('');
     const cams = g.cam && state.kam && state.kam !== 'nein' ? `<div class="kstep"><button type="button" id="kminus" aria-label="Eine Kamera weniger"${state.cams <= 1 ? ' disabled' : ''}>−</button><output id="kcount">${state.cams}</output><button type="button" id="kplus" aria-label="Eine Kamera mehr"${state.cams >= camMax() ? ' disabled' : ''}>+</button><span>Kameras, je CHF ${g.cam}</span></div>` : '';
     const note = [g.note ? g.note(state) : '', ...hidden.map(o => 'Nicht verfügbar – ' + o.why)].filter(Boolean).map(t => `<p class="kinfo">${t}</p>`).join('');
     const step = { funk: 1, wand: 2, geraete: 3, extras: 4 }[g.id];
@@ -252,6 +292,9 @@ function render(scrollTo) {
   $('ktotal').textContent = 'CHF ' + sum.toLocaleString('de-CH');
   const abo = state.betreuung === 'abo' && ABO && visible(group('betreuung'));
   $('kabo').hidden = !abo; $('kabo').innerHTML = abo ? `dazu CHF ${ABO} pro Monat im Abo${ABO_DAUER ? `<small>${ABO_DAUER}</small>` : ''}` : '';   // nur Zahlen aus der Seite, darum innerHTML
+  $('kwort').textContent = paketGilt() && warenwert() === paket().waren ? 'Paketpreis' : 'Richtpreis';
+  const ort = has('install') && visible(group('service')) && !paketGilt();
+  $('kort').hidden = !ort; $('kort').innerHTML = ort ? `dazu Einrichtung vor Ort<small>${ORT}, genauer Preis in der Offerte</small>` : '';
   fixes = hints();
   $('khints').innerHTML = fixes.map((h, i) => `<div class="khint">${h.t}${h.fix ? `<button type="button" class="kfix" data-fix="${i}">${h.fix}</button>` : ''}</div>`).join('');
   $('ksend').disabled = !state.speicher;
@@ -261,8 +304,9 @@ function render(scrollTo) {
 function summary() {
   let sum = 0;
   const t = lines().map(([g, l]) => g + ': ' + l.map(([n, p, z]) => { if (typeof p === 'string') return `${n} (${p}${z ? ', ' + z : ''})`; sum += p; return p === null ? n + ' (nach Aufwand)' : n; }).join(', ')).join('\n');
-  return t + '\nRichtpreis laut Konfigurator: CHF ' + sum.toLocaleString('de-CH');
+  return (paketGilt() ? `Paket «${paket().h}» (Festpreis ${chf(paket().preis)} mit Einrichtung)\n` : '') + t + '\nRichtpreis laut Konfigurator: CHF ' + sum.toLocaleString('de-CH');
 }
+const maxVon = id => { const [g, o] = zaehlbar.find(([, o]) => units(o).some(u => u.id === id)); return o.max || g.max || 6; };
 $('ksteps').addEventListener('change', e => {
   const g = GROUPS.find(x => 'k-' + x.id === e.target.name), id = e.target.value; if (!g) return;
   if (g.one) state[g.id] = id;
@@ -273,17 +317,18 @@ $('ksteps').addEventListener('change', e => {
 $('ksteps').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'kminus') state.cams--; else if (b.id === 'kplus') state.cams++;
-  else if (b.dataset.q) state.qty[b.dataset.q] = Math.min(GROUPS.find(g => g.qty && g.opts.flatMap(units).some(u => u.id === b.dataset.q)).max || 6, Math.max(0, (state.qty[b.dataset.q] || 0) + +b.dataset.d));
+  else if (b.dataset.q) state.qty[b.dataset.q] = Math.min(maxVon(b.dataset.q), Math.max(0, (state.qty[b.dataset.q] || 0) + +b.dataset.d));
   else if (b.dataset.next) state.reached = +b.dataset.next; else return;
   render(!!b.dataset.next);
 });
 $('khints').addEventListener('click', e => { const i = e.target.dataset.fix; if (i !== undefined && fixes[i]) { fixes[i].do(); render(); } });
 $('kreset').addEventListener('click', () => { state = JSON.parse(JSON.stringify(START)); shown = new Set(); render(); root.scrollIntoView(); });
-$('ksend').addEventListener('click', () => {
+$('ksend').addEventListener('click', uebernehmen);
+function uebernehmen() {
   window.sceneoKonfigText = summary();
   const w8 = $('w8'); if (w8 && state.betreuung) w8.checked = state.betreuung === 'abo';   // Wahl im Konfigurator gilt auch im Formular
   const f = $('f'); if (f) f.dispatchEvent(new Event('input'));
   const k = $('kontakt'); if (k) k.scrollIntoView({ behavior: 'smooth' });
-});
+}
 render();
 })();
