@@ -120,7 +120,7 @@ const GROUPS = [
     { id: 'gu53', cat: 'Licht', art: 'mr16', n: 'Spot GU5.3', d: 'Für Niedervolt-Spots mit zwei dünnen Stiften (12 V, auch MR16). Von Philips Hue, dimmbar, mit Zigbee. Ob Ihr Trafo passt, klären wir vorab.', ok: s => has('zigbee'), v: [
       { id: 'gu53w', k: 'Warm bis kalt', n: 'Spot GU5.3 (warm bis kalt)', p: 45 },
       { id: 'gu53c', k: 'Mit Farbe', n: 'Spot GU5.3 (mit Farbe)', p: 65 } ] },
-    { id: 'cob', cat: 'Licht', art: 'strip', n: 'COB-LED-Streifen nach Mass', d: 'Durchgehende Lichtlinie ohne sichtbare Punkte, für Möbel, Küche, Decke oder Treppe. Sie wählen die Länge in Metern. Pro Streifen braucht es ein Set aus Netzteil und Zigbee-Steuerung, das für bis zu 5 Meter reicht; wir rechnen es automatisch dazu. Preis ohne Aluprofil.', ok: s => has('zigbee'), v: [
+    { id: 'cob', cat: 'Licht', art: 'strip', n: 'COB-LED-Streifen nach Mass', d: 'Von BTF-Lighting: durchgehende Lichtlinie ohne sichtbare Punkte und mit guter Farbwiedergabe (Ra über 90), für Möbel, Küche, Decke oder Treppe. Sie wählen die Länge in Metern. Pro Streifen braucht es ein Set aus Netzteil und Zigbee-Steuerung, das für bis zu 5 Meter reicht; wir rechnen es automatisch dazu. Preis ohne Aluprofil.', ok: s => has('zigbee'), v: [
       { id: 'cobw', k: 'Warm bis kalt', n: 'COB-LED-Streifen (warm bis kalt)', p: 25, m: true },
       { id: 'cobc', k: 'Mit Farbe und Weiss', n: 'COB-LED-Streifen (mit Farbe und Weiss)', p: 35, m: true },
       { id: 'cobset', k: 'Netzteil und Steuerung', n: 'Netzteil und Steuerung für LED-Streifen', p: 90, min: s => Math.ceil((s.qty.cobw || 0) / 5) + Math.ceil((s.qty.cobc || 0) / 5) } ] },
