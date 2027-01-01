@@ -472,7 +472,7 @@ export async function start(host) {
     // Lautsprecher: Wer spielt, sendet Ringe aus. Mit Tiefentest, damit Dach und Wände sie verdecken. Zur Kamera hin vorgezogen, damit das Gerät selbst sie nicht abschneidet
     if (eD < .98 && ton.some(q => q > .01)) {
       gl.disable(gl.CULL_FACE); gl.useProgram(P4.p); gl.bindVertexArray(leer); gl.uniformMatrix4fv(P4.u.uVP, false, VP); gl.uniform3f(P4.u.uFarbe, .13, .78, .47);
-      LAUT.forEach((q, i) => { const og = q.raum.etage === 'og', st = ton[i] * (og ? dO : 1) * (1 - eD); if (st < .01 || (Z.raum && q.raum !== Z.raum)) return;   // im Raumbild nur der eigene Lautsprecher: Die anderen stünden still const o = [q.ort[0], q.ort[1], q.ort[2] + (og ? hO : 0) + .04], zu_ = minus(auge, o), l_ = Math.hypot(...zu_), p = o.map((x, j) => x + zu_[j] / l_ * .3);
+      LAUT.forEach((q, i) => { const og = q.raum.etage === 'og', st = ton[i] * (og ? dO : 1) * (1 - eD); if (st < .01 || (Z.raum && q.raum !== Z.raum)) return; /* im Raumbild nur der eigene Lautsprecher: Die anderen stünden still */ const o = [q.ort[0], q.ort[1], q.ort[2] + (og ? hO : 0) + .04], zu_ = minus(auge, o), l_ = Math.hypot(...zu_), p = o.map((x, j) => x + zu_[j] / l_ * .3);
         const r = Math.max(9 * dpr, (.26 + .3 * q.laut / 100) * h / 2 / (Math.tan(FOV / 2) * (VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15])));   // Reichweite der Ringe in Metern, wächst mit der Lautstärke
         gl.uniform3f(P4.u.uPx, w / 2, h / 2, r); gl.uniform3fv(P4.u.uOrt, p); gl.uniform4f(P4.u.uArt, zeitS, r, st, -1); gl.drawArrays(gl.TRIANGLES, 0, 6); });
     }
