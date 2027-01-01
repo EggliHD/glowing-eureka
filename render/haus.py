@@ -343,7 +343,7 @@ def bewegt(f, i, pose=lambda x: x):   # Kamera kurz vor und nach dem Bild setzen
 def bild(name): r.filepath = os.path.join(ziel, name+'.png'); t0 = time.time(); bpy.ops.render.render(write_still=True); print('ZEIT', name, round(time.time()-t0, 1), flush=True)
 def liste():
     if len(sys.argv) < 6: return range(72 if DREH else N)
-    a = sys.argv[5]; return range(int(a.split('-')[0]), int(a.split('-')[1])+1) if '-' in a else [int(x) for x in a.split(',')]
+    return [i for t in sys.argv[5].split(',') for i in (range(int(t.split('-')[0]), int(t.split('-')[1])+1) if '-' in t else [int(t)])]   # etwa 0-6,60-72
 if modus == 'fahrt':
     anker = {}
     for i in range(N):
