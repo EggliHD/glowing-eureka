@@ -71,7 +71,7 @@ const ORT = 'CHF 250 bis 800';   // Einrichtung vor Ort: genauer Preis in der Of
 const GROUPS = [
   { id: 'zentrale', title: 'Zentrale', text: 'Die Zentrale ist ein kleiner Computer, der bei Ihnen zu Hause steht. Darauf läuft Home Assistant und steuert alle Geräte – auch wenn das Internet einmal ausfällt.', one: true, opts: [
     { id: 'pi5', art: 'pi', n: 'Raspberry Pi 5', d: 'Kleiner, sparsamer Computer, etwa so gross wie eine Zigarettenschachtel. Das Gehäuse drucken wir selbst im 3D-Drucker. Gehäuse, Lüfter, Speicher und alle weiteren Teile bauen wir kostenlos für Sie zusammen – Sie erhalten ein fertiges Gerät. Den Arbeitsspeicher (4 oder 8 GB) wählen Sie in einem späteren Schritt.', p: 160, ab: true },
-    { id: 'green', art: 'green', n: 'Home Assistant Green', d: 'Fertiges Gerät vom Hersteller von Home Assistant: einstecken und loslegen. 4 GB Arbeitsspeicher und 32 GB Speicher sind fest eingebaut und lassen sich nicht erweitern.', p: 120 },
+    { id: 'green', art: 'green', n: 'Home Assistant Green', d: 'Fertiges Gerät vom Hersteller von Home Assistant: einstecken und loslegen. 4 GB Arbeitsspeicher und 32 GB Speicher sind fest eingebaut und lassen sich nicht erweitern.', p: 270 },
     { id: 'minipc', art: 'mini', n: 'Mini-PC', d: 'Kleiner, vollwertiger Computer mit 8 GB Arbeitsspeicher und eingebauter SSD. Die richtige Wahl für mehrere Kameras mit Aufzeichnung oder sehr viele Geräte.', p: 400 } ] },
   { id: 'kam', title: 'Kameras', text: 'Möchten Sie Kameras einbinden? Die Bilder erscheinen auf Ihrem Dashboard.', one: true, cam: 90, opts: [
     { id: 'nein', art: 'nocam', n: 'Keine Kameras', d: 'Lässt sich später jederzeit nachrüsten.', p: 0 },
