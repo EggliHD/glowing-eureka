@@ -1,5 +1,5 @@
 """Haus für die Startseite. Aufruf: haus.py <modus> <breite> <samples> <zielordner> [bilder z.B. 0-192 oder 0,10,20]
-Modi: auftakt (Haus dreht ins Bild), fahrt (Kamerafahrt beim Scrollen), licht (Bild 0 mit einzeln geschalteten Lampen), dreh (drehbares Modell)."""
+Modi: auftakt (Haus dreht ins Bild), fahrt (Kamerafahrt beim Scrollen), licht (Bild 0 mit einzeln geschalteten Lampen), dreh (drehbares Modell), modell (Haus zum Steuern)."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bausteine import *
 import json
@@ -159,6 +159,9 @@ def pflanze(x, y, z, h=.9, s=5):
         me = bpy.data.meshes.new('Blatt'); me.from_pydata(v, [], f); me.materials.append(mt); sc.collection.objects.link(bpy.data.objects.new('Blatt', me))
 G = {}
 def geraet(name, x, y, z, gr=(.07, .03, .07)): quader(name, x-gr[0]/2, x+gr[0]/2, y-gr[1]/2, y+gr[1]/2, z-gr[2]/2, z+gr[2]/2, LACK, fase=.008); G[name] = (x, y, z)
+BOX = putz('Lautsprecher', (0.060, 0.063, 0.070), korn=380, st=.55, rau=.9)
+def lautsprecher(raum, x, y, z, b=.16, h=.24):   # kompakter WLAN-Lautsprecher, einer je Raum. Ob er spielt, zeigt im steuerbaren Haus der Browser (haus3d.js, LAUT)
+    rohr('Lautsprecherfuss', (x, y, z), (x, y, z+.008), b*.42, DUNKEL); polster('Lautsprecher', x-b/2, x+b/2, y-b/2, y+b/2, z+.006, z+h, BOX, .055); rohr('Lautsprecherring', (x, y, z+h-.001), (x, y, z+h+.004), b*.30, KANTE); G['ls_'+raum] = (x, y, z+h*.55)
 yb = BY-W
 # Wohnen
 polster('Teppich', 1.1, 4.4, 2.0, 4.6, .012, .035, TEPP, .008)
@@ -175,8 +178,9 @@ quader('Sideboard', .28, .72, 1.9, 4.9, .06 if GROSS else .18, SB, EICHE, fase=.
 if GROSS: [quader('Fuge', .715, .7235, 1.9+k*.75-.003, 1.9+k*.75+.003, .08, .84, DUNKEL) for k in range(1, 4)]; quader('Liftschlitz', .47, .62, 2.66, 4.14, SB-.01, SB+.002, DUNKEL)
 if not DREH: quader('Bild', 1.9, 3.5, yb-.04, yb, 1.25, 2.1, DUNKEL, fase=.004); quader('Bildfläche', 1.94, 3.46, yb-.046, yb-.03, 1.29, 2.06, BETT); quader('Bildform', 2.15, 2.75, yb-.05, yb-.04, 1.42, 1.9, SOFA); quader('Bildform', 2.6, 3.2, yb-.053, yb-.045, 1.36, 1.7, SENF)
 stehlampe(4.72, 4.9, .012, 1.5, 'wohnen', 60); pflanze(.62, 5.35, .012, 1.3, 5); licht(flaeche('Decke Wohnen', (2.7, 3.0, H-.03), (2.7, 3.0, 0), (2.4, 1.6), 55, WARM, 'wohnen'), 'wohnen')
-stehlampe(.5, 2.15, SB, .22, 'wohnen', 12, .6)
-geraet('zentrale', .50, 4.55 if GROSS else 4.0, SB+.03, (.15, .15, .05)); 
+stehlampe(.5, 2.42 if GROSS else 2.15, SB, .22, 'wohnen', 12, .6)
+geraet('zentrale', .50, 4.55 if GROSS else 4.0, SB+.03, (.15, .15, .05))
+if GROSS: lautsprecher('wohnen', .50, 2.05, SB)
 # Küche und Essen
 quader('Küchenzeile', 5.55+KX, 8.7+KX, 5.10, yb, .012, .88, LACK, fase=.006); quader('Arbeitsplatte', 5.5+KX, 8.74+KX, 5.06, yb, .88, .92, EICHE, fase=.004)
 if not DREH: quader('Oberschrank', 5.55+KX, 8.0+KX, 5.38, yb, 1.45, 2.15, LACK, fase=.006)
@@ -223,7 +227,8 @@ if GROSS:
     quader('Kühlschrank', 8.08+KX, 8.70+KX, 5.06, yb, .012, 2.05, METALL, fase=.012); quader('Kühlfuge', 8.08+KX, 8.70+KX, 5.052, 5.066, 1.22, 1.23, DUNKEL); quader('Kühlgriff', 8.13+KX, 8.155+KX, 5.02, 5.05, 1.3, 1.75, DUNKEL)
     quader('Spüle', 5.85+KX, 6.45+KX, 5.2, 5.6, .905, .925, DUNKEL, fase=.01); rohr('Hahn', (6.15+KX, 5.64, .92), (6.15+KX, 5.64, 1.2), .014, METALL); rohr('Hahn', (6.15+KX, 5.64, 1.2), (6.15+KX, 5.44, 1.2), .012, METALL)
     for x, h_, m_ in ((7.55, .16, LEHM), (7.68, .22, KANTE), (7.80, .13, SENF)): rohr('Dose', (x+KX, 5.58, .92), (x+KX, 5.58, .92+h_), .05, m_)
-    quader('Brett', 5.60+KX, 5.64+KX, 5.35, 5.62, .92, 1.25, EICHE, fase=.008)
+    quader('Brett', 6.88+KX, 7.20+KX, yb-.035, yb-.005, .92, 1.27, EICHE, fase=.008)
+    lautsprecher('kueche', 5.70+KX, 5.48, .92)
     for x in (6.55, 7.1, 7.65):
         for y in (2.72, 3.22): rohr('Teller', (x+TX, y, .766), (x+TX, y, .778), .12, LACK); rohr('Glas', (x+TX+.17, y, .766), (x+TX+.17, y, .87), .03, STOFF)
     # Wohnen
@@ -233,6 +238,7 @@ if GROSS:
     # Schlafen und Büro
     quader('Schrank', 4.48, 5.10, 1.0, 3.2, Z2, Z2+2.15, LACK, fase=.01); [quader('Fuge', 4.472, 4.482, 1.0+k*.55-.003, 1.0+k*.55+.003, Z2+.06, Z2+2.1, DUNKEL) for k in range(1, 4)]; [quader('Griff', 4.455, 4.475, 1.0+k*.55+s_*.06-.008, 1.0+k*.55+s_*.06+.008, Z2+.95, Z2+1.25, DUNKEL) for k in (1, 3) for s_ in (-1, 1)]
     quader('Bild', 2.1, 3.2, yb-.03, yb, Z2+1.35, Z2+2.0, DUNKEL, fase=.008); quader('Bildfläche', 2.14, 3.16, yb-.036, yb-.028, Z2+1.39, Z2+1.96, SOFA); quader('Bildform', 2.5, 2.95, yb-.04, yb-.034, Z2+1.5, Z2+1.8, SENF)
+    lautsprecher('schlafen', .50, 4.50, Z2+.8); lautsprecher('buero', 7.82+OX, 5.48+OY, Z2+.75)
     quader('Bank', 1.75, 3.55, 2.72, 3.08, Z2+.08, Z2+.44, STOFF, fase=.04); quader('Tastatur', 6.85+OX, 7.3+OX, 5.08+OY, 5.22+OY, Z2+.75, Z2+.765, KANTE); quader('Maus', 7.42+OX, 7.48+OX, 5.1+OY, 5.2+OY, Z2+.75, Z2+.775, KANTE); rohr('Becher', (6.45+OX, 5.35+OY, Z2+.75), (6.45+OX, 5.35+OY, Z2+.85), .04, SENF)
     polster('Teppich', 8.3, 10.7, .65, 2.2, Z2, Z2+.02, TEPP, .008); polster('Sessel', 10.05, 10.75, 1.0, 1.7, Z2+.15, Z2+.42, SENF, .06); polster('Sesselrücken', 10.65, 10.85, 1.0, 1.7, Z2+.3, Z2+.85, SENF, .06)
     # Bad
@@ -326,7 +332,7 @@ def zeitpunkt(i):
         if i <= b: return u+(v-u)*max(0, i-a)/(b-a)
     return 1
 def auftakt(i):   # Das Haus dreht ins Bild und endet genau auf Bild 0 der Fahrt, die Lichter gehen nacheinander an
-    u = min(1, max(0, i/(NA-1))); k = gl(0, 1, u**.72); w = math.radians(-88*(1-k)); g = 1+.42*(1-k); a = Vector(AUF[0][1]); d = Vector(ORT[0][1])-a
+    u = min(1, max(0, i/(NA-1))); k = gl(0, 1, u**.9); w = math.radians(-88*(1-k)); g = 1+.42*(1-k); a = Vector(AUF[0][1]); d = Vector(ORT[0][1])-a
     stelle(a+Vector(((d.x*math.cos(w)-d.y*math.sin(w))*g, (d.x*math.sin(w)+d.y*math.cos(w))*g, d.z+9*(1-k))), a, BRE[0][1][0]); schnitt(9); zeit(0); sc.view_settings.exposure = .55
     schalte({n: gl(t, t+.10, u) for n, t in (('aussen', .10), ('wohnen', .22), ('tv', .28), ('kueche', .36), ('treppe', .46), ('buero', .52), ('schlafen', .64))})
 r.use_motion_blur = True; r.motion_blur_shutter = .5
@@ -350,7 +356,9 @@ elif modus == 'licht':   # 5. Angabe: Bildnummer der Fahrt (0 = Abend von aussen
     b_ = int(sys.argv[5]) if len(sys.argv) > 5 else 0; r.use_motion_blur = False; fahrt(zeitpunkt(b_))
     gr = {'aus': (), 'wohnen': ('wohnen', 'tv'), 'kueche': ('kueche',), 'schlafen': ('schlafen',), 'buero': ('buero', 'treppe'), 'aussen': ('aussen',)}
     if b_: gr['wohnen'] = ('wohnen',); gr['tv'] = ('tv',)
-    for name, an in gr.items(): schalte({k: 1.0 if k in an else 0.0 for k in LAMPEN}); bild(name)
+    nur = sys.argv[6].split(',') if len(sys.argv) > 6 else list(gr)   # 6. Angabe: nur diese Gruppen
+    for name, an in gr.items():
+        if name in nur: schalte({k: 1.0 if k in an else 0.0 for k in LAMPEN}); bild(name)
 elif modus == 'dreh':
     r.resolution_y = breite*3//4; schalte({}); zeit(0.55); sc.view_settings.exposure = .25; n = 72
     for i in liste():
