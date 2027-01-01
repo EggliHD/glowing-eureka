@@ -27,6 +27,7 @@ python3 streifen.py 1100 40 aus/cob-streifen             # LED-Streifen im Konfi
 ```
 
 - Ein Wisch löst genau einen Film aus (rund eine Sekunde). Verweigert das Handy das Abspielen, etwa im Stromsparmodus, blendet `start.js` zum nächsten Standbild über.
+- Mausrad und Trackpad steuert `start.js` selbst (`rad`): Eine Geste ist eine Fahrt, die Seite springt dabei unsichtbar zum nächsten Halt. Das Einrasten des Browsers gilt nur fürs Wischen und für die Pfeiltasten, denn mit dem Rad zog es die Seite nach einem Klick zum alten Halt zurück, und das Haus flog hin und wieder her. Filme laufen nie 1.8-fach (unregelmässig ausfallende Bilder), sondern einfach oder doppelt.
 - Beim Öffnen läuft `film/*-auftakt.mp4` (2.75 Sekunden), bis dahin steht `*-start.webp`. Danach übernehmen die schaltbaren Lampen, ihre Knöpfe erscheinen erst dann. Wer zurückkommt, schon scrollt oder weniger Bewegung wünscht, sieht ihn nicht. Ist der Film nach drei Sekunden nicht geladen, gehen stattdessen nur die Lichter an.
 - Die Lage des Hauses im Fenster steht je Halt in `FORMAT` in `film.py`. Im Querformat muss links Platz für den Text bleiben (geprüft von 1024 bis 1920 px Breite).
 - `film/*-<lampe>.webp` enthält nur das zusätzliche Licht einer Gruppe, das auf `*-aus.webp` addiert wird.

@@ -9,11 +9,11 @@ const klemm = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const h3 = $('#haus3d'), buehne = $('.buehne'), halt = $('.halt'), film = $('.film'), leiste = $('.leiste .glas'), wurzel = document.documentElement;
 if (ruhig) wurzel.classList.add('ruhig');
 const GRUPPEN = ['wohnen', 'kueche', 'schlafen', 'buero', 'aussen'], hochkant = matchMedia('(max-aspect-ratio:9/10)');
-let fmt, abend, lichter, standbild, filme, stand = 0, will = 0, laeuft = null, lauf = 0;
+let fmt, abend, lichter, standbild, filme, rohe, stand = 0, will = 0, laeuft = null, lauf = 0;
 const pfad = n => `bilder/film/${fmt}-${n}`;
 function neuesBild(name, klasse) { const i = new Image(); i.alt = ''; i.decoding = 'async'; i.className = klasse; if (name) i.src = pfad(name) + '.webp'; return i; }
 function baueFilm() {
-  const mein = ++lauf; fmt = hochkant.matches ? 'hoch' : 'quer'; laeuft = null; filme = {};
+  const mein = ++lauf; fmt = hochkant.matches ? 'hoch' : 'quer'; laeuft = null; filme = {}; rohe = {};
   $$('.abend,.stand,video,svg', film).forEach(e => e.remove()); s2 = null; weichPaar = null; clearTimeout(weichUhr);
   standbild = [0, 1, 2, 3].map(() => { const i = neuesBild('', 'stand'); film.append(i); return i; });
   // Der Abend liegt in Schichten: Haus ohne Licht, darüber jede Lampengruppe einzeln
@@ -28,10 +28,12 @@ function baueFilm() {
     ['aussen', 'wohnen', 'kueche', 'schlafen', 'buero'].forEach((g, n) => setTimeout(() => { if (mein === lauf) zeigeLicht(g); }, 350 + n * 260));
   }).catch(() => { if (mein === lauf) { halt.classList.remove('vor'); grundbild(); } });
   if (ruhig) return;
-  // Filme ganz laden, damit die Fahrt ohne Warten beginnt
+  // Filme ganz laden, damit die Fahrt ohne Warten beginnt. Die Video-Elemente entstehen erst nach dem Auftakt, eines nach dem anderen:
+  // Jedes neue Video startet einen Decoder, und das liess am Computer den laufenden Auftakt stocken. Wer vorher scrollt, bekommt seinen Film sofort (filmVon).
+  let reihe = kern.then(() => new Promise(ja => setTimeout(ja, mitAuftakt ? 600 : 0)), () => {});
   [['0v'], ['1v'], ['2v'], ['0r', '1r', '2r']].reduce((vorher, namen) => vorher.then(() => Promise.all(namen.map(n => fetch(pfad(n) + '.mp4').then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
-    if (mein !== lauf) return; const v = neuesVideo(b); film.append(v); filme[n] = v;
-  }, () => {})))), mitAuftakt ? geladen : Promise.resolve()).then(() => { if (mein === lauf) [1, 2, 3].forEach(k => { standbild[k].src = pfad('halt' + k) + '.webp'; }); });
+    if (mein !== lauf) return; rohe[n] = b; reihe = reihe.then(() => new Promise(ja => { if (mein === lauf) filmVon(n); setTimeout(ja, 300); }));
+  }, () => {})))), mitAuftakt ? geladen : Promise.resolve()).then(() => { if (mein === lauf) [1, 2, 3].forEach(k => { standbild[k].src = pfad('halt' + k) + '.webp'; standbild[k].decode().catch(() => {}); }); });
   netz(); if (stand) springe(stand); else setzeHalt(0);   // nach dem Drehen des Geräts wieder am selben Halt
 }
 /* Auftakt: Das Haus dreht ins Bild, die Lichter gehen nacheinander an. Der Film endet genau auf dem Bild mit den schaltbaren Lampen. */
@@ -43,7 +45,7 @@ function auftakt(mein, dort) {
   return Promise.race([holen, new Promise((_, nein) => setTimeout(nein, 3000))])   // langsames Netz: nicht auf den Film warten, die Lichter gehen trotzdem an
     .then(async b => { await sichtbar(); return b; }).then(b => new Promise((ja, nein) => {
     if (mein !== lauf || will || stand) return nein();
-    const v = neuesVideo(b); let fertig = false; laeuft = v; film.append(v);
+    const v = neuesVideo(b); let fertig = false; laeuft = v; v.auftakt = true; film.append(v);
     const ende = ok => {
       if (fertig) return; fertig = true; clearTimeout(wache); if (laeuft === v) laeuft = null; if (mein !== lauf) return v.remove();
       if (ok === false) { v.remove(); nein(); fahre(); return; }
@@ -54,6 +56,7 @@ function auftakt(mein, dort) {
     v.play().catch(() => ende(false));
   })).catch(() => false);
 }
+const filmVon = n => filme[n] || (rohe[n] ? (filme[n] = film.appendChild(neuesVideo(rohe[n]))) : null);
 function neuesVideo(b) { const v = document.createElement('video'); v.muted = v.defaultMuted = v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.disableRemotePlayback = true; v.tabIndex = -1; v.src = URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); v.load(); return v; }
 /* Vom letzten Filmbild weich auf das schärfere Standbild. Beginnt vorher die nächste Fahrt, endet die Blende sofort. */
 let weichUhr = 0, weichPaar = null;
@@ -67,7 +70,7 @@ const setzeHalt = n => { halt.dataset.halt = n; nav(); rundgang(); if (n === 2) 
 function springe(n) { weichEnde(); stand = n; if (!standbild[n].src) standbild[n].src = pfad('halt' + n) + '.webp'; oben(n ? standbild[n] : null); setzeHalt(n); }
 function fahre() {
   if (laeuft || will === stand || !buehne.getBoundingClientRect) return;
-  const vor = will > stand, nach = stand + (vor ? 1 : -1), v = filme[(vor ? stand : nach) + (vor ? 'v' : 'r')], mein = lauf;
+  const vor = will > stand, nach = stand + (vor ? 1 : -1), v = filmVon((vor ? stand : nach) + (vor ? 'v' : 'r')), mein = lauf;
   if (!v || Math.abs(will - stand) > 1) { springe(v ? will : nach); if (will !== stand) setTimeout(fahre, 350); return; }
   weichEnde(); laeuft = v; v.currentTime = 0; v.playbackRate = 1; setzeHalt(nach);
   let fertig = false; const ende = ok => {
@@ -84,14 +87,41 @@ let letztes = scrollY, richtung = 1;
 function rolle() {
   const y = scrollY, h = halt.clientHeight, r = buehne.getBoundingClientRect(), pos = -r.top / h;
   if (Math.abs(y - letztes) > 1) { richtung = y > letztes ? 1 : -1; letztes = y; }
+  if (radZiel !== null) {   // das Mausrad hat den Halt schon gewählt: unterwegs nichts umentscheiden. Rollt die Seite vom letzten Dreh noch nach, springt sie danach an ihren Platz
+    if (Math.abs(y - radZiel) > 2 && performance.now() < radBis) { clearTimeout(radRuhe); radRuhe = setTimeout(radSprung, 140); return nav(); } radZiel = null;
+  }
   if (r.bottom < h * .5) wurzel.classList.remove('rastet'); nav();
   if (r.bottom < 0) { if (stand !== 3 && !laeuft) springe(will = 3); return; }
   const n = klemm(richtung > 0 ? Math.ceil(pos - .06) : Math.floor(pos + .06), 0, 3);
-  if (n !== will) { will = n; if (laeuft) laeuft.playbackRate = 1.8; fahre(); }
+  if (n !== will) { will = n; if (laeuft) laeuft.playbackRate = 2; fahre(); }   // genau doppelt: Jedes zweite Bild fällt aus, das bleibt gleichmässig (1.8-fach ruckelte)
 }
-/* Einrasten nur beim Wischen und Drehen am Rad. Sprünge über Links dürfen frei durchlaufen. */
-const raste = () => { if (!ruhig && buehne.getBoundingClientRect().bottom > halt.clientHeight * .5) wurzel.classList.add('rastet'); };
-for (const e of ['touchstart', 'wheel']) addEventListener(e, raste, { passive: true });
+/* Einrasten nur beim Wischen und mit den Pfeiltasten. Sprünge über Links dürfen frei durchlaufen. */
+const raste = () => { radZiel = null; if (!ruhig && buehne.getBoundingClientRect().bottom > halt.clientHeight * .5) wurzel.classList.add('rastet'); };
+addEventListener('touchstart', raste, { passive: true });
+/* Mausrad und Trackpad: Eine Geste löst genau eine Fahrt aus, die Seite springt dabei zum nächsten Halt (die Bühne bleibt stehen, man sieht es nicht).
+   Mit dem Einrasten des Browsers ging das nicht: Ein Klick am Rad rollt die Seite nur ein Stück, die Fahrt begann, und der Browser zog die Seite
+   zum alten Halt zurück. Das Haus flog hin und gleich wieder her. Wer weiterdreht, fährt nach jeder Fahrt zum nächsten Halt, am letzten rollt die Seite normal weiter. */
+let radT = -1e9, radHin = 0, radSumme = 0, radMax = 0, radVor = 0, radAuf = 0, radZu = 0, radTat = false, radFrei = false, radZiel = null, radBis = 0, radRuhe = 0;
+const radSprung = () => { if (radZiel === null || Math.abs(scrollY - radZiel) <= 1) return; wurzel.style.scrollBehavior = 'auto'; scrollTo(0, radZiel); wurzel.style.scrollBehavior = ''; };   // ohne Gleiten: sonst gälte «scroll-behavior: smooth» aus dem CSS
+function rad(e) {
+  const b = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1); if (e.ctrlKey || !b || b < Math.abs(e.deltaX) || e.target.closest?.('.menu[open]')) return;
+  wurzel.classList.remove('rastet');
+  const t = e.timeStamp, hin = e.deltaY > 0 ? 1 : -1, h = halt.clientHeight, o = buehne.getBoundingClientRect().top, pos = -o / h, neu = t - radT > 180 || hin !== radHin;
+  // dieselbe Geste zieht weiter: Das Rad dreht nach der Fahrt gleich stark weiter, oder ein Trackpad legt wieder zu. Ein auslaufendes Trackpad wird nur schwächer
+  const zieht = !neu && t > radZu && (b > radVor * 1.3 + 4 ? ++radAuf > 1 : (radAuf = 0, b >= 50 && b >= .7 * radMax));
+  if (neu) { radSumme = radMax = radAuf = 0; radTat = radFrei = false; } radT = t; radHin = hin; radSumme += b; radMax = Math.max(radMax, b); radVor = b;
+  const zu = n => { radZiel = scrollY + o + n * h; radBis = t + 700; radSprung(); };
+  if (pos > 3.02) {   // unterhalb der Bühne: frei scrollen. Wer von unten hereinrollt, hält am letzten Halt an
+    if (hin < 0 && pos - b / h < 3.02 && will === 3) { e.preventDefault(); radFrei = false; radTat = true; radZu = t + 500; zu(3); } else radFrei = true;
+    return;
+  }
+  const ziel = will + hin;
+  if (ziel < 0 || ziel > 3) { if (radTat && !zieht) e.preventDefault(); else radFrei = true; return; }   // am Rand: Eine neue Geste (oder stetes Weiterdrehen) rollt die Seite frei weiter
+  if (radFrei) return; e.preventDefault(); if (radTat ? !zieht : radSumme < 24) return;
+  radTat = true; radAuf = 0; radZu = t + 850; will = ziel; zu(ziel); if (laeuft?.auftakt) laeuft.playbackRate = 2; fahre();
+}
+// Der Griff ins Rad bremst das Scrollen der ganzen Seite leicht, darum nur, solange die Bühne im Bild ist
+if (!ruhig) new IntersectionObserver(([e]) => { if (e.isIntersecting) addEventListener('wheel', rad, { passive: false }); else removeEventListener('wheel', rad); }).observe(buehne);
 /* Dashboard auf einem Bildschirm: Beim Wischen rastet es von selbst ein (CSS, nur bei Berührung).
    Mit dem Mausrad gibt es nur einen Schubs in Scrollrichtung, damit niemand daran hängen bleibt. */
 addEventListener('touchstart', () => wurzel.classList.add('tast'), { passive: true });
