@@ -34,8 +34,8 @@ for o in [o for o in sc.objects if o.type == 'MESH']:
     for i, m in enumerate(me.materials):
         if m and m.name in urspr: me.materials[i] = urspr[m.name]
     P = len(me.polygons); mz = np.array([p.center[:] for p in me.polygons]); no = np.array([p.normal[:] for p in me.polygons])
-    innen = (mz[:, 0] > W-.02) & (mz[:, 0] < BX-W+.02) & (mz[:, 1] > .13) & (mz[:, 1] < BY-W+.02) & (t > 1); raum = np.where(innen, (mz[:, 0] > 5.18)*1+1+(2 if ZONE(t) == 'og' else 0), 0)
-    if n in ('Vorn EG', 'Vorn OG', 'Links', 'Rechts', 'Hinten', 'Trennwand'): raum = np.where((no[:, 2] > .9) & (np.abs(mz[:, 2]-b[2]) < .01) & (b[2] > (5 if og else 2.5)), (mz[:, 0] > 5.18)*1+1+(2 if og else 0), raum)   # Mauerkronen zählen als innen
+    innen = (mz[:, 0] > W-.02) & (mz[:, 0] < BX-W+.02) & (mz[:, 1] > .13) & (mz[:, 1] < BY-W+.02) & (t > 1); og_ = ZONE(t) == 'og'; RA = np.where(mz[:, 0] < 5.18, 1, 2) if not og_ else np.where(mz[:, 0] < 5.18, 3, np.where((mz[:, 0] > 7.15) & (mz[:, 1] < 3.45), 4, 5)); raum = np.where(innen, RA, 0)   # 5: Flur und Bad
+    if n in ('Vorn EG', 'Vorn OG', 'Links', 'Rechts', 'Hinten', 'Trennwand'): raum = np.where((no[:, 2] > .9) & (np.abs(mz[:, 2]-b[2]) < .01) & (b[2] > (5 if og else 2.5)), RA, raum)   # Mauerkronen zählen als innen
     if t == 12: raum[:] = np.where(no[:, 1] > .5, 2, 0)
     farbe = np.array([grund(m) for m in me.materials]); hz = np.array([HOLZ.get(m.name, 0) for m in me.materials]); mx = np.empty(P, int); me.polygons.foreach_get('material_index', mx); mx = np.clip(mx, 0, len(farbe)-1)
     for k, w_ in (('teil', np.full(P, t)), ('raum', raum), ('lampe', np.full(P, lampe)), ('holz', hz[mx]), ('glanz', np.array([GLANZ.get(m.name, 0) for m in me.materials])[mx])): me.attributes.new(k, 'INT', 'FACE').data.foreach_set('value', np.asarray(w_, np.int32))
@@ -94,7 +94,7 @@ if NUR == 'netz': sys.exit()
 def lichtnr(o):
     n = name(o); x, _, zz = o.location
     if n == 'Birne': return (6 if x < 5.2 else 8) if zz > 2.8 else (2 if x < 5.2 else 3)
-    return {'Decke Wohnen': 1, 'Decke Küche': 3, 'Küchenlicht': 4, 'Decke Schlafen': 5, 'Decke Büro': 7}.get(n, 9)
+    return {'Decke Wohnen': 1, 'Decke Küche': 3, 'Küchenlicht': 4, 'Decke Schlafen': 5, 'Decke Büro': 7, 'Decke Flur': 11, 'Decke Bad': 11}.get(n, 9)
 LAMPE = [(o, o.data.energy, lichtnr(o)) for o in sc.objects if o.type == 'LIGHT']
 for o, _, _ in LAMPE: o.data.color = (1, 1, 1)
 for m in bpy.data.materials:   # Leuchtkörper strahlen nicht selbst, das übernehmen die Birnen
@@ -133,7 +133,7 @@ def glaette(a, al):
     w_ = np.where(f_ > 0, w_, w_[g_ > 0].mean()); return w_, float(s_)
 def speichere(z, k, a, al):
     np.savez(f'{ziel}/roh-{z}-{k}.npz', a=a.astype(np.float32), al=al > .5); w_, s_ = glaette(a, al); cv2.imwrite(f'{ziel}/{z}-{k}.webp', cv2.cvtColor(np.clip(np.round(w_*255), 0, 255).astype(np.uint8), cv2.COLOR_GRAY2BGR), [cv2.IMWRITE_WEBP_QUALITY, 86]); kopf['skala'].setdefault(z, [0]*6)[k] = round(s_*s_, 4)
-LAGE = {'eg': [(1,), (2,), (3,), (4, 9)], 'og': [(5,), (6,), (7,), (8, 9)], 'aussen': [(9,), (1, 2), (3, 4), (5, 6, 7, 8)]}
+LAGE = {'eg': [(1,), (2,), (3,), (4, 9)], 'og': [(5,), (6,), (7,), (8, 9, 11)], 'aussen': [(9,), (1, 2), (3, 4), (5, 6, 7, 8, 11)]}
 for z in ('eg', 'og', 'aussen') if NUR == 'alles' else (NUR,):
     speichere(z, 0, *brenne(z, sonne_=4.2))
     h_, al = brenne(z, himmel_=1)

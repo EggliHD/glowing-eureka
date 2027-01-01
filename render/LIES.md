@@ -27,6 +27,7 @@ AUS=1 python3 geraete.py licht 1000 48 aus/licht-aus    # dieselbe Lampe ausgesc
 - Dashboard auf einem Bildschirm: Die Tageszeiten und Automationen stehen in der Liste `TAG` in `website/haus3d.js`.
 - Lichtkarten: pro Zone (eg, og, aussen) sechs Graustufenbilder: Sonne, Himmel und vier Lampengruppen. Der Shader mischt und färbt sie, darum braucht Schalten kein neues Rechnen.
 - Treppenlicht, Fernseher auf dem Lift, Lüfter der Wärmepumpe und die Leitungen für den Stromfluss stehen nicht im gerechneten Modell. `haus3d.js` zeichnet und beleuchtet sie direkt. Verschiebt sich die Treppe oder das Sideboard in `haus.py`, müssen die Masse dort mit.
+- Das Haus fürs Dashboard (Modus `modell`, in `haus.py` unter `MODELL`) ist 11.6 m breit und hat oben Flur, Bad und Türen. Die Filme und Standbilder zeigen weiterhin das 9 m breite Haus. Räume, Lampen, Kameras und Stromleitungen in `haus3d.js` hängen an diesen Massen.
 - Energiewerte: Beispielhaus, gerechnet in `strom()` in `haus3d.js` aus Tageszeit und Wetter. Es sind keine Messwerte.
 - Bildschirminhalte von Tablet und Handy: `oberflaeche.html` (Bereiche `#t` und `#p` als `t.png` und `p.png` fotografieren).
 - `bausteine.py` stammt aus der Video-Pipeline (`bau3d.py`).
