@@ -133,8 +133,67 @@ if (sWahl && !ruhig) { sWahl.hidden = false; sWahl.addEventListener('click', e =
 baueFilm(); hochkant.addEventListener('change', baueFilm); addEventListener('resize', lege);
 if (ruhig) { addEventListener('scroll', nav, { passive: true }); nav(); } else { addEventListener('scroll', rolle, { passive: true }); addEventListener('resize', rolle); rolle(); }
 
-/* ---------- Haus zum Steuern: erst laden, wenn es in die Nähe kommt ---------- */
-if (h3) new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); import('./haus3d.js').then(m => m.start(h3)).catch(e => console.warn('Haus 3D:', e)); } }, { rootMargin: '900px' }).observe(h3);
+/* ---------- Haus zum Steuern: erst laden, wenn es in die Nähe kommt oder jemand auf der Karte «Ihr Haus als 3D-Dashboard» danach fragt.
+   Wer von der Karte kommt, landet in der Energie-Ansicht am Mittag: dieselbe Ansicht wie auf dem Bild dort. ---------- */
+let hausLaedt = null, energieWunsch = false;
+const ladeHaus = () => hausLaedt ||= import('./haus3d.js').then(m => m.start(h3)).catch(e => console.warn('Haus 3D:', e));
+const zeigeEnergie = () => { if (energieWunsch && h3.steuer) { energieWunsch = false; h3.steuer.mittag(); } };
+if (h3) {
+  new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); ladeHaus().then(zeigeEnergie); } }, { rootMargin: '900px' }).observe(h3);
+  for (const a of $$('[data-energie]')) a.addEventListener('click', () => { energieWunsch = true; ladeHaus().then(zeigeEnergie); });
+}
+
+/* ---------- Karte «Ihr Haus als 3D-Dashboard»: Das Bild zeigt die Energie-Ansicht am Mittag, samt Leitungen und Knoten (render/karte.py).
+   Hier kommt dazu, was sich bewegt: Lichtpunkte wandern den Leitungen entlang, Ringe breiten sich aus, die Werte schwanken leicht.
+   Kamera (VP), Bögen, Tempo und Werte sind dieselben wie in haus3d.js. Ändert sich dort etwas, rechnet karte.py Bild und Kamera neu. ---------- */
+const eBild = $('.e-bild');
+if (eBild) {
+  const cv = $('canvas', eBild), x = cv.getContext('2d'), bild = $('img', eBild), klein = matchMedia('(max-width:599px)');   // wie im <picture>: Am Handy hat das Bild kräftigere Linien
+  const VP = [2.0471, -0.82865, -0.69512, -0.64484, 1.9089, 0.88862, 0.74543, 0.69151, 0, 3.5287, -0.35095, -0.32557, -14.914, -8.785, 28.049, 30.107];
+  const KERN = [5.9, -.1, 2.72], BOGEN = { solar: [[5.8, 1.4, 6.78], [6.3, -1.7, 6.6], [5.9, -2.1, 4.2], KERN], netz: [[-2.0, -1.7, .05], [-1.9, -2.9, 2.5], [2.6, -2.2, 2.72], KERN], wp: [KERN, [9.2, -2.0, 2.72], [13.0, -.6, 3.6], [12.3, 3.1, 1.06]] };
+  const FARBE = { solar: '255 198 64', netz: '125 155 255', wp: '255 125 92', kern: '158 230 255' };
+  const ort = p => { const [a, b, w] = [0, 1, 3].map(i => VP[i] * p[0] + VP[i + 4] * p[1] + VP[i + 8] * p[2] + VP[i + 12]); return [a / w * .5 + .5, .5 - b / w * .5]; };   // Ort im Bild, 0 bis 1
+  // Jede Leitung als Punkte im Abstand von 5 cm (im Haus gemessen): So laufen die Lichtpunkte gleich schnell wie im Dashboard
+  const WEG = {}; for (const k in BOGEN) {
+    const B = BOGEN[k], roh = [], Q = []; let l = 0, vor;
+    for (let i = 0; i <= 400; i++) { const t = i / 400, u = 1 - t, p = [0, 1, 2].map(j => u * u * u * B[0][j] + 3 * u * u * t * B[1][j] + 3 * u * t * t * B[2][j] + t * t * t * B[3][j]); if (vor) l += Math.hypot(p[0] - vor[0], p[1] - vor[1], p[2] - vor[2]); roh.push([l, ...ort(p)]); vor = p; }
+    for (let d = 0, j = 0; d <= l; d += .05) { while (roh[j + 1][0] < d) j++; const a = roh[j], b = roh[j + 1], f = (d - a[0]) / (b[0] - a[0]); Q.push([a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]); }
+    WEG[k] = { Q, l: (Q.length - 1) * .05 };
+  }
+  const KNOTEN = { solar: ort(BOGEN.solar[0]), netz: ort(BOGEN.netz[0]), wp: ort(BOGEN.wp[3]), kern: ort(KERN) }, lauf = { solar: 0, netz: 0, wp: 0 }, zahl = Object.fromEntries($$('[data-e]', eBild).map(e => [e.dataset.e, e]));
+  let W = 0, H = 0, dpr = 1, vorher = 0, wertUhr = -1e9, sichtbar = false, an = false;
+  const punkt = (Q, d) => { const i = klemm(d / .05, 0, Q.length - 1), j = Math.min(i | 0, Q.length - 2), f = i - j; return [(Q[j][0] + (Q[j + 1][0] - Q[j][0]) * f) * W, (Q[j][1] + (Q[j + 1][1] - Q[j][1]) * f) * H]; };
+  function male(t) {
+    const dt = vorher && !ruhig ? Math.min(100, t - vorher) / 1000 : 0, s = ruhig ? 8 : t / 1000; vorher = t;
+    // Werte vom Mittag, leicht schwankend wie im Dashboard (dort strom() und rechneStrom())
+    const z = ruhig ? 0 : .6 * Math.sin(s * .9) + .4 * Math.sin(s * 2.3 + 1), sol = 6.19 * (1 + z * .03), wp = 1.2 * (1 - z * .02), haus = wp + 3 + .91 * (1 + z * .04), P = { solar: sol, netz: haus - sol, wp };
+    if (t - wertUhr > 400) { wertUhr = t; const T = { solar: sol, haus, wp, netz: sol - haus }; for (const k in T) { const v = T[k].toFixed(1); if (zahl[k] && zahl[k].textContent !== v) zahl[k].textContent = v; } }
+    const m = (klein.matches ? .95 / 400 : 1.15 / 800) * W, R = (klein.matches ? 24.5 / 400 : 34 / 800) * W, fein = Math.max(.8, (klein.matches ? .47 / 400 : .7 / 800) * W);   // Strichmass, Knotengrösse und Ringbreite wie im Bild
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'; x.lineCap = x.lineJoin = 'round';
+    for (const k in WEG) {
+      const { Q, l } = WEG[k], r = Math.sign(P[k]) || 1; lauf[k] += r * dt * 59.9 * (.010 + .011 * Math.sqrt(Math.abs(P[k])));
+      for (let d = ((lauf[k] % 2.1) + 2.1) % 2.1; d < l; d += 2.1) {   // alle 2.1 m ein Lichtpunkt: Kopf bei d, der Schweif reicht 1.4 m zurück bis e
+        const a = Math.min(1, d / l / .04, (1 - d / l) / .04), e = klemm(d - r * 1.4, 0, l), lang = Math.abs(d - e); if (a <= 0 || lang < .05) continue;
+        const [hx, hy] = punkt(Q, d), [ex, ey] = punkt(Q, e), n = Math.ceil(lang / .05);
+        const verlauf = f => { const g = x.createLinearGradient(ex, ey, hx, hy); for (const q of [0, .3, .55, .75, .9, 1]) g.addColorStop(q, `rgb(${f} / ${(Math.exp(-(1 - q) * lang * 3.1) * a).toFixed(3)})`); return g; };
+        x.beginPath(); x.moveTo(ex, ey); for (let i = 1; i < n; i++) x.lineTo(...punkt(Q, e + (d - e) * i / n)); x.lineTo(hx, hy);
+        x.strokeStyle = verlauf(FARBE[k]); x.globalAlpha = .2; x.lineWidth = 8.5 * m; x.stroke(); x.globalAlpha = 1; x.lineWidth = 3.2 * m; x.stroke();
+        x.strokeStyle = verlauf('255 255 255'); x.globalAlpha = .85; x.lineWidth = 1.5 * m; x.stroke(); x.globalAlpha = 1;
+      }
+    }
+    // Knoten: Ein feiner Ring breitet sich aus. Am Kern drehen zwei Ringe gegeneinander
+    const q = s * .32 % 1, RK = R * 74 / 34, T3 = Math.PI * 2 / 3, ring = (k, rad, von, bis, alpha, breit) => { const [u, v] = KNOTEN[k]; x.strokeStyle = `rgb(${FARBE[k]} / ${alpha.toFixed(3)})`; x.lineWidth = breit; x.beginPath(); x.arc(u * W, v * H, rad, von, bis); x.stroke(); };
+    x.lineCap = 'butt'; for (const k in KNOTEN) ring(k, (.34 + q * .6) * (k === 'kern' ? RK : R), 0, 7, (1 - q) * .5, fein * 1.5);
+    for (let i = 0; i < 3; i++) ring('kern', .56 * RK, T3 * (.10 * s + i), T3 * (.10 * s + i + .87), .75, fein * 1.3);
+    for (let i = 0; i < 2; i++) ring('kern', .72 * RK, -Math.PI * (.07 * s + i + 1), -Math.PI * (.07 * s + i + .58), .6, fein);
+    x.globalCompositeOperation = 'source-over';
+    if (an = sichtbar && !ruhig) requestAnimationFrame(male);
+  }
+  // Gezeichnet wird nur, solange die Karte im Bild ist und das Foto geladen hat
+  const los = () => { if (!W || !bild.complete || !bild.naturalWidth) return; if (ruhig) male(0); else if (sichtbar && !an) { an = true; vorher = 0; requestAnimationFrame(male); } };
+  new ResizeObserver(() => { W = eBild.clientWidth; H = eBild.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (an) vorher = 0; los(); }).observe(eBild);
+  new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; los(); }).observe(eBild); bild.addEventListener('load', los);
+}
 
 /* ---------- Leistungen zum Ausprobieren: Lampe schalten, Sensoren antippen ---------- */
 const schalt = $('[data-schalter]'); if (schalt) schalt.addEventListener('click', () => { schalt.setAttribute('aria-pressed', schalt.getAttribute('aria-pressed') !== 'true'); schalt.classList.add('benutzt'); });
