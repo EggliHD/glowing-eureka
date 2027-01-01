@@ -14,6 +14,7 @@ python3 film.py aus/fahrt aus/licht ../website/bilder/film szene aus/licht78   #
 python3 haus.py modell 1536 24 aus/modell                # Netz und Lichtkarten, rund 30 Minuten
 python3 holz.py aus/modell                               # Holzbilder, nach website/bilder/haus3d kopieren
 python3 glaetten.py aus/modell ../website/bilder/haus3d  # entrauschen (pip install pyoidn opencv-python-headless)
+python3 haus.py modell 1536 24 aus/modell eg             # nur Möbel im Erdgeschoss geändert: nur diese Zone neu rechnen (rund 5 Minuten), danach glaetten.py
 
 # Einzelbilder der Geräte
 python3 geraete.py panel 1000 48 aus/panel <ordner mit t.png und p.png>   # auch zentrale, sensoren, handy, licht
@@ -25,5 +26,7 @@ AUS=1 python3 geraete.py licht 1000 48 aus/licht-aus    # dieselbe Lampe ausgesc
 - `film/*-s2-*.webp`: dasselbe für den Halt im Wohnzimmer. `start.js` mischt daraus die Szenen «Film» und «Gute Nacht»; «Abend» ist das Standbild.
 - Dashboard auf einem Bildschirm: Die Tageszeiten und Automationen stehen in der Liste `TAG` in `website/haus3d.js`.
 - Lichtkarten: pro Zone (eg, og, aussen) sechs Graustufenbilder: Sonne, Himmel und vier Lampengruppen. Der Shader mischt und färbt sie, darum braucht Schalten kein neues Rechnen.
+- Treppenlicht, Fernseher auf dem Lift, Lüfter der Wärmepumpe und die Leitungen für den Stromfluss stehen nicht im gerechneten Modell. `haus3d.js` zeichnet und beleuchtet sie direkt. Verschiebt sich die Treppe oder das Sideboard in `haus.py`, müssen die Masse dort mit.
+- Energiewerte: Beispielhaus, gerechnet in `strom()` in `haus3d.js` aus Tageszeit und Wetter. Es sind keine Messwerte.
 - Bildschirminhalte von Tablet und Handy: `oberflaeche.html` (Bereiche `#t` und `#p` als `t.png` und `p.png` fotografieren).
 - `bausteine.py` stammt aus der Video-Pipeline (`bau3d.py`).

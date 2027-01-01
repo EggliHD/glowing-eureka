@@ -10,28 +10,44 @@ const RAEUME = [
   { id: 'kueche', n: 'Küche', kurz: 'Küche', etage: 'eg', mitte: [7.0, 3.2, .7], pille: [7.5, 3.9, 1.8], weit: 6.2, az: -72, el: 36, ist: 21.0, ziel: 21, lampen: [['Esstisch', 3, 1, 'pendel'], ['Küchenzeile', 4, 1, 'led']], fenster: [['Fenster', 2]], storen: [2, 4, 5], tuer: true },
   { id: 'schlafen', n: 'Schlafzimmer', kurz: 'Schlafen', etage: 'og', mitte: [2.7, 3.4, 3.4], pille: [2.65, 3.6, 4.4], weit: 6.2, az: -98, el: 40, ist: 18.6, ziel: 18.5, lampen: [['Decke', 5, 0, 'decke'], ['Nachttische', 6, 1, 'steh']], fenster: [['Fenster links', 6], ['Fenster rechts', 7]], storen: [6, 7, 9] },
   { id: 'buero', n: 'Büro', kurz: 'Büro', etage: 'og', mitte: [7.1, 3.4, 3.4], pille: [7.1, 4.3, 4.6], weit: 5.9, az: -80, el: 38, ist: 20.7, ziel: 21, lampen: [['Decke', 7, 1, 'decke'], ['Stehlampe', 8, 1, 'steh']], fenster: [['Fenster', 8]], storen: [8, 10, 11] }];
-const LAMPEN = [...RAEUME.flatMap(r => r.lampen.map(l => ({ nr: l[1], raum: r, n: l[0], art: l[3], an: !!l[2], hell: 80 }))), { nr: 9, n: 'Aussenlicht', art: 'aussen', an: true, hell: 80 }];
+/* Zwei Orte neben den Räumen: die beleuchtete Treppe und die Energie-Ansicht (beide ohne Klima, Fenster und Storen) */
+const TREPPE = { id: 'treppe', n: 'Treppe', etage: 'eg', mitte: [5.75, 2.7, 1.15], weit: 4.4, hoch: 3.5, az: -56, el: 20, warm: 15, fluegel: [] };
+const ENERGIE = { id: 'energie', n: 'Energie', etage: 'haus', mitte: [5.3, 1.9, 3.1], weit: 14.6, hoch: 10.4, az: -47, el: 19, fluegel: [] };
+const LAMPEN = [...RAEUME.flatMap(r => r.lampen.map(l => ({ nr: l[1], raum: r, n: l[0], art: l[3], an: !!l[2], hell: 80 }))), { nr: 9, n: 'Aussenlicht', art: 'aussen', an: true, hell: 80 }, { nr: 10, raum: TREPPE, n: 'Treppenlicht', art: 'led', an: true, hell: 60 }];
 for (const r of RAEUME) { r.warm = 20; r.stor = 0; }
 // Tageszeit: Sonnenstand, Helligkeit und Aussentemperatur für jede Stunde
 const hoehe = h => Math.sin(Math.PI * (h - 6.9) / 11.4), solar = h => 6.2 * Math.max(0, hoehe(h)) ** 1.3, tagHell = h => { const x = klemm((hoehe(h) + .08) / .42); return x * x * (3 - 2 * x); }, rot = h => Math.exp(-(((hoehe(h) - .1) / .2) ** 2)), draussen = h => 6 + 8.5 * Math.max(0, Math.sin(Math.PI * (h - 8) / 15));
 const uhr = h => { const m = Math.round(h * 60) % 1440; return `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
-const Z = { raum: null, sicht: 'haus', std: 19.7, tag: tagHell(19.7), tagIst: 0, tuer: false, zu: true, fenster: {} };
+const Z = { raum: null, sicht: 'haus', std: 19.7, tag: tagHell(19.7), tagIst: 0, tuer: false, zu: true, tv: 0, fenster: {} };
 const LICHTART = l => [.55, .47, .5, .5, .5, .5, .5, .5, .7][l.nr - 1];   // Grundstärken, damit Decke und Stehlampe zusammenpassen
 /* Ein Tag mit Automationen: Zeit, Auslöser, was passiert. L = Lampen (Nummer: Helligkeit), S = Storen je Raum, T = Zieltemperatur je Raum,
    F = offene Fenster als [Raum, Flügel]. Fenster öffnet nur ein Mensch von Hand, das Haus erfährt es vom Kontaktsensor. */
 const TAG = [
-  [0, 'Nacht', 'Alles ist aus und verriegelt', { alleAus: 1, F: [], S: [100, 100, 100, 100], T: [19, 19, 18, 18], zu: true }],
+  [0, 'Nacht', 'Alles ist aus und verriegelt', { alleAus: 1, tv: 0, F: [], S: [100, 100, 100, 100], T: [19, 19, 18, 18], zu: true }],
   [6.5, 'Wecker', 'Storen im Schlafzimmer auf, sanftes Licht', { L: { 6: 35 }, S: [100, 100, 40, 100], T: [21, 21, 19, 19] }],
-  [7, 'Bewegung in der Küche', 'Licht an, Storen auf', { L: { 6: 0, 3: 80, 4: 70 }, S: [0, 0, 0, 0] }],
+  [7, 'Jemand kommt herunter', 'Treppe leuchtet auf, Licht an, Storen auf', { L: { 6: 0, 3: 80, 4: 70 }, S: [0, 0, 0, 0], treppe: -1 }],
   [7.5, 'Jemand lüftet das Schlafzimmer', 'Fenster offen, die Heizung pausiert', { F: [[2, 0]] }],
   [8, 'Fenster wieder zu', 'Die Heizung im Schlafzimmer läuft weiter', { F: [] }],
   [8.5, 'Alle sind weg', 'Licht aus, Tür verriegelt, Heizung tiefer', { alleAus: 1, T: [19, 19, 18, 18], zu: true }],
   [11.3, 'Solarstrom im Überschuss', 'Der Wassererwärmer lädt mit eigenem Strom', {}],
   [12.5, 'Sonne scheint stark', 'Storen im Wohnzimmer halb zu', { S: [50, 0, 0, 0] }],
   [16.8, 'Jemand kommt nach Hause', 'Tür entriegelt, Heizung wärmer', { zu: false, tuerAuf: 1, S: [0, 0, 0, 0], T: [21.5, 21, 18.5, 20] }],
-  [17.7, 'Sonne geht unter', 'Warmes Licht geht an, auch draussen', { L: { 2: 70, 3: 80, 4: 60, 8: 60, 9: 80 } }],
-  [20.2, 'Film startet', 'Licht gedimmt, Storen zu, Tür verriegelt', { L: { 2: 25, 3: 0, 4: 15, 8: 0, 9: 40 }, S: [100, 0, 0, 0], zu: true }],
-  [22.5, 'Gute Nacht', 'Nur noch das Nachttischlicht', { alleAus: 1, L: { 6: 25 }, S: [100, 100, 100, 100], T: [19, 19, 18, 18] }]];
+  [17.7, 'Sonne geht unter', 'Warmes Licht geht an, auch draussen', { L: { 2: 70, 3: 80, 4: 60, 8: 60, 9: 80, 10: 60 } }],
+  [20.2, 'Film startet', 'Fernseher fährt hoch, Licht gedimmt, Storen zu', { L: { 2: 25, 3: 0, 4: 15, 8: 0, 9: 40, 10: 0 }, S: [100, 0, 0, 0], zu: true, tv: 1 }],
+  [22.5, 'Gute Nacht', 'Fernseher versinkt, die Treppe leuchtet den Weg', { alleAus: 1, tv: 0, treppe: 1, L: { 6: 25 }, S: [100, 100, 100, 100], T: [19, 19, 18, 18] }]];
+/* ---------- Energie: ein Beispielhaus, gerechnet aus Tageszeit und Wetter. Keine Messwerte eines echten Hauses. ---------- */
+const linie = (P, h) => { for (let i = 1; i < P.length; i++) if (h <= P[i][0]) return misch(P[i - 1][1], P[i][1], (h - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return P.at(-1)[1]; }, glocke = (h, m, b) => Math.exp(-(((h - m) / b) ** 2));
+const WP_STROM = [[0, .35], [5, .35], [5.6, 1], [8.2, .9], [8.8, .4], [11.2, .4], [11.6, 1.2], [15.2, 1.2], [15.6, 0], [16.7, 0], [17, .8], [21.8, .7], [22.6, .35], [24, .35]], WASSER = [[0, 49], [6.5, 47], [7.6, 43], [11.3, 42], [13.7, 60], [18, 58], [21, 53], [24, 49]];
+// plus: was das Publikum gerade einschaltet (Lampen, Fernseher, wärmere Räume); z: kleine Schwankung, damit die Werte leben
+function strom(h, plus = 0, waerme = 0, z = 0) {
+  const sol = solar(h) * (1 + z * .03), wp0 = linie(WP_STROM, h), wp = wp0 + waerme > .05 ? (wp0 + waerme) * (1 - z * .02) : 0, rest = (.28 + .5 * glocke(h, 7.1, .7) + .9 * glocke(h, 12.1, .5) + 1.3 * glocke(h, 18.6, .9) + .25 * glocke(h, 21, 1.2)) * (1 + z * .04) + plus;
+  const ww = h > 11.3 && h < 13.7 ? klemm(sol - wp - rest - .2, 0, 3) * klemm((h - 11.3) * 6) * klemm((13.7 - h) * 6) : 0, haus = wp + ww + rest, aussen = draussen(h), vor = 36 - .45 * (aussen - 6), az = .56 * (vor + 273) / (vor - aussen + 14);
+  return { sol, wp, ww, rest, haus, netz: haus - sol, aussen, vor, az, warm: wp * az, wasser: linie(WASSER, h), eigen: Math.min(sol, haus) };
+}
+const TAGSUMME = [{ sol: 0, haus: 0, eigen: 0, wp: 0, warm: 0 }]; for (let i = 0; i < 240; i++) { const e = strom(i / 10 + .05), v = TAGSUMME[i]; TAGSUMME.push(Object.fromEntries(Object.keys(v).map(k => [k, v[k] + e[k] / 10]))); }
+const kW = (v, n = 1) => Math.abs(v).toFixed(n) + ' kW', FARBE = { solar: '#ffd24d', netz: '#9db2ff', wp: '#ff9a73', ww: '#6fd3e6' }, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+/* Leitungen im 3D-Haus, immer von der Quelle zum Verbraucher. Der Verteiler sitzt an der rechten Hauswand. */
+const NABE = [9.06, 3.1, 2.45], LEITUNG = { solar: [[4.6, 1.5, 6.78], [9.5, 1.5, 6.78], [9.5, 1.5, 6.3], [9.06, 2.1, 5.45], [9.06, 3.1, 5.2], NABE], haus: [NABE, [9.06, -.04, 2.62], [4.9, -.04, 2.62]], wp: [NABE, [9.06, 3.1, 1.35], [9.6, 3.1, 1.03]], netz: [[11.5, .8, .03], [9.06, .8, .03], [9.06, .8, 2.3], [9.06, 3.1, 2.3], NABE] };
 const kelvin = w => { const t = w / 100; return [1, misch(.60, .90, t), misch(.28, .80, t)]; };   // warm bis neutral
 
 /* ---------- Rechnen ---------- */
@@ -59,26 +75,45 @@ uniform mat4 uVP,uM;out vec3 vP,vN;out vec2 vU,vH;out vec3 vF;flat out ivec4 vI;
 void main(){vec4 p=uM*vec4(aP.xyz/2000.,1.);vP=p.xyz;vN=mat3(uM)*aN.xyz;vU=aU;vH=aH/2400.;vF=aF.rgb*aF.rgb;vI=ivec4(aI+.5);gl_Position=uVP*p;}`;
 const FS = `#version 300 es
 precision highp float;in vec3 vP,vN;in vec2 vU,vH;in vec3 vF;flat in ivec4 vI;out vec4 o;
-uniform sampler2D uK0,uK1,uK2,uK3,uK4,uK5,uPark,uEiche;uniform float uS[6];uniform vec3 uL[6],uA,uE[11],uAuge,uHimmel;uniform vec2 uTag[5];uniform float uDeck;${TON}
+uniform sampler2D uK0,uK1,uK2,uK3,uK4,uK5,uPark,uEiche;uniform float uS[6];uniform vec3 uL[6],uA,uE[11],uAuge,uHimmel;uniform vec2 uTag[5];uniform float uDeck,uT[14];uniform vec3 uTF,uTv;${TON}
 float k(sampler2D t,float s){float v=texture(t,vU).r;return v*v*s;}
 void main(){
  if(uDeck<.999&&korn(gl_FragCoord.xy)>=uDeck)discard;
  vec2 g=uTag[vI.x];vec3 l=uL[0]*k(uK0,uS[0])*g.x+uL[1]*k(uK1,uS[1])*g.y+uL[2]*k(uK2,uS[2])+uL[3]*k(uK3,uS[3])+uL[4]*k(uK4,uS[4])+(vI.x==0?uA:uL[5])*k(uK5,uS[5]);
  vec3 f=vF;if(vI.z>0){vec3 h=vI.z==1?texture(uPark,vH).rgb:texture(uEiche,vI.z==3?vH*.8:vH).rgb;f=h*h*(vI.z==3?vec3(1.1,.95,.8):vec3(1.));}
- vec3 n=normalize(vN),v=normalize(uAuge-vP);float gl=float(vI.w)/255.,fr=pow(1.-max(dot(n,v),0.),4.);vec3 r=reflect(-v,n);
+ vec3 n=normalize(vN),v=normalize(uAuge-vP);
+ // Treppe: unter jeder Stufe ein Lichtband, direkt gerechnet, damit jede Stufe einzeln schaltet
+ if((vI.x==2||vI.x==4)&&vP.x<7.6&&vP.y<5.2)for(int i=0;i<14;i++){if(uT[i]<.004)continue;float h=float(i);vec3 d=vec3(clamp(vP.x,5.33,6.09)-vP.x,1.3+.24*h-vP.y,.2*h+.146-vP.z);float r=length(d)+.01;
+  l+=uTF*uT[i]*max(dot(n,d/r),0.)*(.12+.88*max(d.z/r,0.))*(d.z>.24?.12:1.)*.12/(r*(r+.09));}
+ // Fernseher: weiches Licht des Bildschirms im Wohnzimmer
+ if(vI.x==1&&uTv.b>.002){vec3 d=vec3(.6,3.4,1.33)-vP;float q=dot(d,d),r=sqrt(q);l+=uTv*max(dot(n,d/r),0.)*max(-d.x/r,0.)/(q+.5);}
+ float gl=float(vI.w)/255.,fr=pow(1.-max(dot(n,v),0.),4.);vec3 r=reflect(-v,n);
  vec3 c=f*l+uHimmel*gl*(.05+fr)*smoothstep(-.1,.6,r.z)*(vI.x==0?1.:.25)+l*gl*fr*.35;
  if(vI.y>0)c+=uE[vI.y];
  o=vec4(ton(c)+(korn(gl_FragCoord.xy)-.5)/255.,1.);}`;
 /* Bewegliche Teile: Fensterflügel, Glas, Storen */
 const VS2 = `#version 300 es
-layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;uniform mat4 uVP,uM;uniform vec4 uLam;uniform vec3 uGr;out vec3 vP,vN;
-void main(){vec3 q=aP*uGr;if(uLam.x>0.){float i=float(gl_InstanceID),z=-min(i*uLam.y,uLam.z+i*.004);float c=cos(uLam.w),s=sin(uLam.w);q=vec3(q.x,q.y*c-q.z*s,q.y*s+q.z*c+z);}
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;uniform mat4 uVP,uM;uniform vec4 uLam;uniform vec3 uGr;out vec3 vP,vN,vQ;
+void main(){vQ=aP;vec3 q=aP*uGr;if(uLam.x>0.){float i=float(gl_InstanceID),z=-min(i*uLam.y,uLam.z+i*.004);float c=cos(uLam.w),s=sin(uLam.w);q=vec3(q.x,q.y*c-q.z*s,q.y*s+q.z*c+z);}
  vec4 p=uM*vec4(q,1.);vP=p.xyz;vN=mat3(uM)*aN;gl_Position=uVP*p;}`;
 const FS2 = `#version 300 es
-precision highp float;in vec3 vP,vN;out vec4 o;uniform vec3 uFarbe,uSonne,uAmb,uInnen,uAuge,uHimmel,uNach;uniform float uGlas,uDeck;${TON}
-void main(){if(uDeck<.999&&korn(gl_FragCoord.xy)>=uDeck)discard;vec3 n=normalize(vN),v=normalize(uAuge-vP);float in_=smoothstep(-.4,.4,dot(n,-uNach));
+precision highp float;in vec3 vP,vN,vQ;out vec4 o;uniform float uBild,uZeit;uniform vec3 uEm,uFarbe,uSonne,uAmb,uInnen,uAuge,uHimmel,uNach;uniform float uGlas,uDeck;${TON}
+// Fernsehbild: Bergsee am Abend, langsam ziehend
+vec3 bildschirm(vec2 q){float t=uZeit*.02,b1=.50+.10*sin(q.x*5.+t*3.+1.)+.045*sin(q.x*13.+t*3.),b2=.36+.05*sin(q.x*7.-t*5.)+.03*sin(q.x*17.-t*5.);vec2 s=q-vec2(.66,.60);s.x*=1.78;
+ vec3 c=mix(vec3(1.,.62,.30),vec3(.16,.22,.50),smoothstep(.45,1.,q.y));c+=vec3(1.,.72,.4)*(smoothstep(.062,.054,length(s))+.35*exp(-length(s)*6.));
+ if(q.y<b1)c=mix(vec3(.40,.28,.42),vec3(.25,.2,.36),q.y);if(q.y<b2)c=vec3(.11,.11,.20);
+ if(q.y<.27){float w=sin(q.y*190.+uZeit*1.1+sin(q.x*26.)*.8);c=mix(vec3(.10,.13,.25),vec3(.95,.55,.32),clamp(exp(-abs(s.x)*3.6)*(.55+.45*w),0.,1.));}return c;}
+void main(){if(uDeck<.999&&korn(gl_FragCoord.xy)>=uDeck)discard;if(uBild>0.){o=vec4(bildschirm(vQ.yz+.5)*uBild,1.);return;}vec3 n=normalize(vN),v=normalize(uAuge-vP);float in_=smoothstep(-.4,.4,dot(n,-uNach));
  if(uGlas>.5){float fr=.05+.95*pow(1.-abs(dot(n,v)),5.);o=vec4(ton(uHimmel*1.3)*fr,fr*.9);return;}
- vec3 l=uSonne*max(dot(n,normalize(vec3(-.52,-.64,.57))),0.)*(1.-in_)+uAmb*(.6+.4*n.z)*(1.-.5*in_)+uInnen*in_;o=vec4(ton(uFarbe*l),1.);}`;
+ vec3 l=uSonne*max(dot(n,normalize(vec3(-.52,-.64,.57))),0.)*(1.-in_)+uAmb*(.6+.4*n.z)*(1.-.5*in_)+uInnen*in_;o=vec4(ton(uFarbe*l+uEm),1.);}`;
+/* Stromfluss: Band in Bildschirmbreite entlang einer Leitung, darauf wandern helle Pulse. Liegt über dem Haus, damit man den Weg immer sieht. */
+const VS3 = `#version 300 es
+layout(location=0) in vec3 aA;layout(location=1) in vec3 aB;layout(location=2) in vec4 aE;uniform mat4 uVP;uniform vec3 uPx;out float vD,vS;
+void main(){vec4 a=uVP*vec4(aA,1.),b=uVP*vec4(aB,1.),p=aE.x<.5?a:b;vec2 d=(b.xy/b.w-a.xy/a.w)*uPx.xy;float L=length(d);d=L>.001?d/L:vec2(1.,0.);vec2 v=vec2(-d.y,d.x)*aE.y+d*(aE.x*2.-1.)*.35;vD=mix(aE.z,aE.w,aE.x);vS=aE.y;gl_Position=vec4(p.xy+v*uPx.z/uPx.xy*p.w,p.zw);}`;
+const FS3 = `#version 300 es
+precision highp float;in float vD,vS;out vec4 o;uniform vec3 uFarbe;uniform vec2 uLauf;
+void main(){float s=abs(vS),kern=smoothstep(.52,.36,s),hof=smoothstep(1.,.3,s),f=fract((vD-uLauf.x)/1.15),an=abs(uLauf.y);if(uLauf.y<0.)f=1.-f;float puls=smoothstep(.35,.97,f)*smoothstep(1.,.975,f)*an;
+ vec3 c=mix(uFarbe*(.50+.15*an),mix(uFarbe,vec3(1.),.55),puls);float a=max(kern*.92,hof*(.22+.45*puls));o=vec4(mix(mix(vec3(.02,.03,.05),uFarbe,puls),c,kern)*a,a);}`;
 /* Bodenschatten hinter dem Modell */
 function programm(gl, v, f) {
   const p = gl.createProgram(); for (const [t, q] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const s = gl.createShader(t); gl.shaderSource(s, q); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }
@@ -94,18 +129,19 @@ const holeBild = n => new Promise((ok, nein) => { const i = new Image(); i.onloa
 
 /* ---------- Bedienfeld ---------- */
 const SYM = {
+  tv: '<rect x="3" y="4" width="18" height="11.500" rx="1.800"/><path d="M12 15.500v5M8 20.500h8"/>', treppe: '<path d="M3 20h4.500v-4.500H12V11h4.500V6.500H21"/>', blitz: '<path d="M13 3L5.500 13.500H12L11 21l7.500-10.500H12z"/>', wp: '<circle cx="12" cy="12" r="9"/><path d="M12 12c0-3 1-5 3.200-5.500M12 12c2.600 1.500 3.800 3.400 3.200 5.500M12 12c-2.600 1.500-4.900 1.400-6.400-.2"/>', tropfen: '<path d="M12 3.500c3.500 4.200 5.500 7 5.500 10a5.500 5.500 0 0 1-11 0c0-3 2-5.800 5.500-10z"/>', netz: '<path d="M8 21l4-18 4 18M5 8h14M6.500 12.500h11M9 16.500h6"/>',
   licht: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>', klima: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.800a4 4 0 1 0 4 0z"/><path d="M12 9v8"/>', fenster: '<rect x="4" y="3.500" width="16" height="17" rx="1.500"/><path d="M12 3.500v17M4 12h16"/>',
   storen: '<path d="M4 4h16M5 8h14M5 12h14M5 16h14M12 16v4"/>', tuer: '<path d="M6 21V4.500A1.500 1.500 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21M3.500 21h17M14.500 12v1"/>', spiel: '<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>', pause: '<path d="M8.500 5.500v13M15.500 5.500v13" stroke-width="3"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', haus: '<path d="M4 11l8-7 8 7M6 9.500V20h12V9.500"/>', sonne: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M5.600 18.400l1.500-1.500M16.900 7.100l1.500-1.500"/>', mond: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>',
   zu: '<rect x="5" y="10.500" width="14" height="10" rx="2.200"/><path d="M8 10.500V7.800a4 4 0 0 1 8 0v2.700"/>', auf: '<rect x="5" y="10.500" width="14" height="10" rx="2.200"/><path d="M8 10.500V7.800a4 4 0 0 1 7.700-1.500"/>' };
 const sym = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${SYM[n]}</svg>`, grad = t => t.toFixed(1).replace('.', ',').replace(',', '.') + '°';
-const SZENEN = [['Abend', { 1: 0, 2: 80, 3: 70, 4: 60, 5: 0, 6: 60, 7: 0, 8: 60, 9: 80 }, 0], ['Hell', { 1: 90, 2: 90, 3: 90, 4: 90, 5: 90, 6: 90, 7: 90, 8: 90, 9: 90 }, 0], ['Film', { 1: 0, 2: 25, 3: 0, 4: 15, 5: 0, 6: 0, 7: 0, 8: 0, 9: 40 }, 100, [0]], ['Nacht', { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 25, 7: 0, 8: 0, 9: 0 }, 100], ['Aus', { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 }, 0]];
+const SZENEN = [['Abend', { 1: 0, 2: 80, 3: 70, 4: 60, 5: 0, 6: 60, 7: 0, 8: 60, 9: 80, 10: 60 }, 0], ['Hell', { 1: 90, 2: 90, 3: 90, 4: 90, 5: 90, 6: 90, 7: 90, 8: 90, 9: 90, 10: 90 }, 0], ['Film', { 1: 0, 2: 25, 3: 0, 4: 15, 5: 0, 6: 0, 7: 0, 8: 0, 9: 40 }, 100, [0]], ['Nacht', { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 25, 7: 0, 8: 0, 9: 0 }, 100], ['Aus', { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 }, 0]];
 
 export async function start(host) {
   const c = document.createElement('canvas'), gl = c.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) return;
   const [kopf, blob, park, eiche] = await Promise.all([fetch(O + 'haus.json').then(r => r.json()), fetch(O + 'haus.bin.gz').then(async r => { const b = await r.arrayBuffer(), u = new Uint8Array(b); return u[0] === 31 && u[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; }), holeBild('parkett'), holeBild('eiche')]);
   const zonen = ['aussen', 'eg', 'og'], karten = {}; await Promise.all(zonen.map(async z => { karten[z] = await Promise.all([0, 1, 2, 3, 4, 5].map(k => holeBild(`${z}-${k}`))); }));
 
-  const P1 = programm(gl, VS, FS), P2 = programm(gl, VS2, FS2), netz = {};
+  const P1 = programm(gl, VS, FS), P2 = programm(gl, VS2, FS2), P3 = programm(gl, VS3, FS3), netz = {};
   // Karten einzeln auf die Grafikkarte laden, damit das Scrollen nicht stockt
   const luft = () => new Promise(r => setTimeout(r, 12));
   for (const z of zonen) {
@@ -119,6 +155,11 @@ export async function start(host) {
   // Einheitswürfel für bewegliche Teile
   const W = []; for (const [a, s] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) { const n = [0, 0, 0]; n[a] = s; const b = (a + 1) % 3, d = (a + 2) % 3, e = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].map(([x, y]) => { const p = [0, 0, 0]; p[a] = s / 2; p[b] = x * s / 2; p[d] = y / 2; return p; }); for (const p of e) W.push(...p, ...n); }
   const wuerfel = gl.createVertexArray(); gl.bindVertexArray(wuerfel); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(W), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); gl.bindVertexArray(null);
+
+  // Leitungen für den Stromfluss
+  const leitung = {}; for (const k in LEITUNG) { const P = LEITUNG[k], D = []; let l = 0; for (let i = 1; i < P.length; i++) { const m = l + Math.hypot(...minus(P[i], P[i - 1])); for (const [t, s] of [[0, -1], [1, -1], [1, 1], [0, -1], [1, 1], [0, 1]]) D.push(...P[i - 1], ...P[i], t, s, l, m); l = m; }
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D), gl.STATIC_DRAW); [[3, 0], [3, 12], [4, 24]].forEach(([n, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 40, o); }); leitung[k] = { vao, n: D.length / 10 }; }
+  gl.bindVertexArray(null);
 
   /* Fenster: jedes hat einen Flügel zum Kippen und einen Storen */
   const F = kopf.fenster.map((f, i) => { const og = f.z0 > 2.6, wand = (og ? 'og_' : 'eg_') + (f.achse === 'x' ? 'vorn' : f.aussen < 0 ? 'links' : 'rechts'), m = (f.u + f.v) / 2, raum = RAEUME[(og ? 2 : 0) + (f.achse === 'x' ? m > 5.18 ? 1 : 0 : f.aussen < 0 ? 0 : 1)]; return { ...f, i, og, wand, raum, tuer: f.achse === 'x' && f.u > 5.5 && f.u < 5.6 && !og, kipp: 0, kippSoll: 0, stor: 0 }; });
@@ -135,10 +176,12 @@ export async function start(host) {
   const $ = (s, w = host) => w.querySelector(s), $$ = (s, w = host) => [...w.querySelectorAll(s)], buehne = $('.h3-buehne'), pillen = $('.h3-pillen'), feld = $('.h3-feld');
   buehne.prepend(c); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Steuerbares 3D-Modell eines Hauses. Ziehen dreht, zwei Finger zoomen.'); host.classList.add('bereit');
   const PILLEN = [...RAEUME.map(r => ({ r, ort: r.pille, html: `<i></i>${r.kurz} <span></span><em>${sym('fenster')}offen</em>` })), { tuer: true, ort: [6.07, -.05, 1.5], html: `${sym('zu')}${sym('auf')}Haustür <span></span>` },
-    ...LAMPEN.filter(l => l.raum).map(l => ({ l, ort: { 1: [2.7, 3.0, 2.3], 2: [4.72, 4.9, 1.68], 3: [7.42, 2.97, 1.7], 4: [6.6, 5.4, 1.4], 5: [2.6, 2.4, 5.1], 6: [1.2, 5.38, 3.55], 7: [7, 3, 5.1], 8: [5.6, 5.0, 4.45] }[l.nr], html: sym('licht'), aria: l.n })),
+    ...LAMPEN.filter(l => l.raum).map(l => ({ l, ort: { 1: [2.7, 3.0, 2.3], 2: [4.72, 4.9, 1.68], 3: [7.42, 2.97, 1.7], 4: [6.6, 5.4, 1.4], 5: [2.6, 2.4, 5.1], 6: [1.2, 5.38, 3.55], 7: [7, 3, 5.1], 8: [5.6, 5.0, 4.45], 10: [6.5, 2.1, 1.9] }[l.nr], html: sym('licht'), aria: l.n })),
+    { fern: true, ort: [.75, 3.4, .5], html: sym('tv'), aria: 'Fernseher hoch- oder hinunterfahren' },
+    ...[['solar', 'Solar', 'sonne', [4.6, 1.5, 7.1]], ['haus', 'Haus', 'haus', [4.4, -.04, 2.62]], ['wp', 'Wärmepumpe', 'wp', [9.9, 3.1, 1.45]], ['netz', 'Netz', 'netz', [9.06, .8, .75]]].map(([e, n, i, ort]) => ({ e, ort, html: `${sym(i)}<b>${n}</b> <span></span>` })),
     ...RAEUME.flatMap(r => r.fluegel.map(w => ({ w, r, ort: w.f.achse === 'x' ? [(w.f.u + w.f.v) / 2, .1, w.f.z1 - .35] : [w.f.mitte, (w.f.u + w.f.v) / 2, w.f.z1 - .3], html: `${sym('fenster')}offen`, aria: `${r.n}: ${w.n} offen` })))];
-  for (const p of PILLEN) { const b = p.b = document.createElement('button'); b.type = 'button'; b.className = p.l ? 'punkt' : p.w ? 'pille melder' : p.tuer ? 'pille schloss' : 'pille'; b.innerHTML = p.html; if (p.aria) b.setAttribute('aria-label', p.aria); pillen.append(b);
-    b.addEventListener('click', () => { if (p.w) fensterInfo(p.w); else if (p.r) waehle(p.r); else if (p.tuer) tuerTipp(); else { p.l.an = !p.l.an; zeichneFeld(); } wach(); }); }
+  for (const p of PILLEN) { const b = p.b = document.createElement('button'); b.type = 'button'; b.className = p.l || p.fern ? 'punkt' : p.e ? 'pille strom s-' + p.e : p.w ? 'pille melder' : p.tuer ? 'pille schloss' : 'pille'; b.innerHTML = p.html; if (p.aria) b.setAttribute('aria-label', p.aria); pillen.append(b);
+    b.addEventListener('click', () => { if (p.w) fensterInfo(p.w); else if (p.fern) lift(!Z.tv); else if (p.e) { reiter = { solar: 'solar', wp: 'wp' }[p.e] || 'fluss'; zeichneFeld(); } else if (p.r) waehle(p.r); else if (p.tuer) tuerTipp(); else { p.l.an = !p.l.an; zeichneFeld(); } wach(); }); }
 
   let reiter = 'licht';
   // Bedienen lässt sich an der Haustür nur das Schloss. Ob sie offen steht, meldet der Türkontakt
@@ -146,6 +189,7 @@ export async function start(host) {
   const tuerTipp = () => { if (Z.raum !== RAEUME[1]) waehle(RAEUME[1]); else riegel(); reiter = 'tuer'; zeichneFeld(); wach(); };   // in der Übersicht: zur Tür gehen; dort: Schloss umstellen
   // Fenster und Terrassentür haben nur einen Kontaktsensor: Das Dashboard zeigt, ob sie offen sind, öffnen kann es sie nicht
   const fensterInfo = w => { reiter = 'fenster'; zeichneFeld(); melde(`${w.n}: ${w.auf ? 'offen' : 'geschlossen'}`, 'Der Kontaktsensor meldet nur offen oder zu.'); wach(); };
+  const lift = hoch => { Z.tv = +hoch; reiter = 'tv'; kamera(Z.raum); zeichneFeld(); wach(); }, tvText = () => tvIst > .995 ? 'oben' : tvIst < .005 ? 'im Möbel versenkt' : Z.tv ? 'fährt hoch' : 'fährt hinunter';
   const stand = auf => `<b class="h3-stand${auf ? ' auf' : ''}">${auf ? 'offen' : 'geschlossen'}</b>`;
   const klimaText = r => r.fluegel.some(w => w.auf) ? ['Fenster offen, Heizung pausiert', 'pause'] : r.ist < r.ziel - .15 ? ['Heizt auf ' + grad(r.ziel), 'heizt'] : r.ist > r.ziel + .3 ? ['Kühlt langsam ab', ''] : ['Zieltemperatur erreicht', ''];
   const schalter = (an, name, attr) => `<button type="button" class="h3-schalter" role="switch" aria-checked="${an}" aria-label="${name}" ${attr}></button>`;
@@ -154,12 +198,25 @@ export async function start(host) {
     if (!r) {
       const kachel = (attr, an, icon, n, text) => `<button type="button" class="h3-kachel" ${attr} aria-pressed="${an}">${sym(icon)}<b>${n}</b><small>${text}</small></button>`, alle = RAEUME.every(q => q.stor > 50), an = LAMPEN.filter(l => l.an).length, offen = RAEUME.reduce((n, q) => n + q.fluegel.filter(w => w.auf).length, 0);
       feld.innerHTML = `<div class="h3-titel"><h3>Ganzes Haus</h3><p>${offen ? `${an} ${an === 1 ? 'Licht' : 'Lichter'} an<b>${offen} Fenster offen</b>` : `${an} von ${LAMPEN.length} Lichtern an`}</p></div>
-       <div class="h3-raeume">${RAEUME.map((q, i) => `<button type="button" data-raum="${i}"${q.fluegel.some(w => w.auf) ? ' class="kalt"' : ''}><b>${q.kurz}</b><span>${grad(q.ist)}</span></button>`).join('')}</div>
+       <div class="h3-raeume">${RAEUME.map((q, i) => `<button type="button" data-raum="${i}"${q.fluegel.some(w => w.auf) ? ' class="kalt"' : ''}><b>${q.kurz}</b><span>${grad(q.ist)}</span></button>`).join('')}<button type="button" data-ort="treppe"><b>Treppe</b><span>${LAMPEN[9].an ? 'an' : 'aus'}</span></button></div>
        <div class="h3-szenen">${SZENEN.map(([n], i) => `<button type="button" data-szene="${i}">${n}</button>`).join('')}</div>
-       <div class="h3-kacheln">${kachel('data-an="9"', LAMPEN[8].an, 'licht', 'Aussenlicht', LAMPEN[8].an ? 'an' : 'aus')}${kachel('data-allestoren', alle, 'storen', 'Storen', alle ? 'zu' : 'offen')}${kachel('data-riegel', Z.zu, Z.zu ? 'zu' : 'auf', 'Haustür', tuerText())}</div>
+       <div class="h3-kacheln">${kachel('data-an="9"', LAMPEN[8].an, 'licht', 'Aussenlicht', LAMPEN[8].an ? 'an' : 'aus')}${kachel('data-allestoren', alle, 'storen', 'Storen', alle ? 'zu' : 'offen')}${kachel('data-riegel', Z.zu, Z.zu ? 'zu' : 'auf', 'Haustür', tuerText())}${kachel('data-ort="energie"', false, 'blitz', 'Energie', '<span data-e="kachel"></span>')}</div>
        <div class="h3-plan"><h4>Automationen an diesem Tag</h4><ol>${TAG.slice(1).map((e, i) => `<li><button type="button" data-plan="${i + 1}"${schrittNr === i + 1 ? ' aria-current="true"' : ''}><time>${uhr(e[0])}</time>${e[1]}</button></li>`).join('')}</ol></div>`;
+    } else if (r === TREPPE) {
+      const l = LAMPEN[9]; feld.dataset.reiter = 'treppe';
+      feld.innerHTML = `<div class="h3-titel"><h3>Treppe</h3><button type="button" data-zurueck>${sym('haus')}Ganzes Haus</button></div>
+       <div class="h3-teil" data-t="treppe"><div class="h3-reihe h3-zeile"><span>Stufen</span><input type="range" min="5" max="100" value="${l.hell}" data-hell="10" aria-label="Helligkeit Treppenlicht" style="--v:${l.an ? l.hell : 0}%">${schalter(l.an, 'Treppenlicht', 'data-an="10"')}</div><div class="h3-reihe h3-zeile"><span>Lichtfarbe</span><input class="warm" type="range" min="0" max="100" value="${r.warm}" data-warm aria-label="Lichtfarbe, warm bis neutral"></div>
+       <div class="h3-szenen"><button type="button" data-gang="1">Hochgehen</button><button type="button" data-gang="-1">Hinuntergehen</button></div><p class="h3-klein">Bewegungsmelder unten und oben: Die Stufen leuchten nacheinander auf und gehen von selbst wieder aus.</p></div>`;
+    } else if (r === ENERGIE) {
+      if (!['fluss', 'wp', 'solar'].includes(reiter)) reiter = 'fluss'; feld.dataset.reiter = reiter;
+      const knoten = (k, n, i) => `<div class="k-${k}"><p>${sym(i)}<b data-e="${k}"></b></p><span>${n}</span></div>`, wert = (k, n) => `<div><dt>${n}</dt><dd data-e="${k}"></dd></div>`, X = h => (h / 24 * 320).toFixed(1), Y = v => (76 - v * 11).toFixed(1), kurve = k => Array.from({ length: 97 }, (_, i) => `${X(i / 4)} ${Y(strom(i / 4)[k])}`).join('L');
+      feld.innerHTML = `<div class="h3-titel"><h3>Energie <small>Beispielwerte</small></h3><button type="button" data-zurueck>${sym('haus')}Ganzes Haus</button></div>
+       <div class="h3-reiter" role="group" aria-label="Was ansehen?">${[['fluss', 'Stromfluss', 'blitz'], ['wp', 'Wärmepumpe', 'wp'], ['solar', 'Solar', 'sonne']].map(([k, n, i]) => `<button type="button" data-reiter="${k}" aria-pressed="${k === reiter}">${sym(i)}${n}</button>`).join('')}</div>
+       <div class="h3-teil" data-t="fluss"><div class="h3-fluss"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${[['solar', 'M14 22C36 22 32 50 50 50'], ['netz', 'M14 78C36 78 32 50 50 50'], ['wp', 'M50 50C68 50 64 22 86 22'], ['ww', 'M50 50C68 50 64 78 86 78']].map(([k, d]) => `<g style="--f:${FARBE[k]}"><path d="${d}"/><path class="p" data-l="${k}" d="${d}"/></g>`).join('')}</svg>${knoten('solar', 'Solar', 'sonne')}${knoten('netz', '<i data-e="richtung"></i>', 'netz')}${knoten('haus', 'Haus', 'haus')}${knoten('wp', 'Wärmepumpe', 'wp')}${knoten('ww', 'Wassererwärmer', 'tropfen')}</div><p class="h3-klein h3-satz" data-e="satz"></p></div>
+       <div class="h3-teil" data-t="wp"><h4>Wärmepumpe</h4><dl class="h3-werte">${wert('wpStrom', 'Strom')}${wert('wpWarm', 'Wärme')}${wert('wpAz', 'Arbeitszahl')}${wert('wpVor', 'Vorlauf')}${wert('wpAussen', 'Draussen')}${wert('wpTag', 'Wärme heute')}</dl></div>
+       <div class="h3-teil" data-t="solar"><h4>Solaranlage</h4><svg class="h3-kurve" viewBox="0 0 320 78" preserveAspectRatio="none" role="img" aria-label="Tagesverlauf: Solarstrom und Verbrauch"><path class="s" d="M0 76L${kurve('sol')}L320 76z"/><path class="v" d="M${kurve('haus')}"/><path class="j" data-jetzt d="M0 0V78"/></svg><p class="h3-legende"><span>Solar</span><span>Verbrauch</span></p><dl class="h3-werte">${wert('solJetzt', 'Jetzt')}${wert('solTag', 'Heute')}${wert('solSelbst', 'Selbst genutzt')}</dl></div>`;
     } else {
-      const R = [['licht', 'Licht'], ['klima', 'Klima'], ['fenster', 'Fenster'], ['storen', 'Storen'], ...(r.tuer ? [['tuer', 'Tür']] : [])]; if (!R.some(x => x[0] === reiter)) reiter = 'licht';
+      const R = [['licht', 'Licht'], ['klima', 'Klima'], ['fenster', 'Fenster'], ['storen', 'Storen'], ...(r.tuer ? [['tuer', 'Tür']] : []), ...(r.id === 'wohnen' ? [['tv', 'TV']] : [])]; if (!R.some(x => x[0] === reiter)) reiter = 'licht';
       const [kt, kk] = klimaText(r), L = LAMPEN.filter(l => l.raum === r);
       feld.innerHTML = `<div class="h3-titel"><h3>${r.n}</h3><button type="button" data-zurueck>${sym('haus')}Ganzes Haus</button></div>
        <div class="h3-reiter" role="group" aria-label="Was steuern?">${R.map(([k, n]) => `<button type="button" data-reiter="${k}" aria-pressed="${k === reiter}">${sym(k)}${n}</button>`).join('')}</div>
@@ -167,29 +224,45 @@ export async function start(host) {
        <div class="h3-teil h3-klima ${kk}" data-t="klima"><button type="button" data-grad="-.5" aria-label="Kühler">${sym('minus')}</button><p><b data-ziel>${grad(r.ziel)}</b><span data-kt>${kt}</span><small data-ist>Jetzt ${grad(r.ist)}</small></p><button type="button" data-grad=".5" aria-label="Wärmer">${sym('plus')}</button></div>
        <div class="h3-teil" data-t="fenster">${r.fluegel.map(w => `<div class="h3-reihe"><span>${w.n}</span>${stand(w.auf)}</div>`).join('')}<p class="h3-klein">Kontaktsensoren melden, ob etwas offen steht. Dann pausiert die Heizung im Raum.</p></div>
        <div class="h3-teil" data-t="storen"><div class="h3-reihe h3-zeile"><span>Storen <small data-st>${r.stor ? r.stor + ' % zu' : 'offen'}</small></span><input type="range" min="0" max="100" value="${r.stor}" data-stor aria-label="Storen schliessen" style="--v:${r.stor}%"></div><div class="h3-szenen"><button type="button" data-storen="0">Auf</button><button type="button" data-storen="50">Halb</button><button type="button" data-storen="100">Zu</button></div></div>
-       ${r.tuer ? `<div class="h3-teil" data-t="tuer"><div class="h3-reihe"><span>Schloss <small>${Z.zu ? 'verriegelt' : 'entriegelt'}</small></span>${schalter(Z.zu, 'Haustür verriegeln', 'data-riegel')}</div><div class="h3-reihe"><span>Türkontakt</span>${stand(Z.tuer)}</div></div>` : ''}`;
+       ${r.tuer ? `<div class="h3-teil" data-t="tuer"><div class="h3-reihe"><span>Schloss <small>${Z.zu ? 'verriegelt' : 'entriegelt'}</small></span>${schalter(Z.zu, 'Haustür verriegeln', 'data-riegel')}</div><div class="h3-reihe"><span>Türkontakt</span>${stand(Z.tuer)}</div></div>` : ''}
+       ${r.id === 'wohnen' ? `<div class="h3-teil" data-t="tv"><div class="h3-reihe"><span>TV-Lift <small data-tvlage>${tvText()}</small></span></div><div class="h3-szenen"><button type="button" data-tv="1" aria-pressed="${!!Z.tv}">Hochfahren</button><button type="button" data-tv="0" aria-pressed="${!Z.tv}">Versenken</button></div><p class="h3-klein">Der Fernseher verschwindet im Möbel. Die Szene «Film» fährt ihn mit hoch.</p></div>` : ''}`;
       feld.dataset.reiter = reiter;
     }
     feld.classList.toggle('imraum', !!r); anzeige();
   }
+  /* Energie: aktuelle Werte rechnen und eintragen */
+  let EN = strom(Z.std);
+  function rechneStrom() { const t = performance.now() / 1000, z = ruhig ? 0 : .6 * Math.sin(t * .9) + .4 * Math.sin(t * 2.3 + 1), heizt = linie(WP_STROM, Z.std) > .05 ? RAEUME.reduce((a, r) => a + (r.fluegel.some(w => w.auf) ? 0 : klemm(r.ziel - r.ist, 0, 3)), 0) * .12 : 0; EN = strom(Z.std, LAMPEN.reduce((a, l) => a + (l.an ? l.hell * .00012 : 0), 0) + Z.tv * .11, heizt, z); }
+  const zeigE = (k, t) => { for (const e of $$(`[data-e="${k}"]`, feld)) if (e.textContent !== t) e.textContent = t; };
+  function energieText() {
+    rechneStrom(); const e = EN, i = klemm(Math.floor(Z.std * 10), 0, 239), a = TAGSUMME[i], b = TAGSUMME[i + 1], f = Z.std * 10 - i, S = k => misch(a[k], b[k], f), anteil = Math.round(e.eigen / e.haus * 100), ein = e.netz < -.05, bez = e.netz > .05;
+    zeigE('kachel', kW(e.haus)); if (Z.raum !== ENERGIE) return;
+    const T = { solar: kW(e.sol), netz: kW(e.netz), haus: kW(e.haus), wp: kW(e.wp), ww: kW(e.ww) }; for (const k in T) zeigE(k, T[k]); for (const p of PILLEN) if (p.e) { $('span', p.b).textContent = T[p.e]; if (p.e === 'netz') $('b', p.b).textContent = ein ? 'Einspeisung' : bez ? 'Netzbezug' : 'Netz'; }
+    zeigE('richtung', ein ? 'Einspeisung' : bez ? 'Netzbezug' : 'Netz'); zeigE('satz', e.sol < .05 ? 'Ohne Sonne kommt der Strom aus dem Netz.' : e.ww > .3 ? 'Der Wassererwärmer lädt mit eigenem Strom.' : `${anteil} % des Stroms kommen vom eigenen Dach.`);
+    zeigE('wpStrom', e.wp ? kW(e.wp) : 'Pause'); zeigE('wpWarm', kW(e.warm)); zeigE('wpAz', e.wp ? e.az.toFixed(1) : '–'); zeigE('wpVor', e.wp ? Math.round(e.vor) + '°' : '–'); zeigE('wpAussen', grad(e.aussen)); zeigE('wpTag', S('warm').toFixed(0) + ' kWh');
+    zeigE('solJetzt', kW(e.sol)); zeigE('solTag', S('sol').toFixed(1) + ' kWh'); zeigE('solSelbst', S('sol') > .05 ? Math.round(S('eigen') / S('sol') * 100) + ' %' : '–');
+    $('.h3-fluss', feld)?.style.setProperty('--eigen', anteil + '%'); $('[data-jetzt]', feld)?.setAttribute('transform', `translate(${Z.std / 24 * 320} 0)`);
+    for (const p of $$('[data-l]', feld)) { const v = LEISTUNG()[p.dataset.l]; p.parentNode.classList.toggle('aus', Math.abs(v) < .05); }
+  }
+  const LEISTUNG = () => ({ solar: EN.sol, netz: EN.netz, haus: EN.haus, wp: EN.wp, ww: EN.ww });
   let massNeu = true, massArt = '', massBr = 0;   // Breite der Beschriftungen: nur neu messen, wenn sich Ansicht, Türtext oder Bühne ändern
   function anzeige() {
     host.dataset.ansicht = Z.raum ? 'raum' : Z.sicht; { const m = host.dataset.ansicht + tuerText() + RAEUME.map(q => +q.fluegel.some(w => w.auf)).join(''); if (m !== massArt) { massArt = m; massNeu = true; } }
-    $('[data-uhr]').textContent = uhr(Z.std); $('[data-temp]').textContent = 'Draussen ' + grad(draussen(Z.std)); const kw = solar(Z.std), so = $('[data-solar]'); so.hidden = kw < .05; so.textContent = 'Solar ' + kw.toFixed(1) + ' kW'; const tl = $('[data-tuerlage]'); tl.textContent = 'Tür ' + tuerText(); tl.dataset.w = Z.tuer;
+    $('[data-uhr]').textContent = uhr(Z.std); $('[data-temp]').textContent = 'Draussen ' + grad(draussen(Z.std)); energieText(); const kw = EN.sol, so = $('[data-solar]'); so.hidden = kw < .05; so.textContent = 'Solar ' + kw.toFixed(1) + ' kW'; const tl = $('[data-tuerlage]'); tl.textContent = 'Tür ' + tuerText(); tl.dataset.w = Z.tuer;
     for (const b of $$('[data-sicht]')) b.setAttribute('aria-pressed', b.dataset.sicht === Z.sicht); const zr = $('[data-std]'); if (document.activeElement !== zr) zr.value = Z.std; zr.parentElement.style.setProperty('--v', Z.std / 23.9); zr.setAttribute('aria-valuetext', uhr(Z.std) + ' Uhr');
     for (const p of PILLEN) {
-      if (p.l) p.b.classList.toggle('an', p.l.an); else if (p.w) continue;
+      if (p.l) p.b.classList.toggle('an', p.l.an); else if (p.w || p.e) continue; else if (p.fern) p.b.classList.toggle('an', !!Z.tv);
       else if (p.tuer) { p.b.classList.toggle('offen', Z.tuer); p.b.classList.toggle('zu', Z.zu && !Z.tuer); $('span', p.b).textContent = tuerText(); } else { $('span', p.b).textContent = grad(p.r.ist); p.b.classList.toggle('an', LAMPEN.some(l => l.raum === p.r && l.an)); p.b.classList.toggle('kalt', p.r.fluegel.some(w => w.auf)); }
     }
   }
   host.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset, r = Z.raum, fok = feld.contains(b) && document.activeElement === b;   // fok: der Knopf hatte den Fokus. Safari gibt ihn beim Tippen nicht, dort bliebe sonst ein Fokusrahmen stehen
     if (d.sicht) { Z.raum = null; sicht(d.sicht); } else if (d.zoom) { K.zd = klemm(K.zd * d.zoom, 3.2, 46); frei = true; }
-    else if ('spiel' in d) return spiele(!spielt); else if (d.plan) { halt_(); stunde(TAG[d.plan][0] + .05); } else if (d.raum) { waehle(RAEUME[d.raum]); if (fok) $('[data-reiter][aria-pressed=true]', feld)?.focus({ preventScroll: true }); return wach(); } else if ('zurueck' in d) { const von = RAEUME.indexOf(r); Z.raum = null; sicht('haus'); zeichneFeld(); if (fok) $(`[data-raum="${von}"]`, feld)?.focus({ preventScroll: true }); return wach(); }
-    else if (d.reiter) reiter = d.reiter; else if (d.szene) { const [, L, st, nur] = SZENEN[d.szene]; for (const l of LAMPEN) { l.an = L[l.nr] > 0; if (l.an) l.hell = L[l.nr]; } RAEUME.forEach((q, i) => { q.stor = !nur || nur.includes(i) ? st : 0; }); if (d.szene === '3') { Z.tuer = false; Z.zu = true; } halt_(); melde('Szene «' + SZENEN[d.szene][0] + '»', ['Warmes Licht im ganzen Haus', 'Alle Lichter sind an', 'Licht gedimmt, Storen im Wohnzimmer zu', 'Storen zu, Tür verriegelt, Nachttischlicht', 'Alle Lichter sind aus'][d.szene]); }
+    else if ('spiel' in d) return spiele(!spielt); else if (d.plan) { halt_(); stunde(TAG[d.plan][0] + .05); } else if (d.raum) { waehle(RAEUME[d.raum]); if (fok) $('[data-reiter][aria-pressed=true]', feld)?.focus({ preventScroll: true }); return wach(); } else if (d.ort) { waehle(d.ort === 'treppe' ? TREPPE : ENERGIE); if (fok) $('[data-zurueck]', feld)?.focus({ preventScroll: true }); return wach(); } else if ('zurueck' in d) { const von = RAEUME.indexOf(r); Z.raum = null; sicht('haus'); zeichneFeld(); if (fok) $(von < 0 ? `[data-ort="${r.id}"]` : `[data-raum="${von}"]`, feld)?.focus({ preventScroll: true }); return wach(); }
+    else if (d.reiter) { const war = reiter; reiter = d.reiter; if (r.id === 'wohnen' && (war === 'tv') !== (reiter === 'tv')) kamera(r); } else if (d.tv) lift(+d.tv); else if (d.gang) gehe(+d.gang); else if (d.szene) { const [, L, st, nur] = SZENEN[d.szene]; for (const l of LAMPEN) { l.an = L[l.nr] > 0; if (l.an) l.hell = L[l.nr]; } RAEUME.forEach((q, i) => { q.stor = !nur || nur.includes(i) ? st : 0; }); Z.tv = +(d.szene === '2'); if (d.szene === '3') { Z.tuer = false; Z.zu = true; } halt_(); melde('Szene «' + SZENEN[d.szene][0] + '»', ['Warmes Licht im ganzen Haus', 'Alle Lichter sind an', 'Fernseher fährt hoch, Licht gedimmt, Storen zu', 'Storen zu, Tür verriegelt, Nachttischlicht', 'Alle Lichter sind aus'][d.szene]); }
     else if (d.an) { const l = LAMPEN[d.an - 1]; l.an = !l.an; } else if (d.grad) r.ziel = klemm(r.ziel + +d.grad, 15, 25); else if (d.storen) r.stor = +d.storen;
     else if ('allestoren' in d) { const zu = RAEUME.every(q => q.stor > 50); for (const q of RAEUME) q.stor = zu ? 0 : 100; } else if ('riegel' in d) riegel(); else return;
-    const merk = ['szene', 'an', 'reiter', 'grad', 'storen', 'allestoren', 'riegel', 'sicht', 'plan'].find(k => k in d), alt = merk && fok ? `[data-${merk}${d[merk] ? `="${d[merk]}"` : ''}]` : null;
+    const merk = ['szene', 'an', 'reiter', 'tv', 'gang', 'grad', 'storen', 'allestoren', 'riegel', 'sicht', 'plan'].find(k => k in d), alt = merk && fok ? `[data-${merk}${d[merk] ? `="${d[merk]}"` : ''}]` : null;
     zeichneFeld(); if (alt) $(alt, feld)?.focus({ preventScroll: true }); wach();
   });
   host.addEventListener('input', e => {
@@ -204,7 +277,7 @@ export async function start(host) {
   function wende(a) {
     if (a.alleAus) for (const l of LAMPEN) l.an = false;
     if (a.F) RAEUME.forEach((q, i) => q.fluegel.forEach((w, k) => { w.auf = a.F.some(([x, y]) => x === i && y === k); w.f.kippSoll = +w.auf; }));
-    for (const n in a.L || {}) { const l = LAMPEN[n - 1]; l.an = a.L[n] > 0; if (l.an) l.hell = a.L[n]; } a.S?.forEach((v, i) => { RAEUME[i].stor = v; }); a.T?.forEach((v, i) => { RAEUME[i].ziel = v; }); if ('zu' in a) { Z.zu = a.zu; Z.tuer = false; }
+    for (const n in a.L || {}) { const l = LAMPEN[n - 1]; l.an = a.L[n] > 0; if (l.an) l.hell = a.L[n]; } a.S?.forEach((v, i) => { RAEUME[i].stor = v; }); a.T?.forEach((v, i) => { RAEUME[i].ziel = v; }); if ('tv' in a) Z.tv = a.tv; if ('zu' in a) { Z.zu = a.zu; Z.tuer = false; }
   }
   const schrittBei = h => { let n = 0; TAG.forEach((e, i) => { if (e[0] <= h) n = i; }); return n; };
   let tuerUhr = 0;
@@ -212,7 +285,7 @@ export async function start(host) {
     Z.std = h; Z.tag = tagHell(h); const n = schrittBei(h);
     if (n !== schrittNr) {
       schrittNr = n; for (let i = 0; i <= n; i++) wende(TAG[i][3]); clearTimeout(tuerUhr);
-      if (!still) { melde(`${uhr(TAG[n][0])}  ${TAG[n][1]}`, TAG[n][2]); if (TAG[n][3].tuerAuf) { Z.tuer = true; tuerUhr = setTimeout(() => { Z.tuer = false; zeichneFeld(); wach(); }, 2600); } }
+      if (!still) { melde(`${uhr(TAG[n][0])}  ${TAG[n][1]}`, TAG[n][2]); if (TAG[n][3].treppe) gehe(TAG[n][3].treppe); if (TAG[n][3].tuerAuf) { Z.tuer = true; tuerUhr = setTimeout(() => { Z.tuer = false; zeichneFeld(); wach(); }, 2600); } }
       zeichneFeld();
     } else anzeige(); wach();
   }
@@ -227,7 +300,8 @@ export async function start(host) {
   const passt = (b, h) => { const ch = Math.max(1, c.clientHeight), t = Math.tan(FOV / 2); return Math.max(b / 2 / (t * c.clientWidth / ch), h / 2 / (t * Math.max(.4, (ch - (ch < 300 ? 84 : 108)) / ch))); };
   function ziel(z, b, h, az, el) { K.zz = z; K.zd = passt(b, h); K.zaz = az + Math.round((K.az - az) / 360) * 360; K.zel = el; frei = false; }
   function sicht(s) { Z.sicht = s; Z.raum = null; const w = c.clientWidth > 700 ? 0 : 1; if (s === 'haus') ziel([4.5, 1.9, w ? 3.25 : 2.7], w ? 12 : 15, w ? 8.7 : 10.4, -62, 17); else if (s === 'og') ziel([4.5, 2.9, 3.3], w ? 10.4 : 12, w ? 7.6 : 8.6, -68, 46); else ziel([4.5, 2.4, .5], w ? 10.6 : 12.5, w ? 7.8 : 8.8, -68, 48); }
-  function waehle(r) { Z.raum = r; Z.sicht = r.etage; ziel(r.mitte, r.weit, 4.4, r.az, r.el); zeichneFeld(); }
+  function kamera(r) { if (r.id === 'wohnen' && reiter === 'tv') ziel([1.55, 3.2, .85], 4.9, 4.2, -47, 22); else if (r === ENERGIE && c.clientWidth <= 700) ziel([5.6, 1.9, 3.2], 13.4, 9.2, r.az, r.el); else ziel(r.mitte, r.weit, r.hoch || 4.4, r.az, r.el); }
+  function waehle(r) { Z.raum = r; Z.sicht = r.etage; if (r === ENERGIE) reiter = 'fluss'; kamera(r); zeichneFeld(); }
   const finger = new Map(); let spreiz = 0, tippe = null, aktiv = false;
   // Auch Gesten, die auf einer Beschriftung beginnen, zählen
   let gezogen = false; buehne.addEventListener('click', e => { if (gezogen) { e.stopPropagation(); e.preventDefault(); gezogen = false; } }, true);
@@ -247,8 +321,10 @@ export async function start(host) {
   // Tippen: Strahl gegen die Raumboxen
   function tippen(e) {
     const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1, y = 1 - (e.clientY - r.top) / r.height * 2, a = r.width / r.height, t = Math.tan(FOV / 2), f = norm(minus(K.z, auge)), s = norm(kreuz(f, [0, 0, 1])), u = kreuz(s, f), d = f.map((q, i) => q + s[i] * x * t * a + u[i] * y * t); let best = null, bd = 1e9;
+    if (Z.raum === ENERGIE) return;
     if (Z.raum) { const D = norm(d), nahe = (p, m) => { const v = minus(p, auge), k = skalar(v, D); return Math.hypot(...v.map((q, i) => q - D[i] * k)) < m; };   // Lampen und Türschloss selbst antippen, Fenster zeigen ihren Zustand
       const p = PILLEN.find(p => p.l?.raum === Z.raum && nahe(p.ort, .42)); if (p) { p.b.click(); return; }
+      if (Z.raum.id === 'wohnen') { const k = (.72 - auge[0]) / d[0], y_ = auge[1] + d[1] * k, z_ = auge[2] + d[2] * k; if (k > 0 && y_ > 2.7 && y_ < 4.1 && z_ > .06 && z_ < (Z.tv ? 1.75 : .9)) return lift(!Z.tv); }
       if (Z.raum.tuer) { const k = (.13 - auge[1]) / d[1], x_ = auge[0] + d[0] * k, z_ = auge[2] + d[2] * k; if (k > 0 && x_ > 5.55 && x_ < 6.6 && z_ > 0 && z_ < 2.25) return tuerTipp(); }
       const w = PILLEN.find(p => p.w && p.r === Z.raum && nahe(p.ort, .55)); if (w) return fensterInfo(w.w); }
 
@@ -260,19 +336,31 @@ export async function start(host) {
   let schritt = .13, auge = [0, 0, 0], sichtbar = false, laeuft = false, tuerIst = 0, hub = 0, hubOG = 0; const deck = {}, hell = new Array(11).fill(0), warm = LAMPEN.map(l => kelvin(l.raum ? l.raum.warm : 15)), storIst = F.map(() => 0);
   const zu = (a, b, k, e = .002) => Math.abs(b - a) < e ? b : a + (b - a) * k; let lebt = false; const nach = (a, b, k, e) => { const n = ruhig ? b : zu(a, b, k, e); if (n !== b) lebt = true; return n; };
   function wach() { if (!laeuft && sichtbar) { laeuft = true; letzt = 0; requestAnimationFrame(bild); } }
-  let letzt = 0;
+  let letzt = 0, tvIst = 0, tvWar = '', luefter = 0, zeitS = 0; const stufe = new Array(14).fill(0), lauf3 = { solar: 0, netz: 0, haus: 0, wp: 0, ww: 0 };
+  // Treppe: Schalten läuft Stufe um Stufe durch. «gehe» ist der Bewegungsmelder: an vor den Füssen, aus hinter ihnen.
+  let gangT = -1e9, gangR = 1, schaltT = -1e9, schaltAn = LAMPEN[9].an; const gehe = r => { gangR = r; gangT = performance.now(); wach(); };
+  function bewege(dt) {
+    const t = performance.now(), l = LAMPEN[9], ziel_ = l.an ? (l.hell / 100) ** 1.7 : 0; if (l.an !== schaltAn) { schaltAn = l.an; schaltT = t; }
+    for (let i = 0; i < 14; i++) {
+      const dran = ruhig ? 0 : i * 75, n = gangR > 0 ? i : 13 - i, g = (t - gangT) / 1000 - (ruhig ? 0 : n * .2); let z = t - schaltT < dran ? (l.an ? 0 : stufe[i]) : ziel_; if (g > 0 && g < 3.6) z = Math.max(z, l.an ? 1 : (l.hell / 100) ** 1.7, .25); if (t - gangT < 6600 || t - schaltT < 1200) lebt = true;
+      stufe[i] = nach(stufe[i], z, 1 - Math.pow(z > stufe[i] ? .80 : .93, dt), .003);
+    }
+    if (tvIst !== Z.tv) { tvIst = ruhig ? Z.tv : Z.tv ? Math.min(1, tvIst + dt / 200) : Math.max(0, tvIst - dt / 200); lebt = true; } { const e = tvText(); if (e !== tvWar) { tvWar = e; const f = $('[data-tvlage]', feld); if (f) f.textContent = e; } }
+    zeitS = ruhig ? 8 : t / 1000; if (tvIst > .9 && Z.raum && Z.raum.id === 'wohnen' && !ruhig) lebt = true;
+    if (!ruhig) { luefter += dt * (EN.wp > .05 ? .10 + EN.wp * .06 : 0); const P = LEISTUNG(); for (const k in lauf3) lauf3[k] += Math.sign(P[k]) * dt * (Math.abs(P[k]) < .05 ? 0 : .010 + .011 * Math.sqrt(Math.abs(P[k]))); if (Z.raum === ENERGIE) { lebt = true; for (const p of $$('[data-l]', feld)) p.style.strokeDashoffset = (-lauf3[p.dataset.l] * 42 % 2600).toFixed(1); } }
+  }
   const NORMAL = { vorn: [0, -1], hinten: [0, 1], links: [-1, 0], rechts: [1, 0] };
   function bild(t) {
     const dt = letzt ? Math.min(120, t - letzt) / 16.7 : 1; letzt = t; lebt = false; schritt = 1 - Math.pow(.90, dt); const k = 1 - Math.pow(.88, dt), kk = 1 - Math.pow(finger.size ? .55 : .90, dt);
     for (let i = 0; i < 3; i++) K.z[i] = nach(K.z[i], K.zz[i], kk); K.d = nach(K.d, K.zd, kk, .01); K.az = nach(K.az, K.zaz, kk, .03); K.el = nach(K.el, K.zel, kk, .03); Z.tagIst = nach(Z.tagIst, Z.tag, k * .7, .004); tuerIst = nach(tuerIst, +Z.tuer, k * .7, .004);
     for (const l of LAMPEN) { hell[l.nr] = nach(hell[l.nr], l.an ? (l.hell / 100) ** 1.7 : 0, k, .003); const w = kelvin(l.raum ? l.raum.warm : 15); warm[l.nr - 1] = warm[l.nr - 1].map((v, i) => nach(v, w[i], k, .003)); }
     F.forEach((f, i) => { storIst[i] = nach(storIst[i], f.tuer ? 0 : f.raum.stor / 100, k * .45, .004); f.kipp = nach(f.kipp, f.kippSoll, k * .6, .004); });
-    zeichne(); if (lebt || finger.size) requestAnimationFrame(bild); else laeuft = false; if (!sichtbar) laeuft = false;
+    bewege(dt); zeichne(); if (lebt || finger.size) requestAnimationFrame(bild); else laeuft = false; if (!sichtbar) laeuft = false;
   }
   function zeichne() {
     const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr); if (!w || !h) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const az = K.az * RAD, el = K.el * RAD, T = Z.tagIst; auge = [K.z[0] + K.d * Math.cos(el) * Math.cos(az), K.z[1] + K.d * Math.cos(el) * Math.sin(az), K.z[2] + K.d * Math.sin(el)];
-    const VP = mal(persp(FOV, w / h, Math.max(.3, K.d * .08), K.d + 30), blick(auge, K.z)), haus = Z.sicht === 'haus';
+    const VP = mal(persp(FOV, w / h, Math.max(.3, K.d * .08), K.d + 30), blick(auge, K.z)), haus = Z.sicht === 'haus', tvBlick = Z.raum?.id === 'wohnen' && reiter === 'tv';   // Beim Blick auf den Fernseher und die Treppe stehen Haustür und Terrassentür nicht im Weg
     const R_ = rot(Z.std) * klemm(T * 3) * .9, hg = [0, 1, 2].map(i => misch(misch([.043, .055, .080][i], [.80, .845, .90][i], T), [.86, .60, .47][i], R_ * .55 * klemm(T * 2))); gl.viewport(0, 0, w, h); gl.clearColor(...hg, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND);
     buehne.style.setProperty('--tag', T);
     // Dach und Obergeschoss heben sich ab und verschwinden
@@ -284,12 +372,13 @@ export async function start(host) {
     const tag = new Float32Array([1, 1, ...zuR.flatMap(z => [1 - z, 1 - z * .72])]);
     gl.useProgram(P1.p); const u = P1.u; gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uAuge, auge); gl.uniform3fv(u.uHimmel, hSpiegel); gl.uniform2fv(u.uTag, tag); gl.uniform1f(u.uHell, misch(HELL[0], HELL[1], T)); gl.uniform3fv(u.uA, farbe(9));
     const E = new Float32Array(33); for (let i = 1; i < 10; i++) { const f = farbe(i); for (let j = 0; j < 3; j++) E[i * 3 + j] = f[j] * (i === 4 || i === 9 ? 14 : 5); } E.set([.16, .26, .42], 30); gl.uniform3fv(u.uE, E);
+    const tvE = tvIst * tvIst * (3 - 2 * tvIst), tvHell = klemm((tvIst - .55) * 2.6), tFarbe = warm[9].map(v => v * .95); gl.uniform1fv(u.uT, stufe.map((v, i) => i > 11 ? v * dO : v)); gl.uniform3fv(u.uTF, tFarbe); gl.uniform3fv(u.uTv, [.62, .48, .50].map(v => v * tvHell * (.95 + .05 * Math.sin(zeitS * 1.3))));
     ['uK0', 'uK1', 'uK2', 'uK3', 'uK4', 'uK5', 'uPark', 'uEiche'].forEach((n, i) => gl.uniform1i(u[n], i)); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, tPark); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, tEiche);
     const LK = { aussen: [farbe(9), summe(1, 2), summe(3, 4), summe(5, 6, 7, 8)], eg: [1, 2, 3, 4].map(farbe), og: [5, 6, 7, 8].map(farbe) }, spill = [1 - zuR[0] * .9, 1 - zuR[1] * .9, 1 - (zuR[2] + zuR[3]) * .45]; LK.aussen = LK.aussen.map((f, i) => i ? f.map(v => v * spill[i - 1]) : f);
     for (const z of zonen) {
       const m = netz[z]; gl.bindVertexArray(m.vao); m.tex.forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); }); gl.uniform1fv(u.uS, m.s); gl.uniform3fv(u.uL, new Float32Array([...sonne, ...himmel, ...LK[z].flat()]));
       for (const [n, [von, zahl]] of Object.entries(m.teile)) {
-        let d = 1, M = EINS; if (n === 'dach') { d = dD; M = schieb(0, 0, hD); } else if (n === 'og') { d = dO; M = schieb(0, 0, hO); } else if (n === 'tuer') { d = deck.eg_vorn ?? 1; if (Z.sicht === 'eg') d = Math.max(d, 1); M = mal(schieb(5.6, .13, 0), mal(dreh('z', tuerIst * 78 * RAD), schieb(-5.6, -.13, 0))); } else if (n.includes('_')) { d = wandDeck(n); if (n[0] === 'o') M = schieb(0, 0, hO); }
+        let d = 1, M = EINS; if (n === 'dach') { d = dD; M = schieb(0, 0, hD); } else if (n === 'og') { d = dO; M = schieb(0, 0, hO); } else if (n === 'tuer') { d = deck.tuerblatt = nach(deck.tuerblatt ?? 1, Z.raum === TREPPE || tvBlick ? 0 : 1, schritt, .01); M = mal(schieb(5.6, .13, 0), mal(dreh('z', tuerIst * 78 * RAD), schieb(-5.6, -.13, 0))); } else if (n.includes('_')) { d = wandDeck(n); if (n[0] === 'o') M = schieb(0, 0, hO); }
         if (d < .01) continue; gl.uniform1f(u.uDeck, d); gl.uniformMatrix4fv(u.uM, false, M); gl.drawElements(gl.TRIANGLES, zahl, gl.UNSIGNED_INT, von * 4);
       }
     }
@@ -301,7 +390,7 @@ export async function start(host) {
     for (const n in deck) if (n.includes('_') && deck[n] < .99 && !(n[0] === 'o' && dO < .01)) { const z0 = (n[0] === 'o' ? 2.8 + hO : 0) + .035, s = n.slice(3), g = 1 - deck[n]; gl.uniform1f(v.uDeck, g); if (s === 'vorn' || s === 'hinten') { if (n === 'eg_vorn') { kiste(EINS, 2.775, .13, z0, 5.55, .262, .09); kiste(EINS, 7.8, .13, z0, 2.4, .262, .09); } else kiste(EINS, 4.5, s === 'vorn' ? .13 : 5.87, z0, 9, .262, .09); } else kiste(EINS, s === 'links' ? .13 : 8.87, 3, z0, .262, 6, .09); }
     const glaeser = []; const basis = f => { const b = f.v - f.u, zz = f.og ? hO : 0; return f.achse === 'x' ? schieb(f.u, f.mitte, f.z0 + zz) : mal(schieb(f.mitte, f.aussen < 0 ? f.v : f.u, f.z0 + zz), dreh('z', (f.aussen < 0 ? -90 : 90) * RAD)); };   // lokal: x entlang, -y nach aussen, z hoch
     for (const f of F) {
-      const hier = Z.raum === f.raum, dw = deck[f.wand] ?? 1, d = Math.max(dw, hier ? 1 : 0) * (f.og ? dO : 1), ds = Math.max(dw, hier ? .5 : 0) * (f.og ? dO : 1); if (d < .01) continue;   // Fenster des offenen Raums bleiben sichtbar, auch wenn die Wand weg ist
+      const hier = Z.raum === f.raum && !(tvBlick && f.achse === 'x'), dw = deck[f.wand] ?? 1, d = Math.max(dw, hier ? 1 : 0) * (f.og ? dO : 1), ds = Math.max(dw, hier ? .5 : 0) * (f.og ? dO : 1); if (d < .01) continue;   // Fenster des offenen Raums bleiben sichtbar, auch wenn die Wand weg ist
       const M = basis(f), b = f.v - f.u, h = f.z1 - f.z0, r = .055, L = LAMPEN.filter(l => l.raum === f.raum).reduce((a, l) => { const q = farbe(l.nr); return a.map((x, i) => x + q[i] * .5); }, [0, 0, 0]);
       gl.uniform1f(v.uDeck, d); gl.uniform3fv(v.uInnen, L); gl.uniform3fv(v.uNach, f.achse === 'x' ? [0, -1, 0] : [f.aussen, 0, 0]); gl.uniform3f(v.uFarbe, .035, .037, .042); gl.uniform4f(v.uLam, 0, 0, 0, 0);
       if (!f.tuer) { kiste(M, b / 2, 0, r / 2, b, .09, r); kiste(M, b / 2, 0, h - r / 2, b, .09, r); kiste(M, r / 2, 0, h / 2, r, .09, h); kiste(M, b - r / 2, 0, h / 2, r, .09, h); for (let i = 1; i < f.n; i++) kiste(M, b * i / f.n, 0, h / 2, r, .09, h); }
@@ -311,21 +400,31 @@ export async function start(host) {
       // Storen: Lamellen fahren von oben herunter
       const st = storIst[f.i]; { const n = Math.ceil(h / .075); gl.uniform3f(v.uFarbe, .50, .51, .52); kiste(M, b / 2, -.075, h - .03, b - .02, .07, .06); if (st > .01) { gl.uniform1f(v.uDeck, ds); gl.uniform4f(v.uLam, 1, .075, st * (h - .06), misch(.25, 1.15, klemm(st * 1.6 - .6))); gl.uniformMatrix4fv(v.uM, false, mal(M, schieb(b / 2, -.075, h - .05))); gl.uniform3f(v.uGr, b - .03, .072, .006); gl.disable(gl.CULL_FACE); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, Math.min(n, Math.ceil(st * h / .075) + 1)); gl.enable(gl.CULL_FACE); gl.uniform4f(v.uLam, 0, 0, 0, 0); } }
     }
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(v.uGlas, 1); for (const [, d, ...q] of glaeser) { gl.uniform1f(v.uDeck, d); kiste(...q); } gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
+    // Fernseher auf dem Lift, Lichtbänder der Treppe, Lüfter der Wärmepumpe
+    const raumL = farbe(1).map((v, i) => .5 * (v + farbe(2)[i]) + himmel[i] * .25 * (1 - zuR[0]));
+    gl.uniform1f(v.uDeck, 1); gl.uniform4f(v.uLam, 0, 0, 0, 0); gl.uniform3fv(v.uSonne, [0, 0, 0]); gl.uniform3fv(v.uAmb, himmel.map(x => x * .2)); gl.uniform3fv(v.uInnen, raumL); gl.uniform3fv(v.uNach, [-1, 0, 0]);
+    if (tvIst > .002) { const oben_ = .884 + tvE * .87, m = oben_ - .02 - .395; gl.uniform3f(v.uFarbe, .36, .22, .12); kiste(EINS, .545, 3.4, oben_ - .01, .15, 1.48, .02); gl.uniform3f(v.uFarbe, .02, .021, .024); kiste(EINS, .545, 3.4, m, .04, 1.40, .79); kiste(EINS, .525, 3.4, (.86 + m) / 2, .03, .34, Math.max(.01, m - .86));
+      gl.uniform1f(v.uBild, .04 + .96 * tvHell); gl.uniform1f(v.uZeit, zeitS); kiste(EINS, .566, 3.4, m, .004, 1.375, .765); gl.uniform1f(v.uBild, 0); }
+    gl.uniform3f(v.uFarbe, .5, .5, .5); stufe.forEach((s, i) => { if (i > 11 && dO < .5) return; gl.uniform3fv(v.uEm, tFarbe.map(x => x * s * 5)); kiste(EINS, 5.71, 1.3 + .24 * i, .2 * i + .148 + (i > 11 ? hO : 0), .78, .016, .012); }); gl.uniform3fv(v.uEm, [0, 0, 0]);
+    gl.uniform3fv(v.uSonne, sonne.map(x => x * 1.3)); gl.uniform3fv(v.uAmb, himmel.map(x => x * .9)); gl.uniform3fv(v.uInnen, [0, 0, 0]); gl.uniform3fv(v.uNach, [1, 0, 0]); gl.uniform3f(v.uFarbe, .30, .31, .33); for (let i = 0; i < 5; i++) kiste(mal(schieb(9.872, 3.075, .5), dreh('x', luefter + i * 72 * RAD)), 0, 0, .17, .008, .085, .28); kiste(EINS, 9.876, 3.075, .5, .016, .1, .1);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(v.uGlas, 1); for (const [, d, ...q] of glaeser) { gl.uniform1f(v.uDeck, d); kiste(...q); }
+    const eD = nach(deck.energie ?? 0, Z.raum === ENERGIE ? 1 : 0, schritt, .01); deck.energie = eD;
+    if (eD > .5) { gl.useProgram(P3.p); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.uniformMatrix4fv(P3.u.uVP, false, VP); gl.uniform3f(P3.u.uPx, w / 2, h / 2, 7 * dpr); const P = LEISTUNG(); for (const n of ['netz', 'haus', 'wp', 'solar']) { gl.uniform3fv(P3.u.uFarbe, Math.abs(P[n]) < .05 ? [.45, .48, .54] : rgb(FARBE[n] || (EN.sol > EN.haus / 2 ? FARBE.solar : FARBE.netz))); gl.uniform2f(P3.u.uLauf, lauf3[n] % 1.15, Math.abs(P[n]) < .05 ? 0 : Math.sign(P[n])); gl.bindVertexArray(leitung[n].vao); gl.drawArrays(gl.TRIANGLES, 0, leitung[n].n); } }
+    gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
     // Beschriftungen
     const cw = c.clientWidth, ch = c.clientHeight;
     if (massNeu || cw !== massBr) { for (const p of PILLEN) { p.br = p.b.offsetWidth; const em = p.r && !p.w && p.b.lastElementChild; p.ver = em && em.offsetWidth ? (em.offsetWidth + 7) / 2 : 0; } massNeu = false; massBr = cw; }   // ver: Der Zusatz «offen» wächst nach links, damit er die Beschriftung daneben nicht überdeckt
     for (const p of PILLEN) {
-      const og = p.ort[2] > 2.7, r = Z.raum; let an = p.l ? p.l.raum === r : p.w ? p.w.auf && p.r === r : p.tuer ? Z.sicht !== 'og' && (!r || r.tuer) : !r && (Z.sicht === 'haus' || p.r.etage === Z.sicht || (Z.sicht === 'og' && 0)); const q = [...p.ort, 1], X = [0, 1, 3].map(i => VP[i] * q[0] + VP[i + 4] * q[1] + VP[i + 8] * q[2] + VP[i + 12]), x = (X[0] / X[2] * .5 + .5) * cw, y0 = (.5 - X[1] / X[2] * .5) * ch, y = p.w ? klemm(y0, 80, ch - 92) : y0;   // die Meldung am offenen Fenster bleibt sichtbar, auch wenn das Fenster am unteren Bildrand liegt
-      if (X[2] < 0 || x < 8 || x > cw - 8 || y < 62 || y > ch - 74) an = false; if (p.an !== an) { p.an = an; p.b.classList.toggle('da', an); p.b.inert = !an; } if (an) { const hb = Math.min(p.br / 2 + 8, cw / 2); p.b.style.transform = `translate(${klemm(x - p.ver, hb, cw - hb).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }   // am Rand ganz im Bild halten
+      const og = p.ort[2] > 2.7, r = Z.raum; let an = p.l ? p.l.raum === r : p.fern ? r?.id === 'wohnen' : p.e ? r === ENERGIE : p.w ? p.w.auf && p.r === r : p.tuer ? Z.sicht !== 'og' && (!r || r.tuer) : !r && (Z.sicht === 'haus' || p.r.etage === Z.sicht || (Z.sicht === 'og' && 0)); const q = [...p.ort, 1], X = [0, 1, 3].map(i => VP[i] * q[0] + VP[i + 4] * q[1] + VP[i + 8] * q[2] + VP[i + 12]), x = (X[0] / X[2] * .5 + .5) * cw, y0 = (.5 - X[1] / X[2] * .5) * ch, y = p.w ? klemm(y0, 80, ch - 92) : y0;   // die Meldung am offenen Fenster bleibt sichtbar, auch wenn das Fenster am unteren Bildrand liegt
+      if (X[2] < 0 || x < 8 || x > cw - 8 || y < 62 || y > ch - 74) an = false; an = !!an; if (p.an !== an) { p.an = an; p.b.classList.toggle('da', an); p.b.inert = !an; } if (an) { const hb = Math.min(p.br / 2 + 8, cw / 2); p.b.style.transform = `translate(${klemm(x - p.ver, hb, cw - hb).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }   // am Rand ganz im Bild halten
     }
   }
   const HELL = [2.7, 1.12];
-  new ResizeObserver(() => { if (!frei) { const r = Z.raum; if (r) ziel(r.mitte, r.weit, 4.4, r.az, r.el); else sicht(Z.sicht); } wach(); }).observe(c);
+  new ResizeObserver(() => { if (!frei) { const r = Z.raum; if (r) kamera(r); else sicht(Z.sicht); } wach(); }).observe(c);
   let begruesst = false; new IntersectionObserver(([e]) => { sichtbar = e.isIntersecting; wach(); if (sichtbar && !begruesst && e.intersectionRatio > .6) { begruesst = true; melde('So gehts', 'Raum antippen oder unten den Tag abspielen'); } }, { threshold: [0, .7] }).observe(c);
   c.addEventListener('webglcontextlost', e => { e.preventDefault(); sichtbar = false; host.classList.add('verloren'); });
   // Temperaturen bewegen sich langsam zum Ziel, bei offenem Fenster sinken sie
   setInterval(() => { if (!sichtbar || document.hidden) return; for (const r of RAEUME) { const auf = r.fluegel.some(w => w.auf), z = auf ? Math.max(draussen(Z.std), r.ziel - 3) : r.ziel; r.ist += klemm((z - r.ist) * .2, auf ? -.1 : -.05, .1); if (r === Z.raum) { const [t, k] = klimaText(r), e = $('.h3-klima', feld); $('[data-ist]', e).textContent = 'Jetzt ' + grad(r.ist); $('[data-kt]', e).textContent = t; e.className = 'h3-teil h3-klima ' + k; } } anzeige(); }, 1000);
   stunde(Z.std, true); sicht('haus'); Object.assign(K, { z: [...K.zz], d: K.zd * 1.25, az: K.zaz - 40, el: K.zel + 10 }); zeichneFeld();
-  host.steuer = { Z, K, waehle, sicht, wach, zeichneFeld, stunde, spiele, LAMPEN, RAEUME, HELL };
+  host.steuer = { strom, gehe, lift, get EN() { return EN; }, TREPPE, ENERGIE, Z, K, waehle, sicht, wach, zeichneFeld, stunde, spiele, LAMPEN, RAEUME, HELL };
 }
