@@ -23,7 +23,6 @@ const ART = {
   nocam: svg('<g opacity=".4"><ellipse class="kd" cx="80" cy="24" rx="50" ry="11"/><path class="kw" d="M36 26a44 44 0 0 0 88 0z"/><circle class="kb" cx="80" cy="46" r="23"/><circle class="ka" cx="80" cy="46" r="13"/><circle class="kc" cx="80" cy="46" r="5.5"/></g><path class="ks" d="M38 86 122 8"/>'),
   live: svg('<ellipse class="kd" cx="80" cy="24" rx="50" ry="11"/><path class="kw" d="M36 26a44 44 0 0 0 88 0z"/><circle class="kb" cx="80" cy="46" r="23"/><circle class="ka" cx="80" cy="46" r="13"/><circle class="kc" cx="80" cy="46" r="5.5"/><path class="ks" d="M128 60a12 12 0 0 1 0 22M138 52a26 26 0 0 1 0 38M32 60a12 12 0 0 0 0 22M22 52a26 26 0 0 0 0 38"/>'),
   rec: svg('<ellipse class="kd" cx="80" cy="24" rx="50" ry="11"/><path class="kw" d="M36 26a44 44 0 0 0 88 0z"/><circle class="kb" cx="80" cy="46" r="23"/><circle class="ka" cx="80" cy="46" r="13"/><circle class="kc" cx="80" cy="46" r="5.5"/><circle cx="132" cy="74" r="11" fill="#ff5a4d"/><circle cx="132" cy="74" r="16" fill="none" stroke="#ff5a4d" stroke-width="2.5" opacity=".6"/>'),
-  chip: svg('<path class="ks" d="M58 14v12M72 14v12M88 14v12M102 14v12M58 74v12M72 74v12M88 74v12M102 74v12M34 36h12M34 50h12M34 64h12M114 36h12M114 50h12M114 64h12"/><rect class="ka" x="44" y="24" width="72" height="52" rx="8"/><rect class="kb" x="60" y="36" width="40" height="28" rx="4"/><circle class="kc" cx="80" cy="50" r="7"/>'),
   ram4: svg('<rect class="ka" x="20" y="30" width="120" height="34" rx="4"/><rect class="kb" x="40" y="37" width="30" height="18" rx="2"/><rect class="kb" x="90" y="37" width="30" height="18" rx="2"/><path d="M26 70h108" stroke="#e8c66a" stroke-width="7" stroke-dasharray="4 3"/>'),
   ram8: svg('<rect class="ka" x="20" y="30" width="120" height="34" rx="4"/><rect class="kb" x="28" y="37" width="22" height="18" rx="2"/><rect class="kb" x="55" y="37" width="22" height="18" rx="2"/><rect class="kb" x="83" y="37" width="22" height="18" rx="2"/><rect class="kb" x="110" y="37" width="22" height="18" rx="2"/><path d="M26 70h108" stroke="#e8c66a" stroke-width="7" stroke-dasharray="4 3"/>'),
   sd: svg('<path class="ka" d="M52 14h42l16 16v50a6 6 0 0 1-6 6H52a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z"/><path d="M56 22v14M66 22v14M76 22v14M86 22v14" stroke="#e8c66a" stroke-width="5" stroke-linecap="round"/><rect class="kw" x="56" y="48" width="44" height="26" rx="3"/><path class="ks" d="M64 58h28M64 66h16"/>'),
@@ -39,6 +38,8 @@ const ART = {
   mount: svg('<path class="ks" d="M30 22v56M130 22v56M30 22h14M30 78h14M130 22h-14M130 78h-14"/><rect class="kd" x="40" y="28" width="80" height="44" rx="6" opacity=".35"/><path class="ks" d="M80 72v10h30"/><rect class="kc" x="110" y="76" width="16" height="12" rx="3"/>'),
   bulb: svg('<path class="ks" d="M80 6v8M44 22l6 6M116 22l-6 6M34 48h8M118 48h8" stroke="#ffe08a"/><circle cx="80" cy="46" r="24" fill="#ffe08a"/><path d="M68 62h24v8H68z" fill="#ffe08a"/><rect class="kd" x="67" y="68" width="26" height="18" rx="4"/><path d="M67 75h26M67 81h26" stroke="#06170f" stroke-width="2"/>'),
   spot: svg('<path class="kd" d="M52 26h56l-10 44H62z"/><ellipse cx="80" cy="26" rx="28" ry="9" fill="#ffe08a"/><rect class="kd" x="64" y="70" width="8" height="16" rx="3"/><rect class="kd" x="88" y="70" width="8" height="16" rx="3"/>'),
+  candle: svg('<path d="M80 6c5 12 17 22 17 36a17 17 0 0 1-34 0c0-14 12-24 17-36z" fill="#ffe08a"/><path d="M71 56h18v10H71z" fill="#ffe08a"/><rect class="kd" x="71" y="65" width="18" height="21" rx="4"/><path d="M71 72h18M71 79h18" stroke="#06170f" stroke-width="2"/><path class="ks" d="M46 24l6 4M114 24l-6 4M40 46h8M112 46h8"/>'),
+  mr16: svg('<path class="kd" d="M48 28h64L94 64H66z"/><ellipse cx="80" cy="28" rx="32" ry="10" fill="#ffe08a"/><rect class="kg" x="68" y="64" width="24" height="10" rx="2"/><path class="ks" d="M75 74v14M85 74v14"/>'),
   strip: svg('<path d="M14 62c22-44 44 44 66 0s44-44 66 0" fill="none" stroke="#1f7a55" stroke-width="16" stroke-linecap="round"/><g fill="#ffe08a"><circle cx="22" cy="50" r="4"/><circle cx="40" cy="38" r="4"/><circle cx="58" cy="52" r="4"/><circle cx="80" cy="62" r="4"/><circle cx="102" cy="48" r="4"/><circle cx="120" cy="38" r="4"/><circle cx="138" cy="50" r="4"/></g>'),
   plug: svg('<rect class="kw" x="46" y="16" width="68" height="68" rx="16"/><circle class="kb" cx="80" cy="50" r="22"/><circle class="kc" cx="68" cy="50" r="3.5"/><circle class="kc" cx="80" cy="54" r="3.5"/><circle class="kc" cx="92" cy="50" r="3.5"/><path class="ks" d="M126 30a26 26 0 0 1 0 40M136 22a40 40 0 0 1 0 56" opacity=".7"/>'),
   relay: svg('<rect class="ka" x="40" y="30" width="80" height="50" rx="9"/><g class="kd"><rect x="48" y="22" width="10" height="12" rx="2"/><rect x="62" y="22" width="10" height="12" rx="2"/><rect x="76" y="22" width="10" height="12" rx="2"/><rect x="90" y="22" width="10" height="12" rx="2"/><rect x="104" y="22" width="10" height="12" rx="2"/></g><path class="ks" d="M64 66a22 22 0 0 1 32 0M71 72a12 12 0 0 1 18 0"/><circle class="kc" cx="80" cy="50" r="4"/>'),
@@ -49,6 +50,7 @@ const ART = {
   water: svg('<path d="M80 10c18 24 28 36 28 50a28 28 0 0 1-56 0c0-14 10-26 28-50z" fill="#4db8ff"/><path d="M66 62a14 14 0 0 0 12 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path class="ks" d="M24 84c8-6 16 6 24 0M112 84c8-6 16 6 24 0"/>'),
   smoke: svg('<ellipse class="kw" cx="80" cy="68" rx="46" ry="16"/><ellipse class="kb" cx="80" cy="66" rx="20" ry="6"/><circle cx="112" cy="66" r="4" fill="#ff5a4d"/><path class="ks" d="M64 42c-8-8 8-12 0-22M82 40c-8-10 8-14 0-26M100 42c-8-8 8-12 0-22" opacity=".8"/>'),
   button: svg('<rect class="kw" x="46" y="16" width="68" height="68" rx="14"/><path d="M80 22v56" stroke="#8fa69b" stroke-width="2"/><circle class="kc" cx="63" cy="50" r="6"/><circle class="ka" cx="97" cy="50" r="6"/>'),
+  dimmer: svg('<rect class="kw" x="56" y="6" width="48" height="88" rx="12"/><path d="M62 28h36M62 50h36M62 72h36" stroke="#8fa69b" stroke-width="2"/><path d="M80 12v10M75 17h10" stroke="#0d1016" stroke-width="3" stroke-linecap="round"/><circle class="kg" cx="80" cy="39" r="7"/><circle class="kg" cx="80" cy="61" r="4"/><circle cx="80" cy="83" r="5" fill="none" stroke="#0d1016" stroke-width="3"/><path class="ks" d="M118 36a22 22 0 0 1 0 28M42 36a22 22 0 0 0 0 28" opacity=".6"/>'),
   trv: svg('<rect class="kd" x="110" y="36" width="26" height="28" rx="4"/><rect class="kw" x="32" y="22" width="82" height="56" rx="14"/><rect class="kb" x="46" y="34" width="44" height="32" rx="5"/><path class="ks" d="M56 44v12M66 44h10v12H66zM82 44h0"/>'),
   bt: svg('<ellipse class="kd" cx="80" cy="80" rx="40" ry="7"/><rect class="ka" x="44" y="18" width="72" height="62" rx="24"/><path class="ks" d="M68 38l24 22-12 10V28l12 10-24 22"/>'),
   shutter: svg('<rect class="kd" x="36" y="8" width="88" height="12" rx="4"/><rect class="kb" x="42" y="20" width="76" height="68" rx="3"/><g class="kw"><rect x="44" y="22" width="72" height="8" rx="2"/><rect x="44" y="33" width="72" height="8" rx="2"/><rect x="44" y="44" width="72" height="8" rx="2"/><rect x="44" y="55" width="72" height="8" rx="2"/></g><path class="ks" d="M80 68v14M73 76l7 7 7-7M22 62V38M15 45l7-7 7 7M138 38v24M131 55l7 7 7-7"/>'),
@@ -70,16 +72,14 @@ const aboEl = document.querySelector('[data-abo]'), ABO = aboEl ? +aboEl.dataset
 const ABO_MONATE = aboEl ? +aboEl.dataset.aboMonate || 0 : 0, ABO_DAUER = ABO_MONATE ? `Mindestvertragsdauer ${ABO_MONATE} Monate` : '';
 const GROUPS = [
   { id: 'zentrale', title: 'Zentrale', text: 'Die Zentrale ist ein kleiner Computer, der bei Ihnen zu Hause steht. Darauf läuft Home Assistant und steuert alle Geräte – auch wenn das Internet einmal ausfällt.', one: true, opts: [
-    { id: 'pi5', art: 'pi', n: 'Raspberry Pi 5', d: 'Kleiner, sparsamer Computer, etwa so gross wie eine Zigarettenschachtel. Das Gehäuse drucken wir selbst im 3D-Drucker. Gehäuse, Lüfter, Speicher und alle weiteren Teile bauen wir kostenlos für Sie zusammen – Sie erhalten ein fertiges Gerät. Den Arbeitsspeicher (4 oder 8 GB) wählen Sie in einem späteren Schritt.', p: 110, ab: true },
+    { id: 'pi5', art: 'pi', n: 'Raspberry Pi 5', d: 'Kleiner, sparsamer Computer, etwa so gross wie eine Zigarettenschachtel. Das Gehäuse drucken wir selbst im 3D-Drucker. Gehäuse, Lüfter, Speicher und alle weiteren Teile bauen wir kostenlos für Sie zusammen – Sie erhalten ein fertiges Gerät. Den Arbeitsspeicher (4 oder 8 GB) wählen Sie in einem späteren Schritt.', p: 160, ab: true },
     { id: 'green', art: 'green', n: 'Home Assistant Green', d: 'Fertiges Gerät vom Hersteller von Home Assistant: einstecken und loslegen. 4 GB Arbeitsspeicher und 32 GB Speicher sind fest eingebaut und lassen sich nicht erweitern.', p: 120 },
-    { id: 'minipc', art: 'mini', n: 'Mini-PC', d: 'Kleiner, vollwertiger Computer mit 8 GB Arbeitsspeicher und eingebauter SSD. Die richtige Wahl für mehrere Kameras mit Aufzeichnung oder sehr viele Geräte.', p: 320 } ] },
+    { id: 'minipc', art: 'mini', n: 'Mini-PC', d: 'Kleiner, vollwertiger Computer mit 8 GB Arbeitsspeicher und eingebauter SSD. Die richtige Wahl für mehrere Kameras mit Aufzeichnung oder sehr viele Geräte.', p: 400 } ] },
   { id: 'kam', title: 'Kameras', text: 'Möchten Sie Kameras einbinden? Die Bilder erscheinen auf Ihrem Dashboard.', one: true, cam: 90, opts: [
     { id: 'nein', art: 'nocam', n: 'Keine Kameras', d: 'Lässt sich später jederzeit nachrüsten.', p: 0 },
     { id: 'live', art: 'live', n: 'Nur Livebild', d: 'Sie sehen jederzeit, was die Kameras gerade zeigen. Gespeichert wird nichts.', p: 0 },
     { id: 'rec', art: 'rec', n: 'Mit Aufzeichnung', d: 'Die Zentrale erkennt selbst, ob eine Person im Bild ist, speichert nur diese Momente und meldet sie aufs Handy. Die Videos bleiben bei Ihnen zu Hause.', p: 150, ok: s => !isGreen(s), why: 'Aufzeichnung: braucht einen Raspberry Pi 5 oder Mini-PC.' } ],
-    note: s => !(rec(s) && isPi(s)) ? '' : has('coral') ? 'Mit KI-Beschleuniger schafft der Raspberry Pi 5 bis zu fünf Kameras mit Aufzeichnung. Für mehr wählen Sie den Mini-PC.' : 'Der Raspberry Pi 5 schafft allein zwei Kameras mit Aufzeichnung. Mit dem KI-Beschleuniger im nächsten Schritt sind es bis zu fünf.' },
-  { id: 'ki', title: 'Bilderkennung', text: 'Die Personenerkennung ist Rechenarbeit: Jedes Kamerabild wird laufend ausgewertet.', opts: [
-    { id: 'coral', art: 'chip', n: 'KI-Beschleuniger', d: 'Ein Zusatzchip, der die Bilderkennung übernimmt und den Raspberry Pi entlastet. Damit sind bis zu fünf statt zwei Kameras mit Aufzeichnung möglich, und die Erkennung reagiert schneller.', p: 80, ok: s => isPi(s) && rec(s) } ] },
+    note: s => rec(s) && isPi(s) ? 'Der Raspberry Pi 5 schafft zwei Kameras mit Aufzeichnung. Für mehr Kameras wählen Sie in Schritt 1 den Mini-PC.' : '' },
   { id: 'ram', title: 'Arbeitsspeicher', text: 'Der Arbeitsspeicher (RAM) bestimmt, wie viel der Raspberry Pi gleichzeitig erledigen kann – wie die Grösse einer Werkbank.', one: true, opts: [
     { id: 'r4', art: 'ram4', n: '4 GB', d: 'Reicht für Licht, Heizung, Sensoren, Energie-Übersicht und Kameras im Livebild.', p: 0, ok: s => !rec(s) },
     { id: 'r8', art: 'ram8', n: '8 GB', d: 'Mehr Reserve für Videoaufzeichnung, Sprachsteuerung und viele Zusatzprogramme. Die sichere Wahl, wenn die Anlage wachsen soll.', p: 30 } ],
@@ -102,30 +102,50 @@ const GROUPS = [
     { id: 'bt', art: 'bt', n: 'Bluetooth', d: 'Für kleine Fühler, zum Beispiel bei Pflanzen.', p: 25 } ] },
   { id: 'wand', title: 'Bedienung an der Wand', text: 'Ein fester Bildschirm an der Wand zeigt Ihr Dashboard – für alle im Haushalt, ohne Handy. Sie können mehrere Geräte wählen, zum Beispiel eines pro Stockwerk.', qty: true, opts: [
     { id: 'shelly', elektro: true, art: 'walld', n: 'Shelly Wall Display X2i', d: 'Kleines Touch-Display, das fest in der Wand sitzt. Es kann anstelle eines Lichtschalters montiert werden und braucht einen festen Stromanschluss (230 V). Preis pro Gerät.', p: 180 },
-    { id: 'ipadset', art: 'mount', n: 'Ihr altes iPad an die Wand', d: 'Sie haben noch ein iPad, das Sie nicht mehr brauchen? Sie erhalten von uns Wandhalterung, Netzteil und Kabel. Preis ohne iPad.', p: 100 },
-    { id: 'ipadneu', art: 'tablet', n: 'iPad mit Wandhalterung', d: 'Wir liefern das iPad gleich mit: iPad, Wandhalterung, Netzteil und Kabel als Paket.', p: 380 } ],
-    note: s => s.qty.shelly ? 'Den festen Stromanschluss erstellt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Richtpreis nicht enthalten.' : '' },
+    { id: 'ipadset', art: 'mount', n: 'Ihr altes Tablet an die Wand', d: 'Sie haben noch ein iPad oder Android-Tablet, das Sie nicht mehr brauchen? Sie erhalten von uns Wandhalterung, Netzteil und Kabel. Das passt: iPad ab 2018 mit iPadOS 16.4 oder neuer, oder ein Android-Tablet ab Android 11 mit 4 GB Arbeitsspeicher und einem Prozessor wie Snapdragon 680, Helio G99 oder besser. Preis ohne Tablet.', p: 100 },
+    { id: 'ipadneu', art: 'tablet', n: 'iPad mit Wandhalterung', d: 'Wir liefern das iPad gleich mit: iPad, Wandhalterung, Netzteil und Kabel als Paket.', p: 430 } ],
+    note: s => [s.qty.ipadset ? 'Für ein 3D-Haus oder mehrere Kamerabilder auf dem Android-Tablet empfehlen wir mindestens 6 GB Arbeitsspeicher und einen neueren Prozessor wie Dimensity 7300. Ob Ihr Tablet passt, klären wir vorab.' : '', s.qty.shelly ? 'Den festen Stromanschluss erstellt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Richtpreis nicht enthalten.' : ''].filter(Boolean).join(' ') },
   { id: 'geraete', title: 'Geräte', text: 'Womit Ihr Smart Home sieht, fühlt und schaltet. Wählen Sie, was Sie brauchen – wir bringen die Geräte mit, binden sie ein und benennen sie nach Ihren Räumen. Nachrüsten ist jederzeit möglich.', qty: true, max: 30, opts: [
-    { id: 'bulb', cat: 'Licht', art: 'bulb', n: 'Smarte Glühbirne E27', d: 'Passt in jede normale Lampenfassung. Helligkeit und Lichtfarbe von warm bis kühl stellen Sie per Handy, Taster oder automatisch ein.', p: 25, ok: s => has('zigbee') },
-    { id: 'spot', cat: 'Licht', art: 'spot', n: 'Smarter Spot GU10', d: 'Für Einbau- und Deckenspots mit GU10-Sockel. Dimmbar, Lichtfarbe einstellbar.', p: 22, ok: s => has('zigbee') },
-    { id: 'strip', cat: 'Licht', art: 'strip', n: 'LED-Streifen 2 m', d: 'Indirektes Licht hinter Möbeln, unter Küchenschränken oder an der Treppe. Farbe und Helligkeit frei wählbar.', p: 60 },
-    { id: 'plug', cat: 'Schalten und Strom messen', art: 'plug', n: 'Zwischenstecker mit Strommessung', d: 'Kommt zwischen Steckdose und Gerät. Schaltet das Gerät ein und aus und zeigt, wie viel Strom es braucht. Mit Schweizer Stecker, ohne Installation.', p: 30 },
-    { id: 'aktor', elektro: true, cat: 'Schalten und Strom messen', art: 'relay', n: 'Unterputz-Schalter', d: 'Kleines Modul hinter dem bestehenden Lichtschalter. Ihre Schalter bleiben, werden aber smart. Einbau durch unseren Elektroinstallateur.', p: 35 },
+    /* v = Ausführungen mit eigenem Preis und eigener Anzahl. k = kurzer Name auf der Karte, n = Name im Paket.
+       Lampen: Ladenpreis plus CHF 20, gerundet (Stand 1.1.2027). Farbpreise und alle Preise der LED-Streifen sind Vorschläge. */
+    { id: 'e27', cat: 'Licht', art: 'bulb', n: 'Birne E27, grosse Fassung', d: 'Für Decken-, Steh- und Tischlampen mit grossem Schraubgewinde. Von Philips Hue, dimmbar, mit Zigbee und ohne Hue Bridge.', ok: s => has('zigbee'), v: [
+      { id: 'e27w', k: 'Warm bis kalt', n: 'Birne E27 (warm bis kalt)', p: 45 },
+      { id: 'e27c', k: 'Mit Farbe', n: 'Birne E27 (mit Farbe)', p: 65 } ] },
+    { id: 'e14', cat: 'Licht', art: 'candle', n: 'Birne E14, kleine Fassung', d: 'Kerzen- oder Tropfenform mit kleinem Schraubgewinde, zum Beispiel für Leuchter und Nachttischlampen. Von Philips Hue, dimmbar, mit Zigbee.', ok: s => has('zigbee'), v: [
+      { id: 'e14w', k: 'Warm bis kalt', n: 'Birne E14 (warm bis kalt)', p: 45 },
+      { id: 'e14c', k: 'Mit Farbe', n: 'Birne E14 (mit Farbe)', p: 65 } ] },
+    { id: 'gu10', cat: 'Licht', art: 'spot', n: 'Spot GU10', d: 'Für Einbau- und Deckenspots mit zwei dicken Stiften (230 V). Von Philips Hue, dimmbar, mit Zigbee.', ok: s => has('zigbee'), v: [
+      { id: 'gu10w', k: 'Warm bis kalt', n: 'Spot GU10 (warm bis kalt)', p: 45 },
+      { id: 'gu10c', k: 'Mit Farbe', n: 'Spot GU10 (mit Farbe)', p: 65 } ] },
+    { id: 'gu53', cat: 'Licht', art: 'mr16', n: 'Spot GU5.3', d: 'Für Niedervolt-Spots mit zwei dünnen Stiften (12 V, auch MR16). Von Philips Hue, dimmbar, mit Zigbee. Ob Ihr Trafo passt, klären wir vorab.', ok: s => has('zigbee'), v: [
+      { id: 'gu53w', k: 'Warm bis kalt', n: 'Spot GU5.3 (warm bis kalt)', p: 45 },
+      { id: 'gu53c', k: 'Mit Farbe', n: 'Spot GU5.3 (mit Farbe)', p: 65 } ] },
+    { id: 'cob', cat: 'Licht', art: 'strip', n: 'COB-LED-Streifen nach Mass', d: 'Durchgehende Lichtlinie ohne sichtbare Punkte, für Möbel, Küche, Decke oder Treppe. Sie wählen die Länge in Metern. Pro Streifen braucht es ein Set aus Netzteil und Zigbee-Steuerung, das für bis zu 5 Meter reicht; wir rechnen es automatisch dazu. Preis ohne Aluprofil.', ok: s => has('zigbee'), v: [
+      { id: 'cobw', k: 'Warm bis kalt', n: 'COB-LED-Streifen (warm bis kalt)', p: 25, m: true },
+      { id: 'cobc', k: 'Mit Farbe und Weiss', n: 'COB-LED-Streifen (mit Farbe und Weiss)', p: 35, m: true },
+      { id: 'cobset', k: 'Netzteil und Steuerung', n: 'Netzteil und Steuerung für LED-Streifen', p: 90, min: s => Math.ceil((s.qty.cobw || 0) / 5) + Math.ceil((s.qty.cobc || 0) / 5) } ] },
+    { id: 'plug', cat: 'Schalten und Strom messen', art: 'plug', n: 'Zwischenstecker mit Strommessung', d: 'Kommt zwischen Steckdose und Gerät. Schaltet das Gerät ein und aus und zeigt, wie viel Strom es braucht. Mit Schweizer Stecker, ohne Installation.', p: 45 },
+    { id: 'aktor', elektro: true, cat: 'Schalten und Strom messen', art: 'relay', n: 'Unterputz-Schalter', d: 'Kleines Modul hinter dem bestehenden Lichtschalter. Ihre Schalter bleiben, werden aber smart. Einbau durch unseren Elektroinstallateur.', p: 40 },
     { id: 'zaehler', elektro: true, cat: 'Schalten und Strom messen', art: 'meter', n: 'Strommesser für den Verteiler', d: 'Misst im Sicherungskasten den Verbrauch des ganzen Hauses und die Einspeisung der Solaranlage. Die Grundlage für die Energie-Übersicht. Einbau durch unseren Elektroinstallateur.', p: 150 },
-    { id: 'wallbox', cat: 'Schalten und Strom messen', art: 'wallbox', n: 'Wallbox-Steuerung', d: 'Bindet Ihre Ladestation fürs Elektroauto ein: Ladevorgang verfolgen, Laden starten und stoppen oder mit Solarstrom laden. Voraussetzung ist eine Wallbox mit Netzwerkanschluss oder WLAN; ob Ihr Modell passt, klären wir vorab. Preis ohne Wallbox.', p: 120 },
-    { id: 'motion', cat: 'Sensoren', art: 'motion', n: 'Bewegungsmelder', d: 'Schaltet das Licht ein, wenn jemand den Raum betritt, und wieder aus, wenn niemand mehr da ist. Mit Batterie, ohne Kabel.', p: 30, ok: s => has('zigbee') },
-    { id: 'door', cat: 'Sensoren', art: 'door', n: 'Tür- und Fensterkontakt', d: 'Meldet offene Fenster und Türen – zum Beispiel, wenn Sie das Haus verlassen oder die Heizung läuft.', p: 20, ok: s => has('zigbee') },
-    { id: 'temp', cat: 'Sensoren', art: 'temp', n: 'Temperatur- und Feuchtesensor', d: 'Zeigt das Raumklima und warnt vor zu hoher Luftfeuchtigkeit, etwa im Bad oder Keller.', p: 20, ok: s => has('zigbee') },
-    { id: 'water', cat: 'Sensoren', art: 'water', n: 'Wassermelder', d: 'Liegt am Boden bei Waschmaschine, Wassererwärmer oder im Keller und schlägt sofort Alarm aufs Handy, wenn Wasser austritt.', p: 25, ok: s => has('zigbee') },
+    { id: 'wallbox', cat: 'Schalten und Strom messen', art: 'wallbox', n: 'Wallbox-Steuerung', d: 'Bindet Ihre Ladestation fürs Elektroauto ein: Ladevorgang verfolgen, Laden starten und stoppen oder mit Solarstrom laden. Voraussetzung ist eine Wallbox mit Netzwerkanschluss oder WLAN; ob Ihr Modell passt, klären wir vorab. Preis ohne Wallbox.', p: 150 },
+    { id: 'motion', cat: 'Sensoren', art: 'motion', n: 'Bewegungsmelder', d: 'Schaltet das Licht ein, wenn jemand den Raum betritt, und wieder aus, wenn niemand mehr da ist. Mit Batterie, ohne Kabel.', p: 40, ok: s => has('zigbee') },
+    { id: 'door', cat: 'Sensoren', art: 'door', n: 'Tür- und Fensterkontakt', d: 'Meldet offene Fenster und Türen – zum Beispiel, wenn Sie das Haus verlassen oder die Heizung läuft.', p: 25, ok: s => has('zigbee') },
+    { id: 'temp', cat: 'Sensoren', art: 'temp', n: 'Temperatur- und Feuchtesensor', d: 'Zeigt das Raumklima und warnt vor zu hoher Luftfeuchtigkeit, etwa im Bad oder Keller.', p: 40, ok: s => has('zigbee') },
+    { id: 'water', cat: 'Sensoren', art: 'water', n: 'Wassermelder', d: 'Liegt am Boden bei Waschmaschine, Wassererwärmer oder im Keller und schlägt sofort Alarm aufs Handy, wenn Wasser austritt.', p: 40, ok: s => has('zigbee') },
     { id: 'smoke', cat: 'Sensoren', art: 'smoke', n: 'Rauchmelder', d: 'Alarmiert im Raum und zusätzlich auf dem Handy – auch wenn niemand zu Hause ist.', p: 45, ok: s => has('zigbee') },
     { id: 'luft', cat: 'Sensoren', art: 'air', n: 'Luftqualitätssensor (CO₂)', d: 'Misst den CO₂-Gehalt der Raumluft und erinnert Sie ans Lüften, zum Beispiel im Schlafzimmer oder Homeoffice. Mit Netzteil für die Steckdose.', p: 50, ok: s => has('thread') },
-    { id: 'storen', cat: 'Storen, Türen und Tore', elektro: true, art: 'shutter', n: 'Storen- und Rollladensteuerung', d: 'Kleines Modul hinter der bestehenden Storentaste. Storen fahren nach Uhrzeit, Sonne oder per Handy, die Taste funktioniert weiterhin. Für Storen und Rollläden mit Elektromotor, ein Modul pro Motor. Einbau durch unseren Elektroinstallateur.', p: 60 },
-    { id: 'schloss', cat: 'Storen, Türen und Tore', art: 'lock', n: 'Smartes Türschloss', d: 'Von Nuki oder Yale. Wird innen auf den Schliesszylinder montiert und öffnet per Handy; der Schlüssel funktioniert weiterhin. Mit Akku, ohne Kabel. Ob Ihre Tür passt, klären wir vorab.', p: 290 },
-    { id: 'klingel', cat: 'Storen, Türen und Tore', elektro: true, art: 'bell', n: 'Video-Türklingel', d: 'Zeigt auf dem Handy und dem Dashboard, wer vor der Tür steht, und Sie können direkt antworten. Mit Gong für drinnen. Anschluss am bestehenden Klingelkabel oder Netzwerkkabel durch unseren Elektroinstallateur.', p: 150 },
-    { id: 'garage', cat: 'Storen, Türen und Tore', elektro: true, art: 'garage', n: 'Garagentor-Steuerung', d: 'Öffnet und schliesst das Tor per Handy und zeigt, ob es offen steht. Modul und Torkontakt für Ihren bestehenden Torantrieb mit Tastereingang. Einbau durch unseren Elektroinstallateur.', p: 60 },
-    { id: 'taster', cat: 'Bedienen und Heizen', art: 'button', n: 'Funktaster', d: 'Schalter zum Aufkleben, ohne Kabel. Ein Druck startet eine Szene, zum Beispiel «Alles aus» an der Haustür.', p: 25, ok: s => has('zigbee') },
+    { id: 'storen', cat: 'Storen, Türen und Tore', elektro: true, art: 'shutter', n: 'Storen- und Rollladensteuerung', d: 'Kleines Modul hinter der bestehenden Storentaste. Storen fahren nach Uhrzeit, Sonne oder per Handy, die Taste funktioniert weiterhin. Für Storen und Rollläden mit Elektromotor, ein Modul pro Motor. Einbau durch unseren Elektroinstallateur.', p: 75 },
+    { id: 'schloss', cat: 'Storen, Türen und Tore', art: 'lock', n: 'Smartes Türschloss', d: 'Von Nuki oder Yale. Wird innen auf den Schliesszylinder montiert und öffnet per Handy; der Schlüssel funktioniert weiterhin. Mit Akku, ohne Kabel. Ob Ihre Tür passt, klären wir vorab.', p: 380 },
+    { id: 'klingel', cat: 'Storen, Türen und Tore', elektro: true, art: 'bell', n: 'Video-Türklingel', d: 'Zeigt auf dem Handy und dem Dashboard, wer vor der Tür steht, und Sie können direkt antworten. Mit Gong für drinnen. Anschluss am bestehenden Klingelkabel oder Netzwerkkabel durch unseren Elektroinstallateur.', p: 180 },
+    { id: 'garage', cat: 'Storen, Türen und Tore', elektro: true, art: 'garage', n: 'Garagentor-Steuerung', d: 'Öffnet und schliesst das Tor per Handy und zeigt, ob es offen steht. Modul und Torkontakt für Ihren bestehenden Torantrieb mit Tastereingang. Einbau durch unseren Elektroinstallateur.', p: 85 },
+    { id: 'taster', cat: 'Bedienen und Heizen', art: 'button', n: 'Funktaster', d: 'Schalter zum Aufkleben, mit Batterie und ohne Kabel. Jede Taste bedient eine eigene Zone oder startet eine Szene, zum Beispiel «Alles aus» an der Haustür.', ok: s => has('zigbee'), v: [
+      { id: 'taster1', k: '1 Taste', n: 'Funktaster mit 1 Taste', p: 35 },
+      { id: 'taster2', k: '2 Tasten', n: 'Funktaster mit 2 Tasten', p: 40 },
+      { id: 'taster3', k: '3 Tasten', n: 'Funktaster mit 3 Tasten', p: 45 },
+      { id: 'taster4', k: '4 Tasten', n: 'Funktaster mit 4 Tasten', p: 50 } ] },
+    { id: 'dimmer', cat: 'Bedienen und Heizen', art: 'dimmer', n: 'Funk-Dimmschalter', d: 'Schaltet und dimmt Ihre smarten Lampen: an, heller, dunkler, aus. Mit Batterie, zum Aufkleben oder in die Hand nehmen.', p: 40, ok: s => has('zigbee') },
     { id: 'trv', cat: 'Bedienen und Heizen', art: 'trv', n: 'Heizkörperthermostat', d: 'Ersetzt den Drehknopf am Heizkörper. Heizt nach Zeitplan und dreht automatisch zurück, wenn ein Fenster offen ist.', p: 60, ok: s => has('zigbee') } ],
-    note: s => [has('zigbee') ? '' : 'Smarte Lampen, Sensoren, Funktaster und Thermostate erscheinen hier, sobald Sie im Schritt «Funkmodule» Zigbee wählen.', has('thread') ? '' : 'Der Luftqualitätssensor erscheint, sobald Sie im Schritt «Funkmodule» «Thread und Matter» wählen.', needsElektro('geraete') ? 'Den Einbau übernimmt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Richtpreis nicht enthalten.' : ''].filter(Boolean).join(' ') },
+    note: s => [has('zigbee') ? '' : 'Lampen, LED-Streifen, Sensoren, Funktaster und Thermostate erscheinen hier, sobald Sie im Schritt «Funkmodule» Zigbee wählen.', has('thread') ? '' : 'Der Luftqualitätssensor erscheint, sobald Sie im Schritt «Funkmodule» «Thread und Matter» wählen.', needsElektro('geraete') ? 'Den Einbau übernimmt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Richtpreis nicht enthalten.' : ''].filter(Boolean).join(' ') },
   { id: 'extras', title: 'Extras', text: 'Was Ihr Smart Home zusätzlich können soll.', opts: [
     { id: 'sprache', art: 'mic', n: 'Sprachsteuerung ohne Cloud', d: 'Befehle per Stimme. Ihre Sprache wird bei Ihnen zu Hause verarbeitet und nicht an einen Internetdienst geschickt.', p: 80, ok: s => !isGreen(s), why: 'Sprachsteuerung ohne Cloud: dafür ist der Home Assistant Green zu langsam.' },
     { id: 'fern', art: 'phone', n: 'Zugriff von unterwegs', d: 'Verschlüsselter Zugang vom Handy aus, ohne dass Ihr Heimnetz offen im Internet steht.', p: 60 },
@@ -142,19 +162,21 @@ const GROUPS = [
     { id: 'abo', art: 'abo', n: 'Im Abo', d: 'Jeden Monat eine Zusammenfassung Ihres Energieverbrauchs, Anpassungen an Ihren Automationen und Optimierungen. Neue Geräte binden wir gratis ein.' + (ABO_DAUER ? ` ${ABO_DAUER}.` : ''), m: ABO, t: 'Preis auf Anfrage', z: ABO_DAUER },
     { id: 'einzeln', art: 'einzeln', n: 'Einzeln, ohne Abo', d: 'Sie zahlen nur, was Sie bestellen: zum Beispiel eine neue Automation, ein neues Dashboard oder ein bestehendes Gerät, das smart werden soll.', t: 'pro Auftrag' } ] },
 ];
-const START = { zentrale: null, kam: null, cams: 1, ram: null, speicher: null, betreuung: null, picks: ['zigbee', 'zwave', 'thread', 'bt'], qty: {}, reached: 0 };
+const START = { zentrale: null, kam: null, cams: 1, ram: null, speicher: null, betreuung: null, picks: ['zigbee', 'zwave', 'thread', 'bt'], qty: {}, mins: {}, reached: 0 };
 let state = JSON.parse(JSON.stringify(START));
 const $ = id => document.getElementById(id);
 const chf = n => n === null ? 'nach Aufwand' : n ? 'CHF ' + n.toLocaleString('de-CH') : 'inklusive';
 const preis = o => o.m ? 'CHF ' + o.m + ' pro Monat' : o.t || (o.ab ? 'ab ' : '') + chf(o.p);
 const has = id => state.picks.includes(id);
+/* Zählbare Einträge einer Option: die Ausführungen oder die Option selbst. */
+const units = o => o.v || [o];
 const avail = g => g.opts.filter(o => !o.ok || o.ok(state));
 /* Options with "elektro: true" need a fixed connection: they add the line «Elektroarbeiten – nach Aufwand». */
 const needsElektro = id => group(id).opts.some(o => o.elektro && state.qty[o.id]);
 const group = id => GROUPS.find(g => g.id === id);
-const camMax = () => rec(state) && isPi(state) ? (has('coral') ? 5 : 2) : isGreen(state) ? 4 : 8;
+const camMax = () => rec(state) && isPi(state) ? 2 : isGreen(state) ? 4 : 8;
 /* Which steps are visible: each one appears once the one before it is answered. */
-const visible = g => ({ zentrale: true, kam: !!state.zentrale, ki: isPi(state) && rec(state), ram: isPi(state) && !!state.kam, speicher: !!state.kam && (!isPi(state) || !!state.ram), funk: !!state.speicher,
+const visible = g => ({ zentrale: true, kam: !!state.zentrale, ram: isPi(state) && !!state.kam, speicher: !!state.kam && (!isPi(state) || !!state.ram), funk: !!state.speicher,
   wand: !!state.speicher && state.reached >= 1, geraete: !!state.speicher && state.reached >= 2, extras: !!state.speicher && state.reached >= 3, service: !!state.speicher && state.reached >= 4, betreuung: !!state.speicher && state.reached >= 4 })[g.id];
 
 /* After every change: drop choices that no longer fit. */
@@ -162,7 +184,15 @@ function normalize() {
   if (state.kam && !avail(group('kam')).some(o => o.id === state.kam)) state.kam = 'live';
   const ok = new Set(GROUPS.filter(g => !g.one).flatMap(g => avail(g).map(o => o.id)));
   state.picks = state.picks.filter(p => ok.has(p));
-  for (const g of GROUPS.filter(g => g.qty)) for (const o of g.opts) if (o.ok && !o.ok(state)) delete state.qty[o.id];
+  for (const g of GROUPS.filter(g => g.qty)) for (const o of g.opts) {
+    if (o.ok && !o.ok(state)) { for (const u of units(o)) delete state.qty[u.id]; continue; }
+    /* min: nötige Anzahl ergibt sich aus der übrigen Auswahl. Selbst dazugenommene Stücke bleiben erhalten. */
+    for (const u of units(o)) if (u.min) {
+      const need = u.min(state), n = state.qty[u.id] || 0;
+      state.qty[u.id] = !need ? 0 : n === (state.mins[u.id] || 0) ? need : Math.max(n, need);
+      state.mins[u.id] = need;
+    }
+  }
   state.cams = Math.min(Math.max(1, state.cams), camMax());
   for (const id of ['ram', 'speicher']) {
     const g = group(id);
@@ -192,7 +222,7 @@ function lines() {
     if (!visible(g)) continue;
     const l = [];
     if (g.cam) { if (state.kam && state.kam !== 'nein') { l.push([state.cams + ' × Kamera', state.cams * g.cam]); if (rec(state)) l.push(['Aufzeichnung', g.opts[2].p]); } }
-    else if (g.qty) { for (const o of g.opts) { const n = state.qty[o.id] || 0; if (n) l.push([n + ' × ' + o.n, n * o.p]); } }
+    else if (g.qty) { for (const u of g.opts.flatMap(units)) { const n = state.qty[u.id] || 0; if (n) l.push([n + (u.m ? ' m ' : ' × ') + u.n, n * u.p]); } }
     else if (g.one) { const o = g.opts.find(o => o.id === state[g.id]); if (o) l.push([o.n, o.m || o.t ? preis(o) : o.p, o.z]); }
     else for (const o of g.opts) if (has(o.id)) l.push([o.n, o.p]);
     if (l.length) out.push([g.title, l]);
@@ -207,7 +237,8 @@ function render(scrollTo) {
   const vis = GROUPS.filter(visible);
   $('ksteps').innerHTML = vis.map((g, i) => {
     const a = avail(g), hidden = g.opts.filter(o => !a.includes(o) && o.why);
-    const opts = g.qty ? a.map((o, j) => { const n = state.qty[o.id] || 0; return `${o.cat && (!j || a[j - 1].cat !== o.cat) ? `<h4 class="kcat">${o.cat}</h4>` : ''}<div class="kopt fig q${n ? ' on' : ''}"><span class="kfig">${ART[o.art]}</span><span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${chf(o.p)}</i><span class="kq"><button type="button" id="q-${o.id}-m" data-q="${o.id}" data-d="-1" aria-label="${o.n}: eines weniger"${n ? '' : ' disabled'}>−</button><output>${n}</output><button type="button" id="q-${o.id}-p" data-q="${o.id}" data-d="1" aria-label="${o.n}: eines mehr"${n >= (g.max || 6) ? ' disabled' : ''}>+</button><em>Stück</em></span></span></div>`; }).join('') : a.map(o => `<label class="kopt${g.one ? '' : ' multi'}${o.art ? ' fig' : ''}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}>${o.art ? `<span class="kfig">${ART[o.art]}</span>` : ''}<span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${preis(o)}</i></span></label>`).join('');
+    const zahl = u => { const n = state.qty[u.id] || 0, min = u.min ? u.min(state) : 0, was = u.m ? 'einen Meter' : 'eines'; return `<button type="button" id="q-${u.id}-m" data-q="${u.id}" data-d="-1" aria-label="${u.n}: ${was} weniger"${n > min ? '' : ' disabled'}>−</button><output>${n}</output><button type="button" id="q-${u.id}-p" data-q="${u.id}" data-d="1" aria-label="${u.n}: ${was} mehr"${n >= (g.max || 6) || (u.min && !min) ? ' disabled' : ''}>+</button>`; };
+    const opts = g.qty ? a.map((o, j) => `${o.cat && (!j || a[j - 1].cat !== o.cat) ? `<h4 class="kcat">${o.cat}</h4>` : ''}<div class="kopt fig q${units(o).some(u => state.qty[u.id]) ? ' on' : ''}"><span class="kfig">${ART[o.art]}</span><span class="kbody"><b>${o.n}</b><small>${o.d}</small>${o.v ? o.v.map(u => `<span class="kv"><span>${u.k}<i>${chf(u.p)}${u.m ? ' pro Meter' : ''}</i></span><span class="kq">${zahl(u)}</span></span>`).join('') : `<i>${chf(o.p)}</i><span class="kq">${zahl(o)}<em>Stück</em></span>`}</span></div>`).join('') : a.map(o => `<label class="kopt${g.one ? '' : ' multi'}${o.art ? ' fig' : ''}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}>${o.art ? `<span class="kfig">${ART[o.art]}</span>` : ''}<span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${preis(o)}</i></span></label>`).join('');
     const cams = g.cam && state.kam && state.kam !== 'nein' ? `<div class="kstep"><button type="button" id="kminus" aria-label="Eine Kamera weniger"${state.cams <= 1 ? ' disabled' : ''}>−</button><output id="kcount">${state.cams}</output><button type="button" id="kplus" aria-label="Eine Kamera mehr"${state.cams >= camMax() ? ' disabled' : ''}>+</button><span>Kameras, je CHF ${g.cam}</span></div>` : '';
     const note = [g.note ? g.note(state) : '', ...hidden.map(o => 'Nicht verfügbar – ' + o.why)].filter(Boolean).map(t => `<p class="kinfo">${t}</p>`).join('');
     const step = { funk: 1, wand: 2, geraete: 3, extras: 4 }[g.id];
@@ -242,7 +273,7 @@ $('ksteps').addEventListener('change', e => {
 $('ksteps').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'kminus') state.cams--; else if (b.id === 'kplus') state.cams++;
-  else if (b.dataset.q) state.qty[b.dataset.q] = Math.min(GROUPS.find(g => g.qty && g.opts.some(o => o.id === b.dataset.q)).max || 6, Math.max(0, (state.qty[b.dataset.q] || 0) + +b.dataset.d));
+  else if (b.dataset.q) state.qty[b.dataset.q] = Math.min(GROUPS.find(g => g.qty && g.opts.flatMap(units).some(u => u.id === b.dataset.q)).max || 6, Math.max(0, (state.qty[b.dataset.q] || 0) + +b.dataset.d));
   else if (b.dataset.next) state.reached = +b.dataset.next; else return;
   render(!!b.dataset.next);
 });
