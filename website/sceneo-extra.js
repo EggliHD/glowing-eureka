@@ -1,5 +1,6 @@
 /* Sceneo: 3D-Angebot und Konfigurator.
-   Alle Texte, Optionen und Preise stehen hier oben. Die Preise (p) sind Beispiele in CHF und müssen ersetzt werden. */
+   Alle Texte, Optionen und Preise stehen hier oben. Die Preise (p) sind Beispiele in CHF und müssen ersetzt werden.
+   Der Abo-Preis pro Monat steht in index.html (data-abo im Abschnitt «Betreuung im Abo oder einzeln») und wird von dort gelesen. */
 (() => {
 const TIERS = [
   { k: 'Für jedes Zuhause', h: 'Dashboard-Design', p: 'Eine übersichtliche Oberfläche für Handy, Tablet oder Wandpanel, abgestimmt auf Ihre Räume und Geräte.', l: ['Licht, Heizung, Energie und Kameras auf einen Blick', 'Lässt sich aus der Ferne umsetzen'] },
@@ -60,7 +61,11 @@ const ART = {
   dash: svg('<rect class="kd" x="12" y="14" width="104" height="70" rx="9"/><rect class="kb" x="18" y="20" width="92" height="58" rx="5"/><rect class="kc" x="25" y="27" width="24" height="18" rx="3"/><rect class="ka" x="53" y="27" width="24" height="18" rx="3"/><rect class="ka" x="25" y="50" width="52" height="21" rx="3"/><path class="ks" d="M31 65l9-7 8 4 10-8 12 5" stroke-width="2.5"/><rect class="kd" x="102" y="32" width="38" height="62" rx="8"/><rect class="kb" x="106" y="38" width="30" height="50" rx="4"/><rect class="kc" x="110" y="43" width="22" height="11" rx="2.5"/><rect class="ka" x="110" y="57" width="22" height="11" rx="2.5"/><rect class="ka" x="110" y="71" width="22" height="11" rx="2.5"/>'),
   plan: svg('<rect class="kw" x="8" y="22" width="62" height="60" rx="4"/><path d="M16 30h46v44H16zM16 52h20M44 52h18M40 30v14M40 60v14" fill="none" stroke="#1f7a55" stroke-width="3"/><path class="ks" d="M76 52h14M85 46l6 6-6 6"/><path class="kg" d="M124 24l26 13-26 13-26-13z"/><path class="ka" d="M98 41l26 13v28L98 69z"/><path d="M150 41l-26 13v28l26-13z" fill="#0d4a30"/><path class="kc" d="M104 53l8 4v8l-8-4zM144 53l-8 4v8l8-4z"/>'),
   visit: svg('<path d="M58 6 104 26 58 46 12 26z" class="kg"/><path class="ka" d="M18 32l40 17v38L18 68z"/><path d="M98 32 58 49v38l40-19z" fill="#0d4a30"/><path class="kc" d="M26 45l10 4v10l-10-4zM42 52l9 4v10l-9-4zM90 45l-10 4v10l10-4z"/><path class="kd" d="M94 54h8l4-6h18l4 6h12a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H94a6 6 0 0 1-6-6V60a6 6 0 0 1 6-6z"/><circle class="kb" cx="116" cy="71" r="13"/><circle class="kc" cx="116" cy="71" r="6"/>'),
+  abo: svg('<rect class="kw" x="42" y="18" width="76" height="68" rx="10"/><path class="ka" d="M42 28a10 10 0 0 1 10-10h56a10 10 0 0 1 10 10v10H42z"/><rect class="kd" x="60" y="10" width="8" height="18" rx="4"/><rect class="kd" x="92" y="10" width="8" height="18" rx="4"/><rect class="kb" x="52" y="46" width="56" height="32" rx="7"/><path class="ks" d="M70.6 58.6A10 10 0 0 1 89.4 58.6M89.4 65.4A10 10 0 0 1 70.6 65.4M91.5 52v7.5H84M68.5 72v-7.5H76" stroke-width="3"/>'),
+  einzeln: svg('<path class="kw" d="M50 12h60v76l-10-7-10 7-10-7-10 7-10-7-10 7z"/><rect class="kg" x="60" y="26" width="34" height="7" rx="3.5"/><rect class="kd" x="60" y="40" width="26" height="7" rx="3.5"/><rect class="kd" x="60" y="54" width="36" height="7" rx="3.5"/><circle class="kc" cx="112" cy="26" r="14"/><path d="M105.5 26.5l4.5 4.5 8-9.5" fill="none" stroke="#0d1016" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'),
 };
+/* Abo-Preis pro Monat: aus dem Abschnitt «Betreuung im Abo oder einzeln» der Seite. */
+const aboEl = document.querySelector('[data-abo]'), ABO = aboEl ? +aboEl.dataset.abo : 0;
 const GROUPS = [
   { id: 'zentrale', title: 'Zentrale', text: 'Die Zentrale ist ein kleiner Computer, der bei Ihnen zu Hause steht. Darauf läuft Home Assistant und steuert alle Geräte – auch wenn das Internet einmal ausfällt.', one: true, opts: [
     { id: 'pi5', art: 'pi', n: 'Raspberry Pi 5', d: 'Kleiner, sparsamer Computer, etwa so gross wie eine Zigarettenschachtel. Das Gehäuse drucken wir selbst im 3D-Drucker. Gehäuse, Lüfter, Speicher und alle weiteren Teile bauen wir kostenlos für Sie zusammen – Sie erhalten ein fertiges Gerät. Den Arbeitsspeicher (4 oder 8 GB) wählen Sie in einem späteren Schritt.', p: 110, ab: true },
@@ -130,11 +135,16 @@ const GROUPS = [
     { id: 'dash', art: 'dash', n: 'Dashboard-Design', d: 'Ein übersichtliches Dashboard für Tablet und Handy, passend zu Ihren Räumen.', p: 350 },
     { id: 'plan3d', art: 'plan', n: '3D-Modell nach Plan', d: 'Ihr Haus als drehbares Modell, gebaut nach Grundriss oder Skizze.', p: 600, not: 'ort3d' },
     { id: 'ort3d', art: 'visit', n: '3D-Modell vor Ort', d: 'Nach Ihrem echten Haus gebaut: Wir kommen vorbei und machen Fotos.', p: 950, not: 'plan3d' } ] },
+  /* m = Preis pro Monat, t = Text statt Preis. Beides zählt nicht zum einmaligen Richtpreis. */
+  { id: 'betreuung', title: 'Betreuung danach', text: 'Wie sollen wir Sie nach der Einrichtung betreuen? Die Einzelheiten stehen bei <a href="#abo">Betreuung im Abo oder einzeln</a>.', one: true, opts: [
+    { id: 'abo', art: 'abo', n: 'Im Abo', d: 'Jeden Monat eine Zusammenfassung Ihres Energieverbrauchs, Anpassungen an Ihren Automationen und Optimierungen. Neue Geräte binden wir gratis ein.', m: ABO, t: 'Preis auf Anfrage' },
+    { id: 'einzeln', art: 'einzeln', n: 'Einzeln, ohne Abo', d: 'Sie zahlen nur, was Sie bestellen: zum Beispiel eine neue Automation, ein neues Dashboard oder ein bestehendes Gerät, das smart werden soll.', t: 'pro Auftrag' } ] },
 ];
-const START = { zentrale: null, kam: null, cams: 1, ram: null, speicher: null, picks: ['zigbee', 'zwave', 'thread', 'bt'], qty: {}, reached: 0 };
+const START = { zentrale: null, kam: null, cams: 1, ram: null, speicher: null, betreuung: null, picks: ['zigbee', 'zwave', 'thread', 'bt'], qty: {}, reached: 0 };
 let state = JSON.parse(JSON.stringify(START));
 const $ = id => document.getElementById(id);
 const chf = n => n === null ? 'nach Aufwand' : n ? 'CHF ' + n.toLocaleString('de-CH') : 'inklusive';
+const preis = o => o.m ? 'CHF ' + o.m + ' pro Monat' : o.t || (o.ab ? 'ab ' : '') + chf(o.p);
 const has = id => state.picks.includes(id);
 const avail = g => g.opts.filter(o => !o.ok || o.ok(state));
 /* Options with "elektro: true" need a fixed connection: they add the line «Elektroarbeiten – nach Aufwand». */
@@ -143,7 +153,7 @@ const group = id => GROUPS.find(g => g.id === id);
 const camMax = () => rec(state) && isPi(state) ? (has('coral') ? 5 : 2) : isGreen(state) ? 4 : 8;
 /* Which steps are visible: each one appears once the one before it is answered. */
 const visible = g => ({ zentrale: true, kam: !!state.zentrale, ki: isPi(state) && rec(state), ram: isPi(state) && !!state.kam, speicher: !!state.kam && (!isPi(state) || !!state.ram), funk: !!state.speicher,
-  wand: !!state.speicher && state.reached >= 1, geraete: !!state.speicher && state.reached >= 2, extras: !!state.speicher && state.reached >= 3, service: !!state.speicher && state.reached >= 4 })[g.id];
+  wand: !!state.speicher && state.reached >= 1, geraete: !!state.speicher && state.reached >= 2, extras: !!state.speicher && state.reached >= 3, service: !!state.speicher && state.reached >= 4, betreuung: !!state.speicher && state.reached >= 4 })[g.id];
 
 /* After every change: drop choices that no longer fit. */
 function normalize() {
@@ -165,7 +175,7 @@ if (modell) modell.innerHTML = TIERS.map(t => `<article><span class="k">${t.k}</
 
 const root = $('konfigurator');
 if (!root) return;
-root.innerHTML = `<div class="wrap"><h2>Stellen Sie Ihr Smart Home zusammen</h2><p class="sub">Schritt für Schritt: Mit jeder Antwort erscheinen die Möglichkeiten, die zu Ihrer Auswahl passen.</p><div class="kgrid"><div class="ksteps" id="ksteps"></div><aside class="kside" aria-live="polite"><h3>Ihr Paket</h3><ul class="kitems" id="kitems"></ul><div class="ktotal"><span>Richtpreis</span><b id="ktotal"></b></div><p class="knote">Beispielpreise in CHF, unverbindlich</p><div class="khints" id="khints"></div><button class="btn" id="ksend" type="button">In die Anfrage übernehmen</button><button class="btn plain" id="kreset" type="button">Neu beginnen</button></aside></div></div>`;
+root.innerHTML = `<div class="wrap"><h2>Stellen Sie Ihr Smart Home zusammen</h2><p class="sub">Schritt für Schritt: Mit jeder Antwort erscheinen die Möglichkeiten, die zu Ihrer Auswahl passen.</p><div class="kgrid"><div class="ksteps" id="ksteps"></div><aside class="kside" aria-live="polite"><h3>Ihr Paket</h3><ul class="kitems" id="kitems"></ul><div class="ktotal"><span>Richtpreis</span><b id="ktotal"></b></div><p class="kabo" id="kabo" hidden></p><p class="knote">Beispielpreise in CHF, unverbindlich</p><div class="khints" id="khints"></div><button class="btn" id="ksend" type="button">In die Anfrage übernehmen</button><button class="btn plain" id="kreset" type="button">Neu beginnen</button></aside></div></div>`;
 
 function hints() {
   const h = [];
@@ -181,7 +191,7 @@ function lines() {
     const l = [];
     if (g.cam) { if (state.kam && state.kam !== 'nein') { l.push([state.cams + ' × Kamera', state.cams * g.cam]); if (rec(state)) l.push(['Aufzeichnung', g.opts[2].p]); } }
     else if (g.qty) { for (const o of g.opts) { const n = state.qty[o.id] || 0; if (n) l.push([n + ' × ' + o.n, n * o.p]); } }
-    else if (g.one) { const o = g.opts.find(o => o.id === state[g.id]); if (o) l.push([o.n, o.p]); }
+    else if (g.one) { const o = g.opts.find(o => o.id === state[g.id]); if (o) l.push([o.n, o.m || o.t ? preis(o) : o.p]); }
     else for (const o of g.opts) if (has(o.id)) l.push([o.n, o.p]);
     if (l.length) out.push([g.title, l]);
   }
@@ -195,7 +205,7 @@ function render(scrollTo) {
   const vis = GROUPS.filter(visible);
   $('ksteps').innerHTML = vis.map((g, i) => {
     const a = avail(g), hidden = g.opts.filter(o => !a.includes(o) && o.why);
-    const opts = g.qty ? a.map((o, j) => { const n = state.qty[o.id] || 0; return `${o.cat && (!j || a[j - 1].cat !== o.cat) ? `<h4 class="kcat">${o.cat}</h4>` : ''}<div class="kopt fig q${n ? ' on' : ''}"><span class="kfig">${ART[o.art]}</span><span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${chf(o.p)}</i><span class="kq"><button type="button" id="q-${o.id}-m" data-q="${o.id}" data-d="-1" aria-label="${o.n}: eines weniger"${n ? '' : ' disabled'}>−</button><output>${n}</output><button type="button" id="q-${o.id}-p" data-q="${o.id}" data-d="1" aria-label="${o.n}: eines mehr"${n >= (g.max || 6) ? ' disabled' : ''}>+</button><em>Stück</em></span></span></div>`; }).join('') : a.map(o => `<label class="kopt${g.one ? '' : ' multi'}${o.art ? ' fig' : ''}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}>${o.art ? `<span class="kfig">${ART[o.art]}</span>` : ''}<span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${o.ab ? 'ab ' : ''}${chf(o.p)}</i></span></label>`).join('');
+    const opts = g.qty ? a.map((o, j) => { const n = state.qty[o.id] || 0; return `${o.cat && (!j || a[j - 1].cat !== o.cat) ? `<h4 class="kcat">${o.cat}</h4>` : ''}<div class="kopt fig q${n ? ' on' : ''}"><span class="kfig">${ART[o.art]}</span><span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${chf(o.p)}</i><span class="kq"><button type="button" id="q-${o.id}-m" data-q="${o.id}" data-d="-1" aria-label="${o.n}: eines weniger"${n ? '' : ' disabled'}>−</button><output>${n}</output><button type="button" id="q-${o.id}-p" data-q="${o.id}" data-d="1" aria-label="${o.n}: eines mehr"${n >= (g.max || 6) ? ' disabled' : ''}>+</button><em>Stück</em></span></span></div>`; }).join('') : a.map(o => `<label class="kopt${g.one ? '' : ' multi'}${o.art ? ' fig' : ''}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}>${o.art ? `<span class="kfig">${ART[o.art]}</span>` : ''}<span class="kbody"><b>${o.n}</b><small>${o.d}</small><i>${preis(o)}</i></span></label>`).join('');
     const cams = g.cam && state.kam && state.kam !== 'nein' ? `<div class="kstep"><button type="button" id="kminus" aria-label="Eine Kamera weniger"${state.cams <= 1 ? ' disabled' : ''}>−</button><output id="kcount">${state.cams}</output><button type="button" id="kplus" aria-label="Eine Kamera mehr"${state.cams >= camMax() ? ' disabled' : ''}>+</button><span>Kameras, je CHF ${g.cam}</span></div>` : '';
     const note = [g.note ? g.note(state) : '', ...hidden.map(o => 'Nicht verfügbar – ' + o.why)].filter(Boolean).map(t => `<p class="kinfo">${t}</p>`).join('');
     const step = { funk: 1, wand: 2, geraete: 3, extras: 4 }[g.id];
@@ -205,8 +215,10 @@ function render(scrollTo) {
   const fresh = vis.filter(g => !shown.has(g.id)).map(g => g.id);
   shown = new Set(vis.map(g => g.id));
   let sum = 0;
-  $('kitems').innerHTML = lines().map(([t, l]) => `<li class="g">${t}</li>` + l.map(([n, p]) => { sum += p; return `<li><span>${n}</span><span>${chf(p)}</span></li>`; }).join('')).join('') || '<li><span>Noch nichts ausgewählt</span><span></span></li>';
+  $('kitems').innerHTML = lines().map(([t, l]) => `<li class="g">${t}</li>` + l.map(([n, p]) => { const text = typeof p === 'string'; if (!text) sum += p; return `<li><span>${n}</span><span>${text ? p : chf(p)}</span></li>`; }).join('')).join('') || '<li><span>Noch nichts ausgewählt</span><span></span></li>';
   $('ktotal').textContent = 'CHF ' + sum.toLocaleString('de-CH');
+  const abo = state.betreuung === 'abo' && ABO && visible(group('betreuung'));
+  $('kabo').hidden = !abo; $('kabo').textContent = abo ? `dazu CHF ${ABO} pro Monat im Abo` : '';
   fixes = hints();
   $('khints').innerHTML = fixes.map((h, i) => `<div class="khint">${h.t}${h.fix ? `<button type="button" class="kfix" data-fix="${i}">${h.fix}</button>` : ''}</div>`).join('');
   $('ksend').disabled = !state.speicher;
@@ -215,7 +227,7 @@ function render(scrollTo) {
 }
 function summary() {
   let sum = 0;
-  const t = lines().map(([g, l]) => g + ': ' + l.map(([n, p]) => { sum += p; return p === null ? n + ' (nach Aufwand)' : n; }).join(', ')).join('\n');
+  const t = lines().map(([g, l]) => g + ': ' + l.map(([n, p]) => { if (typeof p === 'string') return `${n} (${p})`; sum += p; return p === null ? n + ' (nach Aufwand)' : n; }).join(', ')).join('\n');
   return t + '\nRichtpreis laut Konfigurator: CHF ' + sum.toLocaleString('de-CH');
 }
 $('ksteps').addEventListener('change', e => {
@@ -236,6 +248,7 @@ $('khints').addEventListener('click', e => { const i = e.target.dataset.fix; if 
 $('kreset').addEventListener('click', () => { state = JSON.parse(JSON.stringify(START)); shown = new Set(); render(); root.scrollIntoView(); });
 $('ksend').addEventListener('click', () => {
   window.sceneoKonfigText = summary();
+  const w8 = $('w8'); if (w8 && state.betreuung) w8.checked = state.betreuung === 'abo';   // Wahl im Konfigurator gilt auch im Formular
   const f = $('f'); if (f) f.dispatchEvent(new Event('input'));
   const k = $('kontakt'); if (k) k.scrollIntoView({ behavior: 'smooth' });
 });

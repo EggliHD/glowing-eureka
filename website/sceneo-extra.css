@@ -40,6 +40,8 @@
 .kside .btn{justify-content:center}
 .kside .btn.plain{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .knote{font-size:14px;color:var(--muted);font-weight:600;margin:0}
+.kabo{margin:-6px 0 0;text-align:right;font-weight:600;font-size:15px}
+.kt a{color:inherit;font-weight:600;text-underline-offset:3px}
 .kblock .btn{margin-top:14px}
 .kblock .kstep{margin-top:10px;width:fit-content}
 .kstep button:disabled{opacity:.35;cursor:default}
