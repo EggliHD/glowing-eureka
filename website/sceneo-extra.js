@@ -3,7 +3,7 @@
    Der Abo-Preis pro Monat steht in index.html (data-abo im Abschnitt «Betreuung im Abo oder einzeln») und wird von dort gelesen. */
 (() => {
 const TIERS = [
-  { k: 'CHF 60 pro Bildschirm', h: 'Dashboard-Design', p: 'Eine übersichtliche Oberfläche für Handy, Tablet oder Wandpanel, abgestimmt auf Ihre Räume und Geräte.', l: ['Für jeden Bildschirm ein eigenes, zum Beispiel EG, OG, Schlafzimmer oder Bad', 'Lässt sich aus der Ferne umsetzen'] },
+  { k: 'CHF 80 pro Bildschirm', h: 'Dashboard-Design', p: 'Eine übersichtliche Oberfläche für Handy, Tablet oder Wandpanel, abgestimmt auf Ihre Räume und Geräte.', l: ['Für jeden Bildschirm ein eigenes, zum Beispiel EG, OG, Schlafzimmer oder Bad', 'Lässt sich aus der Ferne umsetzen'] },
   { k: 'CHF 290', h: '3D-Modell nach Plan', p: 'Ihr Haus als drehbares Modell zum Antippen. Sie schicken uns Bilder und Pläne, wir bauen es danach.', l: ['Räume, Stockwerke und Lampen an der richtigen Stelle', 'Licht direkt im Modell schalten'] },
   { k: 'CHF 600', h: '3D-Modell vor Ort', p: 'Eine echte Darstellung Ihres Hauses: Wir kommen vorbei, schauen uns alles an und machen Fotos.', l: ['Fassade, Dach und Umgebung nach Ihrem Haus', 'Einrichtung und Leuchten nach Ihren Räumen'] },
 ];
@@ -50,6 +50,7 @@ const ART = {
   dimmer: svg('<rect class="kw" x="56" y="6" width="48" height="88" rx="12"/><path d="M62 28h36M62 50h36M62 72h36" stroke="#8fa69b" stroke-width="2"/><path d="M80 12v10M75 17h10" stroke="#0d1016" stroke-width="3" stroke-linecap="round"/><circle class="kg" cx="80" cy="39" r="7"/><circle class="kg" cx="80" cy="61" r="4"/><circle cx="80" cy="83" r="5" fill="none" stroke="#0d1016" stroke-width="3"/><path class="ks" d="M118 36a22 22 0 0 1 0 28M42 36a22 22 0 0 0 0 28" opacity=".6"/>'),
   trv: svg('<rect class="kd" x="110" y="36" width="26" height="28" rx="4"/><rect class="kw" x="32" y="22" width="82" height="56" rx="14"/><rect class="kb" x="46" y="34" width="44" height="32" rx="5"/><path class="ks" d="M56 44v12M66 44h10v12H66zM82 44h0"/>'),
   speaker: svg('<rect class="kw" x="50" y="8" width="60" height="84" rx="20"/><circle class="kb" cx="80" cy="60" r="19"/><circle class="ka" cx="80" cy="60" r="9"/><circle class="kb" cx="80" cy="27" r="8"/><circle class="ka" cx="80" cy="27" r="3"/><path class="ks" d="M124 36a22 22 0 0 1 0 28M134 28a36 36 0 0 1 0 44M36 36a22 22 0 0 0 0 28M26 28a36 36 0 0 0 0 44" opacity=".6"/>'),
+  amp: svg('<rect class="kw" x="10" y="22" width="28" height="58" rx="8"/><circle class="kb" cx="24" cy="60" r="9"/><circle class="kb" cx="24" cy="37" r="4.5"/><rect class="kw" x="122" y="22" width="28" height="58" rx="8"/><circle class="kb" cx="136" cy="60" r="9"/><circle class="kb" cx="136" cy="37" r="4.5"/><path class="ks" d="M38 66c10 0 8-8 18-8M122 66c-10 0-8-8-18-8" opacity=".6"/><rect class="ka" x="54" y="40" width="52" height="32" rx="7"/><circle class="kb" cx="80" cy="56" r="9"/><path class="ks" d="M80 56v-6"/>'),
   bt: svg('<ellipse class="kd" cx="80" cy="80" rx="40" ry="7"/><rect class="ka" x="44" y="18" width="72" height="62" rx="24"/><path class="ks" d="M68 38l24 22-12 10V28l12 10-24 22"/>'),
   shutter: svg('<rect class="kd" x="36" y="8" width="88" height="12" rx="4"/><rect class="kb" x="42" y="20" width="76" height="68" rx="3"/><g class="kw"><rect x="44" y="22" width="72" height="8" rx="2"/><rect x="44" y="33" width="72" height="8" rx="2"/><rect x="44" y="44" width="72" height="8" rx="2"/><rect x="44" y="55" width="72" height="8" rx="2"/></g><path class="ks" d="M80 68v14M73 76l7 7 7-7M22 62V38M15 45l7-7 7 7M138 38v24M131 55l7 7 7-7"/>'),
   lock: svg('<rect class="kd" x="34" y="8" width="58" height="84" rx="6"/><rect class="kb" x="40" y="14" width="46" height="72" rx="3"/><rect class="kw" x="54" y="22" width="26" height="56" rx="13"/><circle class="ka" cx="67" cy="38" r="9"/><path class="ks" d="M67 33v10"/><circle class="kc" cx="67" cy="64" r="4"/><path class="ks" d="M104 48v-7a10 10 0 0 1 20 0v7"/><rect class="kg" x="98" y="48" width="32" height="24" rx="5"/><circle class="kb" cx="114" cy="60" r="4"/>'),
@@ -103,12 +104,13 @@ const GROUPS = [
     { id: 'shelly', elektro: true, art: 'walld', n: 'Shelly Wall Display X2i', d: 'Kleines Touch-Display, das fest in der Wand sitzt. Es kann anstelle eines Lichtschalters montiert werden und braucht einen festen Stromanschluss (230 V). Preis pro Gerät.', p: 180 },
     { id: 'ipadset', art: 'mount', n: 'Ihr altes Tablet an die Wand', d: 'Sie haben noch ein iPad oder Android-Tablet, das Sie nicht mehr brauchen? Sie erhalten von uns Wandhalterung, Netzteil und Kabel. Das passt: iPad ab 2018 mit iPadOS 16.4 oder neuer, oder ein Android-Tablet ab Android 11 mit 4 GB Arbeitsspeicher und einem Prozessor wie Snapdragon 680, Helio G99 oder besser. Preis ohne Tablet.', p: 100 },
     { id: 'ipadneu', art: 'tablet', n: 'iPad mit Wandhalterung', d: 'Wir liefern das iPad gleich mit: iPad, Wandhalterung, Netzteil und Kabel als Paket.', p: 430 } ],
-    note: s => [s.qty.ipadset ? 'Für ein 3D-Haus oder mehrere Kamerabilder auf dem Android-Tablet empfehlen wir mindestens 6 GB Arbeitsspeicher und einen neueren Prozessor wie Dimensity 7300. Ob Ihr Tablet passt, klären wir vorab.' : '', s.qty.shelly ? 'Den festen Stromanschluss erstellt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Richtpreis nicht enthalten.' : ''].filter(Boolean).join(' ') },
+    note: s => [s.qty.ipadset ? 'Für ein 3D-Haus oder mehrere Kamerabilder auf dem Android-Tablet empfehlen wir mindestens 6 GB Arbeitsspeicher und einen neueren Prozessor wie Dimensity 7300. Ob Ihr Tablet passt, klären wir vorab.' : '', s.qty.shelly ? 'Den festen Stromanschluss erstellt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Preis nicht enthalten.' : ''].filter(Boolean).join(' ') },
   { id: 'geraete', title: 'Geräte', text: 'Womit Ihr Smart Home sieht, fühlt, schaltet und klingt. Wählen Sie, was Sie brauchen – wir bringen die Geräte mit, binden sie ein und benennen sie nach Ihren Räumen. Nachrüsten ist jederzeit möglich.', qty: true, max: 30, opts: [
     /* bild = eigenes 3D-Bild statt Zeichnung (gerechnet mit render/streifen.py).
        v = Ausführungen mit eigenem Preis und eigener Anzahl. k = kurzer Name auf der Karte, n = Name im Paket.
        Lampen: Ladenpreis plus CHF 20, gerundet (Stand 1.1.2027). Farbpreise und alle Preise der LED-Streifen sind Vorschläge.
-       Lautsprecher: Vorschläge. Ladenpreise am 1.1.2027 ab CHF 169 (Era 100), 329 (Era 300) und 668 (Amp); sie brauchen WLAN, kein Zigbee. */
+       Lautsprecher: Vorschläge. Ladenpreise am 1.1.2027 ab CHF 169 (Era 100), 329 (Era 300) und 668 (Amp); sie brauchen WLAN, kein Zigbee.
+       inkl = Einbinden und Einrichten sind im Preis inklusive (Vorgabe vom 1.1.2027); solche Geräte lösen den Hinweis zur Offerte bei erweiterten Paketen nicht aus. */
     { id: 'e27', cat: 'Licht', art: 'bulb', n: 'Birne E27, grosse Fassung', d: 'Für Decken-, Steh- und Tischlampen mit grossem Schraubgewinde. Von Philips Hue, dimmbar, mit Zigbee und ohne Hue Bridge.', ok: s => has('zigbee'), v: [
       { id: 'e27w', k: 'Warm bis kalt', n: 'Birne E27 (warm bis kalt)', p: 45 },
       { id: 'e27c', k: 'Mit Farbe', n: 'Birne E27 (mit Farbe)', p: 65 } ] },
@@ -146,18 +148,18 @@ const GROUPS = [
       { id: 'taster4', k: '4 Tasten', n: 'Funktaster mit 4 Tasten', p: 50 } ] },
     { id: 'dimmer', cat: 'Bedienen und Heizen', art: 'dimmer', n: 'Funk-Dimmschalter', d: 'Schaltet und dimmt Ihre smarten Lampen: an, heller, dunkler, aus. Mit Batterie, zum Aufkleben oder in die Hand nehmen.', p: 40, ok: s => has('zigbee') },
     { id: 'trv', cat: 'Bedienen und Heizen', art: 'trv', n: 'Heizkörperthermostat', d: 'Ersetzt den Drehknopf am Heizkörper. Heizt nach Zeitplan und dreht automatisch zurück, wenn ein Fenster offen ist.', p: 60, ok: s => has('zigbee') },
-    { id: 'laut', cat: 'Musik', art: 'speaker', n: 'Lautsprecher', d: 'Von Sonos, über WLAN: Spotify, Apple Music und Internetradio in jedem Raum. Sie bedienen die Musik am Handy und auf Wunsch am Dashboard: lauter, leiser, Pause, Lieblingssender. Mehrere Lautsprecher spielen zusammen oder jeder für sich. Spotify und Apple Music laufen über Ihr eigenes Konto, Radio ist gratis. Der Verstärker ist für vorhandene Boxen oder Einbau-Lautsprecher.', v: [
+    { id: 'laut', inkl: true, cat: 'Musik', art: 'speaker', n: 'Lautsprecher', d: 'Von Sonos, über WLAN: Spotify, Apple Music und Internetradio in jedem Raum. Sie bedienen die Musik am Handy und auf Wunsch am Dashboard: lauter, leiser, Pause, Lieblingssender. Mehrere Lautsprecher spielen zusammen oder jeder für sich. Spotify und Apple Music laufen über Ihr eigenes Konto, Radio ist gratis. <b>Einbinden und Einrichten in Ihrem Smart Home sind im Preis inklusive.</b>', v: [
       { id: 'ls100', k: 'Kompakt: Sonos Era 100', n: 'Lautsprecher Sonos Era 100', p: 210 },
-      { id: 'ls300', k: 'Gross: Sonos Era 300', n: 'Lautsprecher Sonos Era 300', p: 390 },
-      { id: 'lsamp', k: 'Verstärker: Sonos Amp', n: 'Verstärker Sonos Amp', p: 750 } ] } ],
-    note: s => [has('zigbee') ? '' : 'Lampen, LED-Streifen, Sensoren, Funktaster und Thermostate erscheinen hier, sobald Sie im Schritt «Funkmodule» Zigbee wählen.', has('thread') ? '' : 'Der Luftqualitätssensor erscheint, sobald Sie im Schritt «Funkmodule» «Thread und Matter» wählen.', needsElektro('geraete') ? 'Den Einbau übernimmt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Richtpreis nicht enthalten.' : ''].filter(Boolean).join(' ') },
+      { id: 'ls300', k: 'Gross: Sonos Era 300', n: 'Lautsprecher Sonos Era 300', p: 390 } ] },
+    { id: 'lsamp', inkl: true, cat: 'Musik', art: 'amp', n: 'Verstärker für Boxen (Sonos Amp)', d: 'Der Sonos Amp macht gewöhnliche Boxen smart. Daran schliessen Sie passive Boxen (ohne eigenen Stromanschluss) oder Einbau-Lautsprecher mit Lautsprecherkabel an. Danach spielen sie dasselbe wie die Sonos-Lautsprecher, auch zusammen mit ihnen. Boxen und Kabel sind im Preis nicht dabei: Sie nutzen Ihre eigenen, oder wir bestimmen die passenden bei Ihnen vor Ort. <b>Einbinden und Einrichten in Ihrem Smart Home sind im Preis inklusive.</b>', p: 750 } ],
+    note: s => [has('zigbee') ? '' : 'Lampen, LED-Streifen, Sensoren, Funktaster und Thermostate erscheinen hier, sobald Sie im Schritt «Funkmodule» Zigbee wählen.', has('thread') ? '' : 'Der Luftqualitätssensor erscheint, sobald Sie im Schritt «Funkmodule» «Thread und Matter» wählen.', needsElektro('geraete') ? 'Den Einbau übernimmt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Preis nicht enthalten.' : ''].filter(Boolean).join(' ') },
   { id: 'extras', title: 'Extras', text: 'Was Ihr Smart Home zusätzlich können soll. Automatische Backups sind bei jedem Smart Home inklusive: Die Zentrale sichert sich jede Nacht selbst an einen zweiten Ort.', opts: [
     { id: 'sprache', art: 'mic', n: 'Sprachsteuerung ohne Cloud', d: 'Befehle per Stimme. Ihre Sprache wird bei Ihnen zu Hause verarbeitet und nicht an einen Internetdienst geschickt.', p: 80, ok: s => !isGreen(s), why: 'Sprachsteuerung ohne Cloud: dafür ist der Home Assistant Green zu langsam.' },
     { id: 'fern', art: 'phone', n: 'Zugriff von unterwegs', d: 'Verschlüsselter Zugang vom Handy aus, ohne dass Ihr Heimnetz offen im Internet steht.', p: 60 },
     { id: 'energie', art: 'energy', n: 'Energie-Übersicht', d: 'Solaranlage, Wärmepumpe und Stromverbrauch auf einen Blick: Was wird gerade produziert, was verbraucht?', p: 120 } ] },
   { id: 'service', title: 'Einrichtung und Gestaltung', text: 'Was wir für Sie übernehmen.', opts: [
     { id: 'install', art: 'setup', n: 'Einrichtung vor Ort', d: 'Wir bauen alles auf, binden Ihre Geräte ein und erklären Ihnen die Bedienung. Der Preis richtet sich nach der Grösse des Hauses und Ihrer Bestellung. Den genauen Betrag sehen Sie in der Offerte.', t: ORT },
-    { id: 'dash', zahl: true, max: 20, art: 'dash', n: 'Dashboard-Design', d: 'Ein übersichtliches Dashboard pro Bildschirm, zum Beispiel fürs Handy, für das EG, das OG, das Schlafzimmer oder das Bad. Auf Wunsch steuern Sie dort auch die Musik.', p: 60 },
+    { id: 'dash', zahl: true, max: 20, art: 'dash', n: 'Dashboard-Design', d: 'Ein übersichtliches Dashboard pro Bildschirm, zum Beispiel fürs Handy, für das EG, das OG, das Schlafzimmer oder das Bad. Auf Wunsch steuern Sie dort auch die Musik.', p: 80 },
     { id: 'plan3d', art: 'plan', n: '3D-Modell nach Plan', d: 'Ihr Haus als drehbares Modell. Sie schicken uns Bilder und Pläne, wir bauen es danach.', p: 290, not: 'ort3d' },
     { id: 'ort3d', art: 'visit', n: '3D-Modell vor Ort', d: 'Eine echte Darstellung Ihres Hauses in 3D: Wir kommen vorbei und machen Fotos.', p: 600, not: 'plan3d' } ] },
   /* m = Preis pro Monat, t = Text statt Preis. Beides zählt nicht zum einmaligen Richtpreis. z = Zusatz, der im Anfragetext hinter dem Preis steht. */
@@ -185,17 +187,20 @@ const visible = g => ({ zentrale: true, kam: !!state.zentrale, ram: isPi(state) 
   wand: !!state.speicher && state.reached >= 1, geraete: !!state.speicher && state.reached >= 2, extras: !!state.speicher && state.reached >= 3, service: !!state.speicher && state.reached >= 4, betreuung: !!state.speicher && state.reached >= 4 })[g.id];
 
 /* Starter-Pakete zum Festpreis inkl. Einrichtung vor Ort. preis = Paketpreis, hier ändern.
-   auswahl = was der Konfigurator lädt. Der Anteil für die Einrichtung ergibt sich aus Paketpreis minus Einzelpreise. */
+   auswahl = was der Konfigurator lädt. Der Anteil für die Einrichtung ergibt sich aus Paketpreis minus Einzelpreise.
+   Dashboards: eines pro Wandpanel, es läuft auch am Handy. Jede Karte endet mit den Zeilen aus PAKET_IMMER. */
+const WAND_STROM = '<small>Nicht im Paketpreis: der feste Stromanschluss (230 V). Ihn erstellt unser eigener Elektroinstallateur, abgerechnet nach Aufwand.</small>';
+const PAKET_IMMER = ['Einrichtung vor Ort, Einführung und automatische Backups', 'Weitere Geräte können Sie jederzeit hinzufügen'];
 const PAKETE = [
   { id: 'start', k: 'Für einen Raum', h: 'Start', preis: 590, bild: 'licht', p: 'Klein anfangen: Das Licht geht an, wenn jemand kommt, und lässt sich mit Schalter oder Handy dimmen.',
-    l: ['Zentrale mit Home Assistant', '2 Birnen von Philips Hue, warm bis kalt', '1 Bewegungsmelder und 1 Dimmschalter', '1 Dashboard fürs Handy'],
-    auswahl: { speicher: 'sd64', picks: ['zigbee'], qty: { e27w: 2, motion: 1, dimmer: 1, dash: 1 } } },
-  { id: 'wohnung', k: 'Unser Tipp', h: 'Wohnung', preis: 1090, bild: 'sensoren', tipp: true, p: 'Licht, Fenster und Raumklima in der ganzen Wohnung, und auch unterwegs alles im Blick.',
-    l: ['Zentrale mit Home Assistant und SSD', '4 Birnen von Philips Hue, warm bis kalt', '2 Bewegungsmelder und 3 Fensterkontakte', '1 Temperatursensor und 1 Wassermelder', '1 Funktaster mit 4 Tasten und 1 Dimmschalter', '1 Dashboard und Zugriff von unterwegs'],
-    auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { e27w: 4, motion: 2, door: 3, temp: 1, water: 1, taster4: 1, dimmer: 1, dash: 1 } } },
-  { id: 'haus', k: 'Mit iPad an der Wand', h: 'Haus', preis: 1890, bild: 'panel', p: 'Mehr Räume, mehr Sensoren und ein Bildschirm an der Wand, den alle im Haushalt bedienen können.',
-    l: ['Zentrale mit Home Assistant und SSD', 'iPad mit Wandhalterung', '6 Birnen von Philips Hue, warm bis kalt', '3 Bewegungsmelder und 4 Fensterkontakte', '2 Temperatursensoren und 2 Wassermelder', '2 Funktaster und 2 Zwischenstecker', '2 Dashboards und Zugriff von unterwegs'],
-    auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { ipadneu: 1, e27w: 6, motion: 3, door: 4, temp: 2, water: 2, taster4: 2, plug: 2, dash: 2 } } },
+    l: ['Zentrale mit Home Assistant', '3 Birnen von Philips Hue, warm bis kalt', '1 Bewegungsmelder und 1 Dimmschalter', '1 Dashboard fürs Handy'],
+    auswahl: { speicher: 'sd64', picks: ['zigbee'], qty: { e27w: 3, motion: 1, dimmer: 1, dash: 1 } } },
+  { id: 'wohnung', k: 'Unser Tipp', h: 'Wohnung', preis: 1190, bild: 'sensoren', tipp: true, p: 'Licht, Fenster und Raumklima in der ganzen Wohnung: bedient am Wandpanel und von unterwegs am Handy.',
+    l: ['Zentrale mit Home Assistant und SSD', '1 Wandpanel Shelly Wall Display X2i' + WAND_STROM, '4 Birnen von Philips Hue, warm bis kalt', '2 Bewegungsmelder und 3 Fensterkontakte', '1 Temperatursensor', '1 Funktaster mit 4 Tasten und 1 Dimmschalter', '1 Dashboard für Wandpanel und Handy, Zugriff von unterwegs'],
+    auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { shelly: 1, e27w: 4, motion: 2, door: 3, temp: 1, taster4: 1, dimmer: 1, dash: 1 } } },
+  { id: 'haus', k: 'Mit zwei Wandpanels', h: 'Haus', preis: 1790, bild: 'wandpanel', p: 'Mehr Räume, mehr Sensoren und zwei Wandpanels, die alle im Haushalt bedienen können: zum Beispiel eines pro Stockwerk.',
+    l: ['Zentrale mit Home Assistant und SSD', '2 Wandpanels Shelly Wall Display X2i' + WAND_STROM, '6 Birnen von Philips Hue, warm bis kalt', '3 Bewegungsmelder und 6 Fensterkontakte', '2 Temperatursensoren', '2 Funktaster und 2 Zwischenstecker', '2 verschiedene Dashboards, eines pro Wandpanel, und Zugriff von unterwegs'],
+    auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { shelly: 2, e27w: 6, motion: 3, door: 6, temp: 2, taster4: 2, plug: 2, dash: 2 } } },
 ];
 const LAMPEN = ['e27', 'e14', 'gu10', 'gu53'].flatMap(f => [f + 'w', f + 'c']);   // Birnen lassen sich gegen andere Fassungen und Farbe tauschen
 const paket = () => PAKETE.find(p => p.id === state.paket);
@@ -240,7 +245,7 @@ for (const p of PAKETE) { ladePaket(p.id); p.waren = warenwert(); p.ort = p.prei
 state = JSON.parse(JSON.stringify(START));
 const karten = $('paket-karten');
 if (karten) {
-  karten.innerHTML = PAKETE.map(p => `<article class="abo-karte paket${p.tipp ? ' fest' : ''}"><img src="bilder/${p.bild}.webp" width="1000" height="750" loading="lazy" alt=""><p class="k">${p.k}</p><h3>${p.h}</h3><p class="preis"><b>${chf(p.preis)}</b> mit Einrichtung vor Ort</p><p class="wozu">${p.p}</p><ul>${p.l.concat('Einrichtung vor Ort, Einführung und automatische Backups').map(x => `<li>${x}</li>`).join('')}</ul><p class="klein">Einzeln im Konfigurator ab ${chf(p.waren + 250)}.</p><button type="button" class="btn" data-bestellen="${p.id}">Paket bestellen</button><button type="button" class="anpassen" data-anpassen="${p.id}">Paket anpassen</button></article>`).join('');
+  karten.innerHTML = PAKETE.map(p => `<article class="abo-karte paket${p.tipp ? ' fest' : ''}"><img src="bilder/${p.bild}.webp" width="1000" height="750" loading="lazy" alt=""><p class="k">${p.k}</p><h3>${p.h}</h3><p class="preis"><b>${chf(p.preis)}</b> mit Einrichtung vor Ort</p><p class="wozu">${p.p}</p><ul>${p.l.concat(PAKET_IMMER).map((x, i, a) => `<li${i === a.length - 1 ? ' class="plus"' : ''}>${x}</li>`).join('')}</ul><p class="klein">Einzeln im Konfigurator ab ${chf(p.waren + 250)}.</p><button type="button" class="btn" data-bestellen="${p.id}">Paket bestellen</button><button type="button" class="anpassen" data-anpassen="${p.id}">Paket anpassen</button></article>`).join('');
   karten.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const id = b.dataset.bestellen || b.dataset.anpassen; ladePaket(id); shown = new Set(); render();
@@ -249,6 +254,8 @@ if (karten) {
 }
 root.innerHTML = `<div class="wrap"><h2>Stellen Sie Ihr Smart Home zusammen</h2><p class="sub">Schritt für Schritt: Mit jeder Antwort erscheinen die Möglichkeiten, die zu Ihrer Auswahl passen.</p><div class="kgrid"><div class="ksteps" id="ksteps"></div><aside class="kside" aria-live="polite"><h3>Ihr Paket</h3><ul class="kitems" id="kitems"></ul><div class="ktotal"><span id="kwort">Richtpreis</span><b id="ktotal"></b></div><p class="kabo" id="kort" hidden></p><p class="kabo" id="kabo" hidden></p><p class="knote">Beispielpreise in CHF, unverbindlich</p><div class="khints" id="khints"></div><button class="btn" id="ksend" type="button">In die Anfrage übernehmen</button><button class="btn plain" id="kreset" type="button">Neu beginnen</button></aside></div></div>`;
 
+/* Wert der Geräte, bei denen Einbinden und Einrichten im Preis inklusive sind */
+const inklWert = () => zaehlbar.filter(([, o]) => o.inkl).flatMap(([, o]) => units(o)).reduce((a, u) => a + (state.qty[u.id] || 0) * u.p, 0);
 function hints() {
   const h = [];
   if (!state.zentrale) return [{ t: 'Wählen Sie zuerst eine Zentrale. Danach erscheinen die nächsten Schritte.' }];
@@ -258,7 +265,7 @@ function hints() {
   if (state.reached >= 4 && dash && wand > dash) h.push({ t: `Sie haben ${wand} Bildschirme für die Wand gewählt, aber erst ${dash} Dashboard${dash > 1 ? 's' : ''}.`, fix: `${wand} Dashboards daraus machen`, do: () => { state.qty.dash = wand; } });
   const p = paket();
   if (p && !paketGilt()) h.push({ t: `Ihre Auswahl enthält nicht mehr alles aus dem Paket «${p.h}». Darum gilt der Paketpreis nicht.`, fix: 'Paket wiederherstellen', do: () => { ladePaket(p.id); } });
-  else if (p && warenwert() > p.waren) h.push({ t: 'Sie haben das Paket erweitert. Was die Einrichtung der zusätzlichen Geräte kostet, sehen Sie in der Offerte.' });
+  else if (p && warenwert() - inklWert() > p.waren) h.push({ t: 'Sie haben das Paket erweitert. Was die Einrichtung der zusätzlichen Geräte kostet, sehen Sie in der Offerte.' });
   return h;
 }
 function lines() {

@@ -13,6 +13,7 @@
 .kopt:has(input:focus-visible){outline:3px solid var(--verweis);outline-offset:2px}
 .kopt b{font-weight:600;padding-right:28px}
 .kopt small{color:var(--muted);font-size:15px;line-height:1.4;flex:1}
+.kopt small b{padding:0;color:var(--ink)}
 .kopt i{font-style:normal;font-weight:600;font-size:14px;margin-top:6px;font-variant-numeric:tabular-nums}
 .kopt::after{content:"";position:absolute;top:14px;right:14px;width:18px;height:18px;border:2px solid var(--line);border-radius:50%;background:var(--bg)}
 .kopt.multi::after{border-radius:5px}

@@ -1,4 +1,4 @@
-"""Geräte für die Karten der Website, freigestellt. Aufruf: geraete.py <zentrale|sensoren|panel|handy|licht> <breite> <samples> <ziel ohne Endung> [ordner mit t.png und p.png]"""
+"""Geräte für die Karten der Website, freigestellt. Aufruf: geraete.py <zentrale|sensoren|panel|wandpanel|handy|licht> <breite> <samples> <ziel ohne Endung> [ordner mit t.png, p.png, w1.png und w2.png]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bausteine import *
 szene, breite, samples, ziel = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; UI = sys.argv[5] if len(sys.argv) > 5 else '.'
@@ -39,6 +39,11 @@ elif szene == 'panel':
 elif szene == 'handy':
     e = halter((0, 0, 0), (74, 0, -24)); platte('Handy', .72, 1.46, .13, -.075, 0, ANTH, e, .022); platte('Rahmen', .724, 1.464, .132, -.05, -.022, ALU, e); platte('Glas', .70, 1.44, .12, 0, .003, glatt('Schwarz', (.004, .004, .005), rau=.08), e); schirmbild(.665, 1.405, .105, .0032, os.path.join(UI, 'p.png'), e, 1.15); platte('Insel', .17, .045, .022, .0036, .004, ANTH, e, y=.645)
     kam = ((.2, -5, 1.2), (0, 0, 0), 84)
+elif szene == 'wandpanel':   # zwei Wandpanels im Format 2:1 mit verschiedenen Dashboards (w1.png und w2.png, je 1440 x 720)
+    SCHW = glatt('Schwarz', (.004, .004, .005), rau=.08)
+    for ort, dreh, bild in (((.34, .7, .44), (78, 0, 20), 'w2.png'), ((-.30, -.3, -.42), (74, 0, 26), 'w1.png')):
+        e = halter(ort, dreh); platte('Panel', 1.78, .92, .07, -.11, 0, ANTH, e, .018); platte('Glas', 1.75, .89, .058, 0, .004, SCHW, e); schirmbild(1.60, .80, .02, .0042, os.path.join(UI, bild), e, 1.15)
+    kam = ((-.32, -5.4, .88), (-.15, 0, -.10), 62)
 elif szene == 'licht':
     G_ = glatt('Opal', (.9, .86, .8), rau=.3); bpy.ops.mesh.primitive_uv_sphere_add(radius=.52, location=(0, 0, 0), segments=96, ring_count=48); o = bpy.context.object; mk = leucht('Kugel', (1, .70, .42), 1.0); nt = mk.node_tree; em = next(n for n in nt.nodes if n.type == 'EMISSION'); lw = nd(nt, 'ShaderNodeLayerWeight'); lw.inputs[0].default_value = .35; rp = ramp(nt, [(0, (3.4, 2.5, 1.55)), (.45, (2.0, 1.15, .52)), (1, (.85, .33, .10))]); nt.links.new(lw.outputs[1], rp.inputs[0]); nt.links.new(rp.outputs[0], em.inputs[0]); o.data.materials.append(G_ if AUS else mk); [setattr(p, 'use_smooth', True) for p in o.data.polygons]
     h = halter((0, 0, .46), (0, 0, 0)); zyl('Kappe', .22, .16, 0, .14, ALU, h, .02); rohr('Kabel', (0, 0, .6), (0, 0, 2.2), .014, ANTH)

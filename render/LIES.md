@@ -22,6 +22,7 @@ python3 karte.py                                         # fotografiert die Ener
 
 # Einzelbilder der Geräte
 python3 geraete.py panel 1000 48 aus/panel <ordner mit t.png und p.png>   # auch zentrale, sensoren, handy, licht
+python3 geraete.py wandpanel 1000 48 aus/wandpanel <ordner mit w1.png und w2.png>   # zwei Wandpanels fürs Paket «Haus»
 AUS=1 python3 geraete.py licht 1000 48 aus/licht-aus    # dieselbe Lampe ausgeschaltet (Kachel «Automationen» zum Schalten)
 python3 streifen.py 1100 40 aus/cob-streifen             # LED-Streifen im Konfigurator, nach website/bilder kopieren
 ```
@@ -39,5 +40,5 @@ python3 streifen.py 1100 40 aus/cob-streifen             # LED-Streifen im Konfi
 - Lautsprecher: In jedem Raum steht einer im gerechneten Modell (`lautsprecher` in `haus.py`). Ob er spielt, zeigt der Browser: `LAUT` in `haus3d.js` hält je Raum den Ort für die Schallringe und zwei Orte für den runden Knopf (breite und schmale Bühne, damit er am Handy neben den Lampen bleibt). Die Musik im Tageslauf steht als `M` in `TAG`. Es spielt kein Ton, das Dashboard zeigt nur den Zustand. Verschiebt sich ein Möbel in `haus.py`, `LAUT` nachführen und die Knöpfe an mehreren Fenstergrössen prüfen.
 - Energiewerte: Beispielhaus, gerechnet in `strom()` in `haus3d.js` aus Tageszeit und Wetter. Es sind keine Messwerte.
 - Karte «Ihr Haus als 3D-Dashboard»: Das Bild ist eine Aufnahme des Dashboards am Mittag, ohne die Lichtpunkte. Die zeichnet `start.js` darüber, und zwar mit eigenen Kopien von Kamera (`VP`), Leitungen (`BOGEN`, `KERN`) und Mittagswerten. Ändern sich in `haus3d.js` das Haus, die Leitungen, die Energie-Ansicht oder `strom()`: `karte.py` neu laufen lassen und diese Kopien in `start.js` nachführen (`VP` gibt das Skript aus), sonst laufen die Punkte neben den Leitungen. Der Knopf der Karte öffnet das Dashboard mit `steuer.mittag()` in derselben Ansicht.
-- Bildschirminhalte von Tablet und Handy: `oberflaeche.html` (Bereiche `#t` und `#p` als `t.png` und `p.png` fotografieren).
+- Bildschirminhalte von Tablet und Handy: `oberflaeche.html` (Bereiche `#t` und `#p` als `t.png` und `p.png` fotografieren). Die zwei Wandpanels im Format 2:1 zeigen `#w1` und `#w2` (je 1440 x 720, als `w1.png` und `w2.png`).
 - `bausteine.py` stammt aus der Video-Pipeline (`bau3d.py`).
