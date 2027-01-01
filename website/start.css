@@ -554,6 +554,7 @@ input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--verweis);ou
 .paket{padding:clamp(24px,2.4vw,32px)}
 .paket img{width:100%;height:170px;object-fit:contain;margin-bottom:14px}
 .paket .preis b{font-size:clamp(42px,4vw,54px)}
+.paket .spart{align-self:flex-start;margin:14px 0 0;padding:5px 13px;border-radius:999px;background:var(--an);color:#08160e;font-weight:700;font-size:15px}
 .paket .wozu{margin:18px 0 0}
 .paket ul{margin-top:20px;gap:12px}
 .paket li small{display:block;margin-top:4px;font-weight:400;font-size:15px;line-height:1.4;opacity:.8}
@@ -561,3 +562,15 @@ input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--verweis);ou
 .paket .btn{align-self:stretch;justify-content:center;border:0;cursor:pointer}
 .paket .anpassen{min-height:44px;margin-top:8px;border:0;background:none;color:inherit;font:600 16px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .paket .anpassen:focus-visible{outline:3px solid var(--verweis);outline-offset:2px;border-radius:8px}
+/* Kopf, Liste und Knöpfe einer Paketkarte. Nur die breite Karte (Ultra) stellt sie am Computer nebeneinander: links Bild, Preis und Knöpfe, rechts die Liste in zwei Spalten. */
+.paket .pk-a,.paket .pk-b,.paket .pk-c{display:contents}
+@media(min-width:1000px){
+.paket.breit{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:auto 1fr;column-gap:clamp(36px,4vw,64px)}
+.paket.breit .pk-a,.paket.breit .pk-b,.paket.breit .pk-c{display:flex;flex-direction:column}
+.paket.breit .pk-a{grid-area:1/1}
+.paket.breit .pk-b{grid-area:1/2/3/3}
+.paket.breit .pk-c{grid-area:2/1;justify-content:flex-end}
+.paket.breit img{height:200px}
+.paket.breit ul{display:block;columns:2;column-gap:36px;margin:8px 0 0}
+.paket.breit li{break-inside:avoid;margin-bottom:16px}
+}

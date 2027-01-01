@@ -1,4 +1,4 @@
-"""Geräte für die Karten der Website, freigestellt. Aufruf: geraete.py <zentrale|sensoren|panel|wandpanel|handy|licht> <breite> <samples> <ziel ohne Endung> [ordner mit t.png, p.png, w1.png und w2.png]"""
+"""Geräte für die Karten der Website, freigestellt. Aufruf: geraete.py <zentrale|sensoren|panel|wandpanel|ultra|handy|licht> <breite> <samples> <ziel ohne Endung> [ordner mit t.png, p.png, w1.png und w2.png]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bausteine import *
 szene, breite, samples, ziel = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; UI = sys.argv[5] if len(sys.argv) > 5 else '.'
@@ -44,6 +44,16 @@ elif szene == 'wandpanel':   # zwei Wandpanels im Format 2:1 mit verschiedenen D
     for ort, dreh, bild in (((.34, .7, .44), (78, 0, 20), 'w2.png'), ((-.30, -.3, -.42), (74, 0, 26), 'w1.png')):
         e = halter(ort, dreh); platte('Panel', 1.78, .92, .07, -.11, 0, ANTH, e, .018); platte('Glas', 1.75, .89, .058, 0, .004, SCHW, e); schirmbild(1.60, .80, .02, .0042, os.path.join(UI, bild), e, 1.15)
     kam = ((-.32, -5.4, .88), (-.15, 0, -.10), 62)
+elif szene == 'ultra':   # Paket «Ultra»: Tablet mit dem 3D-Haus (bilder/energie.webp), Kamera für draussen und Türschloss. Frei gezeichnet, kein bestimmtes Produkt.
+    SCHW = glatt('Schwarz', (.004, .004, .005), rau=.08); LINSE = glatt('Linse', (.01, .012, .02), rau=.03, coat=1)
+    e = halter((-.46, 0, -.04), (76, 0, 22)); platte('Tablet', 1.72, 1.33, .10, -.06, .0, ALU, e, .02); platte('Glas', 1.68, 1.29, .085, 0, .004, SCHW, e); schirmbild(1.56, 1.17, .04, .0042, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'website', 'bilder', 'energie.webp'), e, 1.1)
+    def richt(ort, z, oben):   # Halter, dessen z-Achse in Richtung z zeigt und dessen -y-Achse möglichst nach oben
+        z = Vector(z).normalized(); y = -(Vector(oben)-Vector(oben).dot(z)*z).normalized(); x = y.cross(z); h = halter(ort, (0, 0, 0)); from mathutils import Matrix; h.rotation_euler = Matrix((x, y, z)).transposed().to_euler(); return h
+    k = richt((1.08, .25, .50), (-.46, -.84, -.28), (0, 0, 1)); zyl('Gehäuse', .165, .165, 0, .50, WEISS, k, .035); zyl('Kragen', .19, .19, .42, .66, WEISS, k, .03); zyl('Front', .162, .162, .655, .668, SCHW, k); zyl('Ring', .082, .082, .668, .678, ALU, k, .004); zyl('Linse', .064, .064, .668, .688, LINSE, k, .008)
+    [zyl('IR', .014, .014, .668, .671, glatt('IR', (.16, .03, .03), rau=.2), k, x=.122*math.cos(w), y=.122*math.sin(w)) for w in (.6, 1.3, 2.0, 2.7, 3.6, 4.3, 5.0, 5.7)]
+    a = halter((0, -.15, .20), (90, 0, 0)); a.parent = k; zyl('Arm', .042, .042, 0, .26, WEISS, a, .01); zyl('Gelenk', .075, .075, -.02, .07, WEISS, a, .02); zyl('Sockel', .17, .17, .26, .31, WEISS, a, .02)
+    t = halter((.98, -.25, -.58), (70, 0, -22)); platte('Schild', .50, .92, .16, 0, .07, ANTH, t, .03); zyl('Licht', .205, .205, .07, .082, leucht('Ring', GRUEN, 5), t, y=.14); zyl('Knauf', .185, .185, .082, .30, ALU, t, .035, y=.14); platte('Schlitz', .028, .13, .012, .30, .302, ANTH, t, y=.14); zyl('Taste', .05, .05, .07, .085, GRAU, t, .01, y=-.28)
+    kam = ((-.07, -5.7, .91), (-.05, 0, -.09), 66)
 elif szene == 'licht':
     G_ = glatt('Opal', (.9, .86, .8), rau=.3); bpy.ops.mesh.primitive_uv_sphere_add(radius=.52, location=(0, 0, 0), segments=96, ring_count=48); o = bpy.context.object; mk = leucht('Kugel', (1, .70, .42), 1.0); nt = mk.node_tree; em = next(n for n in nt.nodes if n.type == 'EMISSION'); lw = nd(nt, 'ShaderNodeLayerWeight'); lw.inputs[0].default_value = .35; rp = ramp(nt, [(0, (3.4, 2.5, 1.55)), (.45, (2.0, 1.15, .52)), (1, (.85, .33, .10))]); nt.links.new(lw.outputs[1], rp.inputs[0]); nt.links.new(rp.outputs[0], em.inputs[0]); o.data.materials.append(G_ if AUS else mk); [setattr(p, 'use_smooth', True) for p in o.data.polygons]
     h = halter((0, 0, .46), (0, 0, 0)); zyl('Kappe', .22, .16, 0, .14, ALU, h, .02); rohr('Kabel', (0, 0, .6), (0, 0, 2.2), .014, ANTH)
