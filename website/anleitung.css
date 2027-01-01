@@ -38,3 +38,20 @@
 .guide details>:last-child{margin-bottom:16px}
 .help{margin-top:44px}
 .offer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted)}
+.guide h3{font-size:20px;margin-top:32px;scroll-margin-top:92px}
+.guide .bs{list-style:none;padding:0;counter-reset:bs;margin-top:20px}
+.bs>li{counter-increment:bs;padding:20px 0;border-top:1px solid var(--line)}
+.guide .bs>li+li{margin-top:0}
+.bs>li>div{position:relative;padding-left:40px;min-height:28px}
+.bs>li>div::before{content:counter(bs);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:15px;font-weight:600}
+.guide .bs p:first-child{margin-top:0}
+.bs img{display:block;width:min(100%,290px);height:auto;margin:16px auto 0;border:1px solid var(--line);border-radius:18px;background:#fff}
+@media (min-width:640px){.bs>li{display:grid;grid-template-columns:1fr 280px;gap:28px;align-items:start}.bs img{width:280px;margin:0}}
+.wege{display:grid;gap:12px;margin-top:16px}
+.guide .wege a{display:block;background:var(--card);border-radius:20px;padding:16px 20px;text-decoration:none;color:inherit}
+.wege b{display:block;font-size:19px;color:var(--verweis)}
+.wege span{display:block;margin-top:4px;font-size:16px;color:var(--muted)}
+.guide .wege a:focus-visible{outline:3px solid var(--verweis);outline-offset:2px}
+.arten{margin:16px 0 0}
+.arten dt{font-weight:600;font-size:17px;margin-top:14px}
+.arten dd{margin:4px 0 0;font-size:17px;line-height:1.6}
