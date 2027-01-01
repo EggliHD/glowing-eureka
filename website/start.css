@@ -580,7 +580,6 @@ input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--verweis);ou
 .ez-karte>img{width:100%;height:clamp(150px,18vw,210px);object-fit:contain;margin-bottom:20px}
 .ez-karte>img.voll{object-fit:cover;border-radius:22px}
 .ez-karte h3{font-size:clamp(24px,2.3vw,32px)}
-.ez-karte>p{margin:10px 0 0;color:var(--muted)}
 .ez-karte ul{list-style:none;margin:18px 0 0;padding:0}
 .ez-karte li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
 .ez-t{flex:1 1 auto}
@@ -594,7 +593,7 @@ input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--verweis);ou
 .ez-karte li button[hidden]{display:none}
 .ez-karte li button:disabled{opacity:.35;cursor:default}
 .ez-eins::before{content:"+"}
-.ez-karte li .ez-eins[aria-pressed=true],.ez-karte li.an [data-d="1"]{background:var(--aktion);color:#fff;box-shadow:none}
+.ez-karte li .ez-eins[aria-pressed=true],.ez-karte li.an [data-d="1"],.ez-karte li .an [data-d="1"]{background:var(--aktion);color:#fff;box-shadow:none}
 .ez-eins[aria-pressed=true]::before{content:"✓"}
 /* Die Leiste bleibt unten im Bild, solange man durch die Karten scrollt. */
 .ez-leiste{position:sticky;z-index:5;bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:14px;width:min(460px,100%);margin:18px auto 0;padding:8px 8px 8px 24px;border-radius:999px;background:var(--knopf);color:var(--knopf-text);box-shadow:0 14px 40px rgb(0 0 0/.28)}
@@ -613,6 +612,25 @@ input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--verweis);ou
 .ez-ha span{display:grid;place-items:center;min-height:48px;padding:0 20px;border-radius:999px;color:var(--verweis);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
 .ez-ha input:checked+span{background:var(--aktion);color:#fff;box-shadow:none}
 .ez-ha input:focus-visible+span{outline:3px solid var(--verweis);outline-offset:2px}
-@media(min-width:860px){.ez-karten,.ez-summe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:860px){.ez-summe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Karte mit allen Geräten: aufklappbare Gruppen, am Computer in zwei Spalten */
+.ez-mehr{flex-wrap:wrap}
+.ez-mehr>.ez-t{flex-basis:100%}
+.ez-mehr>div{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.ez-mehr>div i{margin-top:0}
+.ez-gruppen{margin-top:20px;border-bottom:1px solid var(--line)}
+.ez-gruppen summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-top:1px solid var(--line);list-style:none;cursor:pointer;font:700 19px "Inter Tight",Inter,sans-serif;color:var(--verweis)}
+.ez-gruppen summary::-webkit-details-marker{display:none}
+.ez-gruppen summary::after{content:"";flex:none;width:10px;height:10px;margin-right:16px;border:solid;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);transition:transform .25s var(--weich)}
+.ez-gruppen details[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.ez-gruppen em{display:inline-block;margin-left:10px;white-space:nowrap;font:600 15px Inter,system-ui,sans-serif;color:var(--muted)}
+.ez-karte .ez-gruppen ul{margin:0 0 10px}
+.ez-karte p{margin:10px 0 0;color:var(--muted)}
+@media(min-width:1000px){
+.ez-karten{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ez-karte.breit{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:auto 1fr;column-gap:clamp(36px,4vw,64px)}
+.ez-karte.breit .ez-gruppen{grid-area:1/2/3/3;margin-top:0}
+.ez-karte.breit .ez-gruppen details:first-child summary{border-top:0}
+}
 #ez-total{flex:none;white-space:nowrap}
 @media(max-width:599px){#ez-total{font-size:23px}}

@@ -49,6 +49,7 @@ const ART = {
   button: svg('<rect class="kw" x="46" y="16" width="68" height="68" rx="14"/><path d="M80 22v56" stroke="#8fa69b" stroke-width="2"/><circle class="kc" cx="63" cy="50" r="6"/><circle class="ka" cx="97" cy="50" r="6"/>'),
   dimmer: svg('<rect class="kw" x="56" y="6" width="48" height="88" rx="12"/><path d="M62 28h36M62 50h36M62 72h36" stroke="#8fa69b" stroke-width="2"/><path d="M80 12v10M75 17h10" stroke="#0d1016" stroke-width="3" stroke-linecap="round"/><circle class="kg" cx="80" cy="39" r="7"/><circle class="kg" cx="80" cy="61" r="4"/><circle cx="80" cy="83" r="5" fill="none" stroke="#0d1016" stroke-width="3"/><path class="ks" d="M118 36a22 22 0 0 1 0 28M42 36a22 22 0 0 0 0 28" opacity=".6"/>'),
   trv: svg('<rect class="kd" x="110" y="36" width="26" height="28" rx="4"/><rect class="kw" x="32" y="22" width="82" height="56" rx="14"/><rect class="kb" x="46" y="34" width="44" height="32" rx="5"/><path class="ks" d="M56 44v12M66 44h10v12H66zM82 44h0"/>'),
+  fbh: svg('<rect class="kw" x="48" y="6" width="64" height="62" rx="12"/><rect class="kb" x="56" y="14" width="48" height="34" rx="6"/><text x="80" y="38" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="19" font-weight="700" fill="#e6e9ee">21°</text><circle class="kg" cx="70" cy="58" r="3.5"/><circle class="kg" cx="90" cy="58" r="3.5"/><path class="ks" d="M22 78h110a6 6 0 0 1 0 12H34"/>'),
   speaker: svg('<rect class="kw" x="50" y="8" width="60" height="84" rx="20"/><circle class="kb" cx="80" cy="60" r="19"/><circle class="ka" cx="80" cy="60" r="9"/><circle class="kb" cx="80" cy="27" r="8"/><circle class="ka" cx="80" cy="27" r="3"/><path class="ks" d="M124 36a22 22 0 0 1 0 28M134 28a36 36 0 0 1 0 44M36 36a22 22 0 0 0 0 28M26 28a36 36 0 0 0 0 44" opacity=".6"/>'),
   amp: svg('<rect class="kw" x="10" y="22" width="28" height="58" rx="8"/><circle class="kb" cx="24" cy="60" r="9"/><circle class="kb" cx="24" cy="37" r="4.5"/><rect class="kw" x="122" y="22" width="28" height="58" rx="8"/><circle class="kb" cx="136" cy="60" r="9"/><circle class="kb" cx="136" cy="37" r="4.5"/><path class="ks" d="M38 66c10 0 8-8 18-8M122 66c-10 0-8-8-18-8" opacity=".6"/><rect class="ka" x="54" y="40" width="52" height="32" rx="7"/><circle class="kb" cx="80" cy="56" r="9"/><path class="ks" d="M80 56v-6"/>'),
   bt: svg('<ellipse class="kd" cx="80" cy="80" rx="40" ry="7"/><rect class="ka" x="44" y="18" width="72" height="62" rx="24"/><path class="ks" d="M68 38l24 22-12 10V28l12 10-24 22"/>'),
@@ -142,18 +143,19 @@ const GROUPS = [
     { id: 'schloss', cat: 'Storen, Türen und Tore', art: 'lock', n: 'Smartes Türschloss', d: 'Von Nuki oder Yale. Wird innen auf den Schliesszylinder montiert und öffnet per Handy; der Schlüssel funktioniert weiterhin. Mit Akku, ohne Kabel. Ob Ihre Tür passt, klären wir vorab.', p: 380 },
     { id: 'klingel', cat: 'Storen, Türen und Tore', elektro: true, art: 'bell', n: 'Video-Türklingel', d: 'Zeigt auf dem Handy und dem Dashboard, wer vor der Tür steht, und Sie können direkt antworten. Mit Gong für drinnen. Anschluss am bestehenden Klingelkabel oder Netzwerkkabel durch unseren Elektroinstallateur.', p: 180 },
     { id: 'garage', cat: 'Storen, Türen und Tore', elektro: true, art: 'garage', n: 'Garagentor-Steuerung', d: 'Öffnet und schliesst das Tor per Handy und zeigt, ob es offen steht. Modul und Torkontakt für Ihren bestehenden Torantrieb mit Tastereingang. Einbau durch unseren Elektroinstallateur.', p: 85 },
-    { id: 'taster', cat: 'Bedienen und Heizen', art: 'button', n: 'Funktaster', d: 'Schalter zum Aufkleben, mit Batterie und ohne Kabel. Jede Taste bedient eine eigene Zone oder startet eine Szene, zum Beispiel «Alles aus» an der Haustür.', ok: s => has('zigbee'), v: [
+    { id: 'taster', cat: 'Bedienen', art: 'button', n: 'Funktaster', d: 'Schalter zum Aufkleben, mit Batterie und ohne Kabel. Jede Taste bedient eine eigene Zone oder startet eine Szene, zum Beispiel «Alles aus» an der Haustür.', ok: s => has('zigbee'), v: [
       { id: 'taster1', k: '1 Taste', n: 'Funktaster mit 1 Taste', p: 35 },
       { id: 'taster2', k: '2 Tasten', n: 'Funktaster mit 2 Tasten', p: 40 },
       { id: 'taster3', k: '3 Tasten', n: 'Funktaster mit 3 Tasten', p: 45 },
       { id: 'taster4', k: '4 Tasten', n: 'Funktaster mit 4 Tasten', p: 50 } ] },
-    { id: 'dimmer', cat: 'Bedienen und Heizen', art: 'dimmer', n: 'Funk-Dimmschalter', d: 'Schaltet und dimmt Ihre smarten Lampen: an, heller, dunkler, aus. Mit Batterie, zum Aufkleben oder in die Hand nehmen.', p: 40, ok: s => has('zigbee') },
-    { id: 'trv', cat: 'Bedienen und Heizen', art: 'trv', n: 'Heizkörperthermostat', d: 'Ersetzt den Drehknopf am Heizkörper. Heizt nach Zeitplan und dreht automatisch zurück, wenn ein Fenster offen ist.', p: 60, ok: s => has('zigbee') },
+    { id: 'dimmer', cat: 'Bedienen', art: 'dimmer', n: 'Funk-Dimmschalter', d: 'Schaltet und dimmt Ihre smarten Lampen: an, heller, dunkler, aus. Mit Batterie, zum Aufkleben oder in die Hand nehmen.', p: 40, ok: s => has('zigbee') },
+    { id: 'trv', cat: 'Heizung', art: 'trv', n: 'Heizkörperthermostat', d: 'Ersetzt den Drehknopf am Heizkörper. Heizt nach Zeitplan und dreht automatisch zurück, wenn ein Fenster offen ist.', p: 60, ok: s => has('zigbee') },
+    { id: 'fbh', elektro: true, cat: 'Heizung', art: 'fbh', n: 'Thermostat für Fussbodenheizung', d: 'Von Aqara. Ersetzt den Raumthermostat an der Wand und heizt nach Zeitplan, ein Thermostat pro Raum. Für Fussbodenheizungen mit Wasser und 230-V-Stellantrieben am Verteiler oder für elektrische Bodenheizungen. Ob Ihre Heizung passt, klären wir vorab. Einbau durch unseren Elektroinstallateur.', p: 80, ok: s => has('thread') },
     { id: 'laut', inkl: true, cat: 'Musik', art: 'speaker', n: 'Lautsprecher', d: 'Von Sonos, über WLAN: Spotify, Apple Music und Internetradio in jedem Raum. Sie bedienen die Musik am Handy und auf Wunsch am Dashboard: lauter, leiser, Pause, Lieblingssender. Mehrere Lautsprecher spielen zusammen oder jeder für sich. Spotify und Apple Music laufen über Ihr eigenes Konto, Radio ist gratis. <b>Einbinden und Einrichten in Ihrem Smart Home sind im Preis inklusive.</b>', v: [
       { id: 'ls100', k: 'Kompakt: Sonos Era 100', n: 'Lautsprecher Sonos Era 100', p: 210 },
       { id: 'ls300', k: 'Gross: Sonos Era 300', n: 'Lautsprecher Sonos Era 300', p: 390 } ] },
     { id: 'lsamp', inkl: true, cat: 'Musik', art: 'amp', n: 'Verstärker für Boxen (Sonos Amp)', d: 'Der Sonos Amp macht gewöhnliche Boxen smart. Daran schliessen Sie passive Boxen (ohne eigenen Stromanschluss) oder Einbau-Lautsprecher mit Lautsprecherkabel an. Danach spielen sie dasselbe wie die Sonos-Lautsprecher, auch zusammen mit ihnen. Boxen und Kabel sind im Preis nicht dabei: Sie nutzen Ihre eigenen, oder wir bestimmen die passenden bei Ihnen vor Ort. <b>Einbinden und Einrichten in Ihrem Smart Home sind im Preis inklusive.</b>', p: 750 } ],
-    note: s => [has('zigbee') ? '' : 'Lampen, LED-Streifen, Sensoren, Funktaster und Thermostate erscheinen hier, sobald Sie im Schritt «Funkmodule» Zigbee wählen.', has('thread') ? '' : 'Der Luftqualitätssensor erscheint, sobald Sie im Schritt «Funkmodule» «Thread und Matter» wählen.', needsElektro('geraete') ? 'Den Einbau übernimmt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Preis nicht enthalten.' : ''].filter(Boolean).join(' ') },
+    note: s => [has('zigbee') ? '' : 'Lampen, LED-Streifen, Sensoren, Funktaster und Thermostate erscheinen hier, sobald Sie im Schritt «Funkmodule» Zigbee wählen.', has('thread') ? '' : 'Der Luftqualitätssensor und der Thermostat für Fussbodenheizung erscheinen, sobald Sie im Schritt «Funkmodule» «Thread und Matter» wählen.', needsElektro('geraete') ? 'Den Einbau übernimmt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Preis nicht enthalten.' : ''].filter(Boolean).join(' ') },
   { id: 'extras', title: 'Extras', text: 'Was Ihr Smart Home zusätzlich können soll. Automatische Backups sind bei jedem Smart Home inklusive: Die Zentrale sichert sich jede Nacht selbst an einen zweiten Ort.', opts: [
     { id: 'sprache', art: 'mic', n: 'Sprachsteuerung ohne Cloud', d: 'Befehle per Stimme. Ihre Sprache wird bei Ihnen zu Hause verarbeitet und nicht an einen Internetdienst geschickt.', p: 80, ok: s => !isGreen(s), why: 'Sprachsteuerung ohne Cloud: dafür ist der Home Assistant Green zu langsam.' },
     { id: 'fern', art: 'phone', n: 'Zugriff von unterwegs', d: 'Verschlüsselter Zugang vom Handy aus, ohne dass Ihr Heimnetz offen im Internet steht.', p: 60 },
@@ -371,8 +373,35 @@ const einzelBox = $('einzeln-wahl');
 if (einzelBox) {
   const liste = k => +document.querySelector(`[data-einzel="${k}"]`).dataset.preis;
   const kon = id => GROUPS.flatMap(g => g.opts).find(o => o.id === id), BIND = liste('einbinden');
-  const sensor = (id, d) => ({ id, n: kon(id).n, d, p: kon(id).p, mont: true });
+  /* Alle Geräte des Konfigurators erscheinen hier von selbst, mit Preis und Ausführungen. KURZ = kürzerer Text (sonst der erste Satz von dort),
+     braucht() = nötiges Funkmodul, elektro = Einbau nach Aufwand. Im Preis inbegriffen ist das Einbinden bei inkl und bei der Wallbox. */
+  const KURZ = { motion: 'Schaltet das Licht, wenn jemand kommt.', door: 'Meldet offene Fenster und Türen.', temp: 'Zeigt das Raumklima.', water: 'Alarm aufs Handy, wenn Wasser austritt.', smoke: 'Alarm im Raum und auf dem Handy.', luft: 'Misst die Raumluft und erinnert ans Lüften.',
+    schloss: 'Von Nuki oder Yale. Öffnet per Handy, der Schlüssel funktioniert weiterhin. Ob Ihre Tür passt, klären wir vorab.', klingel: 'Zeigt auf dem Handy, wer vor der Tür steht.', garage: 'Öffnet und schliesst das Tor per Handy, für Ihren bestehenden Torantrieb.', storen: 'Für Storen mit Motor, ein Modul pro Motor.',
+    trv: 'Ersetzt den Drehknopf am Heizkörper und heizt nach Zeitplan.', fbh: 'Ersetzt den Raumthermostat an der Wand, einer pro Raum. Ob Ihre Heizung passt, klären wir vorab.',
+    e27: 'Von Philips Hue, grosses Schraubgewinde.', e14: 'Von Philips Hue, kleines Schraubgewinde.', gu10: 'Von Philips Hue, zwei dicke Stifte (230 V).', gu53: 'Von Philips Hue, zwei dünne Stifte (12 V).', cob: 'Durchgehende Lichtlinie ohne Punkte. Pro Streifen bis 5 Meter kommt ein Set aus Netzteil und Steuerung dazu (CHF 90).',
+    taster: 'Zum Aufkleben, mit Batterie und ohne Kabel.', dimmer: 'Schaltet und dimmt Ihre smarten Lampen.', shelly: 'Kleines Touch-Display, das fest in der Wand sitzt.', ipadset: 'Wandhalterung, Netzteil und Kabel. Preis ohne Tablet.', ipadneu: 'iPad, Wandhalterung, Netzteil und Kabel.',
+    plug: 'Schaltet Geräte und misst ihren Verbrauch.', aktor: 'Macht den bestehenden Lichtschalter smart.', zaehler: 'Misst im Sicherungskasten den Verbrauch des ganzen Hauses.', wallbox: 'Für Ihre bestehende Ladestation. Einbinden ist inklusive.', laut: 'Von Sonos. Einbinden ist inklusive.', lsamp: 'Macht gewöhnliche Boxen smart. Einbinden ist inklusive.' };
+  const braucht = o => { if (!o.ok) return ''; const alt = state.picks, f = ['zigbee', 'thread'].find(k => { state.picks = [k]; return o.ok(state); }); state.picks = alt; return f || ''; };
+  const geraet = o => {
+    const x = { d: (KURZ[o.id] || o.d.split('. ')[0] + '.') + (o.elektro ? ' Einbau nach Aufwand.' : ''), mont: !o.inkl && o.id !== 'wallbox', funk: braucht(o), elektro: o.elektro };
+    return o.v ? { n: o.n, d: x.d, v: o.v.filter(u => !u.min).map(u => ({ ...x, id: u.id, n: u.n, k: u.k, p: u.p, m: u.m })) } : { ...x, id: o.id, n: o.n, p: o.p };
+  };
+  const cat = (...c) => group('geraete').opts.filter(o => c.includes(o.cat)).map(geraet);
+  const KAM = group('kam'), COBSET = group('geraete').opts.find(o => o.id === 'cob').v.find(u => u.min);
+  const GERAETE = [
+    ['Sensoren', cat('Sensoren')],
+    ['Kameras, Türen und Storen', [
+      { id: 'kam', n: 'Kamera für draussen', d: 'Von Reolink, scharfes Bild bei Tag und Nacht. Jede Kamera braucht ein Netzwerkkabel, das wir nach Aufwand verlegen.', p: KAM.cam, mont: true, max: 8 },
+      { id: 'rec', n: 'Aufzeichnung für die Kameras', d: 'Speichert, wenn eine Person im Bild ist, und meldet es aufs Handy. Braucht einen Raspberry Pi 5 mit 8 GB (bis 2 Kameras) oder einen Mini-PC.', p: KAM.opts.find(o => o.id === 'rec').p, eins: true },
+      ...cat('Storen, Türen und Tore')]],
+    ['Heizung', cat('Heizung')],
+    ['Licht', cat('Licht')],
+    ['Taster und Wandpanels', [...cat('Bedienen'), ...group('wand').opts.map(geraet)]],
+    ['Schalten und Strom messen', cat('Schalten und Strom messen')],
+    ['Musik', cat('Musik')],
+  ];
   const EINZELN = [
+    { h: 'Sensoren und Geräte', p: `Sie wählen die Geräte, wir bringen sie mit. Das Einbinden kostet ${chf(BIND)} und Sie zahlen es <b>nur einmal</b>, egal wie viele Sensoren und Geräte Sie wählen.`, bild: 'bilder/sensoren.webp', gruppen: GERAETE },
     { h: '3D-Modell Ihres Hauses', p: 'Ihr Haus zum Drehen und Antippen: Licht und Geräte direkt im Modell steuern.', bild: 'bilder/energie-klein.webp', voll: true, l: [
       { id: 'plan3d', n: '3D-Modell nach Plan', d: 'Sie schicken uns Bilder und Pläne.', p: kon('plan3d').p, eins: true, statt: 'ort3d' },
       { id: 'ort3d', n: '3D-Modell vor Ort', d: 'Wir kommen vorbei und machen Fotos.', p: kon('ort3d').p, eins: true, statt: 'plan3d' } ] },
@@ -380,33 +409,36 @@ if (einzelBox) {
       { id: 'dash', n: 'Neues Dashboard', d: 'Pro Handy, Tablet oder Wandpanel.', p: liste('dashboard') },
       { id: 'auto', n: 'Neue Automation', d: 'Zum Beispiel für Licht, Heizung oder Storen.', p: liste('automation') },
       { id: 'fern', n: kon('fern').n, d: 'Verschlüsselter Zugang vom Handy aus.', p: kon('fern').p, eins: true } ] },
-    { h: 'Sensoren', p: `Mit Batterie und ohne Kabel. Das Einbinden kostet ${chf(BIND)} und Sie zahlen es <b>nur einmal</b>, egal wie viele Sensoren und Geräte Sie wählen.`, bild: 'bilder/sensoren.webp', l: [
-      sensor('motion', 'Schaltet das Licht, wenn jemand kommt.'),
-      sensor('door', 'Meldet offene Fenster und Türen.'),
-      sensor('temp', 'Zeigt das Raumklima.'),
-      sensor('water', 'Alarm aufs Handy, wenn Wasser austritt.'),
-      sensor('smoke', 'Alarm im Raum und auf dem Handy.') ] },
     { h: 'Einbinden und nachrüsten', p: 'Was Sie schon haben, kommt in Ihr Smart Home.', bild: 'bilder/zentrale.webp', l: [
       { id: 'bind', n: 'Eigene Geräte einbinden', d: 'Zum Beispiel Sensoren oder Lampen, die Sie schon haben.', p: 0, mont: true, kurz: 'Eigenes Gerät', t: `${chf(BIND)} <small>nur einmal, auch bei mehreren Geräten</small>` },
       { id: 'smart', n: 'Bestehendes Gerät smart machen', d: 'Zum Beispiel Lichtschalter, Storen oder Garagentor. Material kommt dazu.', p: liste('smart'), ab: true },
       { id: 'heizung', n: kon('heizung').n, d: 'Heizung oder Wärmepumpe mit Netzwerkanschluss oder WLAN.', p: kon('heizung').p, eins: true },
       { id: 'energie', n: 'Solaranlage und Energie-Übersicht', d: 'Wechselrichter mit Netzwerkanschluss oder WLAN.', p: kon('energie').p, eins: true } ] },
   ];
-  const alle = EINZELN.flatMap(k => k.l), wahl = {}, FUNK = ['motion', 'door', 'temp', 'water', 'smoke'], MAX = 30;
+  const alle = EINZELN.flatMap(k => k.l || k.gruppen.flatMap(([, l]) => l)).flatMap(x => x.v || [x]), wahl = {}, MAX = 30;
+  const gewaehlt = () => alle.filter(x => wahl[x.id]), FUNK = { zigbee: 'Zigbee-Funkmodul', thread: 'Funkmodul für Thread und Matter' };
+  const funk = () => Object.keys(FUNK).filter(f => gewaehlt().some(x => x.funk === f));
   let ha = '', uebergeben = false;
-  const geld = x => x.t || (x.ab ? 'ab ' : '') + chf(x.p);
-  einzelBox.innerHTML = `<div class="ez-wahl"><div class="ez-karten">${EINZELN.map((k, i) => `<article class="ez-karte zeig" style="--i:${i % 2}"><img${k.voll ? ' class="voll"' : ''} src="${k.bild}" width="1000" height="750" loading="lazy" alt=""><h3>${k.h}</h3><p>${k.p}</p><ul>${k.l.map(x => `<li data-ez="${x.id}"><span class="ez-t"><b>${x.n}</b><small>${x.d}</small><i>${geld(x)}</i></span>${x.eins ? `<button type="button" class="ez-eins" data-d="0" aria-pressed="false" aria-label="${x.n} wählen"></button>` : `<span class="ez-zahl"><button type="button" data-d="-1" aria-label="${x.n}: eines weniger" hidden>−</button><output hidden>0</output><button type="button" data-d="1" aria-label="${x.n}: eines mehr">+</button></span>`}</li>`).join('')}</ul></article>`).join('')}</div>
+  const geld = x => x.t || (x.ab ? 'ab ' : '') + chf(x.p) + (x.m ? ' pro Meter' : '');
+  const knopf = x => x.eins ? `<button type="button" class="ez-eins" data-d="0" aria-pressed="false" aria-label="${x.n} wählen"></button>` : `<span class="ez-zahl"><button type="button" data-d="-1" aria-label="${x.n}: ${x.m ? 'einen Meter' : 'eines'} weniger" hidden>−</button><output hidden>0</output><button type="button" data-d="1" aria-label="${x.n}: ${x.m ? 'einen Meter' : 'eines'} mehr">+</button></span>`;
+  const zeile = x => x.v ? `<li class="ez-mehr"><span class="ez-t"><b>${x.n}</b><small>${x.d}</small></span>${x.v.map(u => `<div data-ez="${u.id}"><span class="ez-t">${u.k}<i>${geld(u)}</i></span>${knopf(u)}</div>`).join('')}</li>` : `<li data-ez="${x.id}"><span class="ez-t"><b>${x.n}</b><small>${x.d}</small><i>${geld(x)}</i></span>${knopf(x)}</li>`;
+  einzelBox.innerHTML = `<div class="ez-wahl"><div class="ez-karten">${EINZELN.map((k, i) => `<article class="ez-karte${k.gruppen ? ' breit' : ''} zeig" style="--i:${i}"><img${k.voll ? ' class="voll"' : ''} src="${k.bild}" width="1000" height="750" loading="lazy" alt=""><div><h3>${k.h}</h3><p>${k.p}</p></div>${k.gruppen ? `<div class="ez-gruppen">${k.gruppen.map(([t, l], j) => `<details${j ? '' : ' open'}><summary><span>${t}<em></em></span></summary><ul>${l.map(zeile).join('')}</ul></details>`).join('')}</div>` : `<ul>${k.l.map(zeile).join('')}</ul>`}</article>`).join('')}</div>
    <div class="ez-leiste" hidden><span><b id="ez-n"></b><span id="ez-s"></span></span><a class="btn" href="#ez-summe">Zur Anfrage</a></div></div>
    <div class="ez-summe" id="ez-summe"><div><h3>Haben Sie schon Home Assistant?</h3><p>Home Assistant ist das Programm, das alles verbindet. Es läuft auf einer kleinen Zentrale bei Ihnen zu Hause.</p><div class="ez-ha" role="radiogroup" aria-label="Haben Sie schon Home Assistant?">${[['ja', 'Ja'], ['nein', 'Nein'], ['offen', 'Weiss nicht']].map(([v, t]) => `<label><input type="radio" name="ez-ha" value="${v}"><span>${t}</span></label>`).join('')}</div><p class="ez-hinweis" id="ez-hinweis" aria-live="polite"></p></div>
    <div><h3>Ihre Auswahl</h3><ul class="kitems" id="ez-liste"></ul><div class="ktotal"><span id="ez-wort">Richtpreis</span><b id="ez-total"></b></div><p class="knote">Unverbindlich, in CHF. Arbeiten an der festen 230-V-Installation übernimmt unser eigener Elektroinstallateur, abgerechnet nach Aufwand.</p><button type="button" class="btn" id="ez-senden">In die Anfrage übernehmen</button></div></div>`;
   const posten = () => {
-    const l = alle.filter(x => wahl[x.id]).map(x => [(x.eins ? '' : wahl[x.id] + ' × ') + (x.kurz || x.n), x.kurz ? 'vorhanden' : wahl[x.id] * x.p, x.ab]);
-    if (alle.some(x => x.mont && wahl[x.id])) l.push(['Einbinden, einmal für alle Sensoren und Geräte', BIND]);
-    if (l.length && ha === 'nein') {
-      l.push(['Zentrale mit Home Assistant (Raspberry Pi 5, SD-Karte)', kon('pi5').p + kon('sd64').p]);
-      if (FUNK.some(k => wahl[k])) l.push(['Zigbee-Funkmodul für die Sensoren', kon('zigbee').p]);
+    const g = gewaehlt(), l = g.map(x => [(x.eins ? '' : wahl[x.id] + (x.m ? ' m ' : ' × ')) + (x.kurz || x.n), x.kurz ? 'vorhanden' : wahl[x.id] * x.p, x.ab]);
+    const sets = Math.ceil((wahl.cobw || 0) / 5) + Math.ceil((wahl.cobc || 0) / 5);
+    if (sets) l.push([`${sets} × ${COBSET.n}`, sets * COBSET.p]);
+    if (g.some(x => x.mont)) l.push(['Einbinden, einmal für alle Sensoren und Geräte', BIND]);
+    if (g.length && ha === 'nein') {
+      const sp = id => group('speicher').opts.find(o => o.id === id).p;
+      l.push(!wahl.rec ? ['Zentrale mit Home Assistant (Raspberry Pi 5, SD-Karte)', kon('pi5').p + sp('sd64')] : wahl.kam > 2 ? ['Zentrale mit Home Assistant (Mini-PC, SSD 500 GB)', kon('minipc').p + sp('m500')] : ['Zentrale mit Home Assistant (Raspberry Pi 5 mit 8 GB, SSD 500 GB)', kon('pi5').p + kon('r8').p + sp('p500')]);
+      for (const f of funk()) l.push([FUNK[f], kon(f).p]);
       l.push(['Einrichtung vor Ort', ORT]);
     }
+    if (g.some(x => x.elektro)) l.push(['Fester Anschluss und Einbau', 'nach Aufwand']);
+    if (wahl.kam) l.push(['Netzwerkkabel zu den Kameras', 'nach Aufwand']);
     return l;
   };
   const zeige = () => {
@@ -415,9 +447,10 @@ if (einzelBox) {
       if (eins) { eins.setAttribute('aria-pressed', !!n); continue; }
       const [minus, plus] = li.querySelectorAll('button'), o = li.querySelector('output');
       if (!n && document.activeElement === minus) plus.focus({ preventScroll: true });
-      minus.hidden = o.hidden = !n; o.textContent = n; plus.disabled = n >= MAX;
+      minus.hidden = o.hidden = !n; o.textContent = n; plus.disabled = n >= (alle.find(x => x.id === li.dataset.ez).max || MAX);
     }
-    const l = posten(), sum = l.reduce((a, [, p]) => a + (typeof p === 'number' ? p : 0), 0), stueck = Object.values(wahl).reduce((a, n) => a + n, 0);
+    for (const d of einzelBox.querySelectorAll('details')) { const n = d.querySelectorAll('.an').length; d.querySelector('em').textContent = n ? n + ' gewählt' : ''; }
+    const l = posten(), sum = l.reduce((a, [, p]) => a + (typeof p === 'number' ? p : 0), 0), stueck = gewaehlt().reduce((a, x) => a + (x.m ? 1 : wahl[x.id]), 0);
     const total = (l.some(x => x[2]) ? 'ab ' : '') + 'CHF ' + sum.toLocaleString('de-CH');
     einzelBox.querySelector('.ez-leiste').hidden = !stueck;
     $('ez-n').textContent = stueck + ' ausgewählt'; $('ez-s').textContent = total; $('ez-total').textContent = total;
@@ -425,7 +458,7 @@ if (einzelBox) {
     $('ez-liste').innerHTML = l.map(([n, p, ab]) => `<li><span>${n}</span><span>${typeof p === 'string' ? p : (ab ? 'ab ' : '') + chf(p)}</span></li>`).join('') || '<li><span>Noch nichts ausgewählt</span><span></span></li>';
     $('ez-senden').disabled = !stueck;
     const start = PAKETE[0];
-    $('ez-hinweis').innerHTML = ha === 'ja' ? 'Gut, dann braucht es keine neue Zentrale.' + (FUNK.some(k => wahl[k]) ? ` Die Sensoren funken mit Zigbee. Fehlt Ihnen das Funkmodul, kostet es ${chf(kon('zigbee').p)}.` : '')
+    $('ez-hinweis').innerHTML = ha === 'ja' ? 'Gut, dann braucht es keine neue Zentrale.' + (funk().length ? ` Ihre Auswahl braucht Funk. Falls er bei Ihnen noch fehlt: ${funk().map(f => `${FUNK[f]} ${chf(kon(f).p)}`).join(', ')}.` : '')
       : ha === 'nein' ? `Dann kommt einmalig eine Zentrale mit Einrichtung dazu. Den genauen Preis der Einrichtung sehen Sie in der Offerte. Oft günstiger: das <a href="#pakete">Paket «${start.h}» für ${chf(start.preis)}</a>, dort ist beides dabei.`
       : ha === 'offen' ? 'Kein Problem, das klären wir mit Ihnen, bevor etwas bestellt wird.' : '';
     einzelText = !stueck ? '' : 'Einzelauftrag:\n' + l.map(([n, p, ab]) => `- ${n} (${typeof p === 'string' ? p : (ab ? 'ab ' : '') + chf(p)})`).join('\n') + `\nHome Assistant vorhanden: ${{ ja: 'ja', nein: 'nein', offen: 'weiss nicht' }[ha] || 'keine Angabe'}\n${wort}: ${total}`;
@@ -436,8 +469,10 @@ if (einzelBox) {
     if (b && b.id === 'ez-senden') { uebergeben = true; const w = $('w7'); if (w) w.checked = true; anfrageText(); zumFormular(); return; }
     if (!b || !li) return;
     const x = alle.find(y => y.id === li.dataset.ez), n = wahl[x.id] || 0;
-    wahl[x.id] = x.eins ? +!n : Math.min(MAX, Math.max(0, n + +b.dataset.d));
+    wahl[x.id] = x.eins ? +!n : Math.min(x.max || MAX, Math.max(0, n + +b.dataset.d));
     if (x.statt && wahl[x.id]) wahl[x.statt] = 0;
+    if (x.id === 'rec' && wahl.rec && !wahl.kam) wahl.kam = 1;   // Aufzeichnung gibt es nur mit Kamera
+    if (x.id === 'kam' && !wahl.kam) wahl.rec = 0;
     zeige();
   });
   einzelBox.addEventListener('change', e => { if (e.target.name === 'ez-ha') { ha = e.target.value; zeige(); } });
