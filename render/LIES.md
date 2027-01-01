@@ -23,6 +23,7 @@ python3 karte.py                                         # fotografiert die Ener
 # Einzelbilder der Geräte
 python3 geraete.py panel 1000 48 aus/panel <ordner mit t.png und p.png>   # auch zentrale, sensoren, handy, licht
 AUS=1 python3 geraete.py licht 1000 48 aus/licht-aus    # dieselbe Lampe ausgeschaltet (Kachel «Automationen» zum Schalten)
+python3 streifen.py 1100 40 aus/cob-streifen             # LED-Streifen im Konfigurator, nach website/bilder kopieren
 ```
 
 - Ein Wisch löst genau einen Film aus (rund eine Sekunde). Verweigert das Handy das Abspielen, etwa im Stromsparmodus, blendet `start.js` zum nächsten Standbild über.
