@@ -1,6 +1,6 @@
 """Setzt die Kamerafahrt zu kurzen Filmen zusammen (je Strecke vorwärts und rückwärts, Hoch- und Querformat).
 Aufruf: film.py <ordner> <website/bilder/film> [teile]   In <ordner> liegen auftakt, fahrt, halt, licht und licht78 (alle aus haus.py).
-Teile (ohne Angabe alles): hoch-auftakt, quer-auftakt, hoch-0 bis quer-2 (Filme), stand, szene."""
+Teile (ohne Angabe alles): hoch-auftakt, quer-auftakt, hoch-0 bis quer-2 (Filme), stand (auch ../wohnen.webp), szene."""
 import sys, os, json, subprocess
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, cv2
@@ -59,8 +59,12 @@ def stand(fmt):
     T = {g: np.clip(setze(fmt, 0, lies(f'{L}/{g}.png'), g0)-aus, 0, None) for g in GR}; S = sum(T.values())
     # Alle Lampen zusammen ergeben genau das fertige Abendbild (letztes Bild von Auftakt und Rückfahrt), sonst springt die Helligkeit beim Überblenden.
     # Einzeln gerechnet sind die Gruppen zusammen zu hell, wo sich ihr Licht überlagert: Jede wird dort anteilig gedämpft
-    R = 1+(np.clip((voll-aus)/np.maximum(S, 1e-3), 0, 1.5)-1)*np.clip((S-2)/6, 0, 1)
+    su = lambda a: a.sum(axis=2, keepdims=True); R = np.clip(su(np.clip(voll-aus, 0, None))/np.maximum(su(S), 1e-3), 0, 1.5)   # ein Faktor für alle drei Farben, sonst verfärbt sich das Licht
+    R = 1+(np.where(voll.max(axis=2, keepdims=True) >= 250, np.maximum(R, 1), R)-1)*np.clip((su(S)/3-2)/6, 0, 1)   # ganz Helles bleibt: Dort schneidet der Browser die Summe ohnehin bei Weiss ab
     for g in GR: webp(schicht(T[g]*R), f'{fmt}-{g}', QL)
+def fern():   # Band «Fernbetreuung» der Startseite: das ganze Bild vom Wohnzimmer. Am Handy füllt es ein hohes Band und wird stark vergrössert, darum 1920 px
+    a = cv2.imread(f'{O}/halt/{HALT[2]:03d}.png', cv2.IMREAD_UNCHANGED).astype(np.float32); al = a[..., 3:]/255; b = a[..., :3]*al+np.float32([20, 14, 11])*(1-al)
+    cv2.imwrite(f'{Z}/../wohnen.webp', fein(cv2.resize(b, (1920, 1440), interpolation=cv2.INTER_AREA), 0), [cv2.IMWRITE_WEBP_QUALITY, 82])
 def szene(fmt):   # Halt 2 (Wohnzimmer): Bild ohne Innenlicht und vier Lichtschichten, daraus mischt die Seite die Szenen
     w, h, _ = FORMAT[fmt]; i = HALT[2]; t = zeitpunkt(i); g = himmel(w, h, gl(.70, .97, t), gl(.4, .6, t)); s = lambda n: setze(fmt, i, lies(f'{O}/licht78/{n}.png'), g)
     aus = s('aus'); webp(fein(aus, 2), f'{fmt}-s2-aus', QS)
@@ -72,5 +76,5 @@ def netz():   # Lage der Geräte am Halt 1, für PUNKTE in start.js. Von den Lau
 if __name__ == '__main__':
     nur = sys.argv[3:] or [f'{f}-{s}' for f in FORMAT for s in ('auftakt', 0, 1, 2)]+['stand', 'szene']
     with ProcessPoolExecutor(3) as ex: list(ex.map(strecke, [(f, s if s == 'auftakt' else int(s)) for f, s in (n.split('-') for n in nur if '-' in n)]))
-    if 'stand' in nur: [stand(f) for f in FORMAT]; print(json.dumps(netz()))
+    if 'stand' in nur: [stand(f) for f in FORMAT]; fern(); print(json.dumps(netz()))
     if 'szene' in nur: [szene(f) for f in FORMAT]
