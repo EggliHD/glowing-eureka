@@ -17,25 +17,30 @@ const FLUR = { id: 'flur', stor: 0, fluegel: [] };   // Flur und Bad: nur zum An
 const ENERGIE = { id: 'energie', n: 'Energie', etage: 'haus', mitte: [6.4, 1.9, 3.1], weit: 17.2, hoch: 10.6, az: -47, el: 19, fluegel: [] };
 const LAMPEN = [...RAEUME.flatMap(r => r.lampen.map(l => ({ nr: l[1], raum: r, n: l[0], art: l[3], an: !!l[2], hell: 80 }))), { nr: 9, n: 'Aussenlicht', art: 'aussen', an: true, hell: 80 }, { nr: 10, raum: TREPPE, n: 'Treppenlicht', art: 'led', an: true, hell: 60 }];
 for (const r of RAEUME) { r.warm = 20; r.stor = 0; }
+/* Lautsprecher: einer je Raum. ort = Oberkante des Geräts (render/haus.py, lautsprecher), punkt = wo sein Knopf im Bild steht: auf breiter Bühne über dem Gerät,
+   auf schmaler (Handy) weiter weg, weil dort die runden Knöpfe sonst aufeinander liegen.
+   Die Musik kommt von Spotify, Apple Music oder vom Internetradio. Ob und was spielt, ist wie alles hier ein Beispiel. */
+const QUELLEN = ['Spotify', 'Apple Music', 'Radio'];
+const LAUT = RAEUME.map((r, i) => ({ raum: r, ort: [[.5, 2.05, 1.13], [7.3, 5.48, 1.17], [.5, 4.5, 3.85], [10.02, 3.12, 3.8]][i], punkt: [[[.5, 2.05, 1.55], [.5, 1.75, .6]], [[7.3, 5.48, 1.6], [6.55, 5.3, 1.1]], [[.5, 4.5, 4.28], [.5, 3.8, 3.75]], [[10.02, 3.12, 4.23], [10.3, 3, 4]]][i], an: false, quelle: 0, laut: 35 }));
 // Tageszeit: Sonnenstand, Helligkeit und Aussentemperatur für jede Stunde
 const hoehe = h => Math.sin(Math.PI * (h - 6.9) / 11.4), solar = h => 6.2 * Math.max(0, hoehe(h)) ** 1.3, tagHell = h => { const x = klemm((hoehe(h) + .08) / .42); return x * x * (3 - 2 * x); }, rot = h => Math.exp(-(((hoehe(h) - .1) / .2) ** 2)), draussen = h => 6 + 8.5 * Math.max(0, Math.sin(Math.PI * (h - 8) / 15));
 const uhr = h => { const m = Math.round(h * 60) % 1440; return `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 const Z = { raum: null, sicht: 'haus', std: 19.7, tag: tagHell(19.7), tagIst: 0, tuer: false, zu: true, tv: 0, fenster: {} };
 const LICHTART = l => [.55, .47, .5, .5, .5, .5, .5, .5, .7, .55][l.nr - 1];   // Grundstärken, damit Decke und Stehlampe zusammenpassen
 /* Ein Tag mit Automationen: Zeit, Auslöser, was passiert. L = Lampen (Nummer: Helligkeit), S = Storen je Raum, T = Zieltemperatur je Raum,
-   F = offene Fenster als [Raum, Flügel]. Fenster öffnet nur ein Mensch von Hand, das Haus erfährt es vom Kontaktsensor. */
+   M = Musik je Raum ([Quelle, Lautstärke] oder 0 für aus), F = offene Fenster als [Raum, Flügel]. Fenster öffnet nur ein Mensch von Hand, das Haus erfährt es vom Kontaktsensor. */
 const TAG = [
   [0, 'Nacht', 'Alles ist aus und verriegelt', { alleAus: 1, tv: 0, F: [], S: [100, 100, 100, 100], T: [19, 19, 18, 18], zu: true }],
-  [6.5, 'Wecker', 'Storen im Schlafzimmer auf, sanftes Licht', { L: { 6: 35 }, S: [100, 100, 40, 100], T: [21, 21, 19, 19] }],
-  [7, 'Jemand kommt herunter', 'Treppe leuchtet auf, Licht an, Storen auf', { L: { 6: 0, 3: 80, 4: 70 }, S: [0, 0, 0, 0], treppe: -1 }],
+  [6.5, 'Wecker', 'Storen im Schlafzimmer auf, sanftes Licht, Radio leise', { L: { 6: 35 }, S: [100, 100, 40, 100], T: [21, 21, 19, 19], M: { 2: [2, 20] } }],
+  [7, 'Jemand kommt herunter', 'Treppe leuchtet auf, Licht und Radio an, Storen auf', { L: { 6: 0, 3: 80, 4: 70 }, S: [0, 0, 0, 0], treppe: -1, M: { 2: 0, 1: [2, 35] } }],
   [7.5, 'Jemand lüftet das Schlafzimmer', 'Fenster offen, die Heizung pausiert', { F: [[2, 0]] }],
   [8, 'Fenster wieder zu', 'Die Heizung im Schlafzimmer läuft weiter', { F: [] }],
-  [8.5, 'Alle sind weg', 'Licht aus, Tür verriegelt, Heizung tiefer', { alleAus: 1, T: [19, 19, 18, 18], zu: true }],
+  [8.5, 'Alle sind weg', 'Licht und Musik aus, Tür verriegelt, Heizung tiefer', { alleAus: 1, T: [19, 19, 18, 18], zu: true }],
   [11.3, 'Solarstrom im Überschuss', 'Der Wassererwärmer lädt mit eigenem Strom', {}],
   [12.5, 'Sonne scheint stark', 'Storen im Wohnzimmer halb zu', { S: [50, 0, 0, 0] }],
-  [16.8, 'Jemand kommt nach Hause', 'Tür entriegelt, Heizung wärmer', { zu: false, tuerAuf: 1, S: [0, 0, 0, 0], T: [21.5, 21, 18.5, 20] }],
+  [16.8, 'Jemand kommt nach Hause', 'Tür entriegelt, Heizung wärmer, Musik im Wohnzimmer', { zu: false, tuerAuf: 1, S: [0, 0, 0, 0], T: [21.5, 21, 18.5, 20], M: { 0: [0, 30] } }],
   [17.7, 'Sonne geht unter', 'Warmes Licht geht an, auch draussen', { L: { 2: 70, 3: 80, 4: 60, 8: 60, 9: 80, 10: 60 } }],
-  [20.2, 'Film startet', 'Fernseher fährt hoch, Licht gedimmt, Storen zu', { L: { 2: 25, 3: 0, 4: 15, 8: 0, 9: 40, 10: 0 }, S: [100, 0, 0, 0], zu: true, tv: 1 }],
+  [20.2, 'Film startet', 'Fernseher fährt hoch, Licht gedimmt, Storen zu', { L: { 2: 25, 3: 0, 4: 15, 8: 0, 9: 40, 10: 0 }, S: [100, 0, 0, 0], zu: true, tv: 1, M: { 0: 0 } }],
   [22.5, 'Gute Nacht', 'Fernseher versinkt, die Treppe leuchtet den Weg', { alleAus: 1, tv: 0, treppe: 1, L: { 6: 25 }, S: [100, 100, 100, 100], T: [19, 19, 18, 18] }]];
 /* ---------- Energie: ein Beispielhaus, gerechnet aus Tageszeit und Wetter. Keine Messwerte eines echten Hauses. ---------- */
 const linie = (P, h) => { for (let i = 1; i < P.length; i++) if (h <= P[i][0]) return misch(P[i - 1][1], P[i][1], (h - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return P.at(-1)[1]; }, glocke = (h, m, b) => Math.exp(-(((h - m) / b) ** 2));
@@ -125,7 +130,7 @@ precision highp float;in float vD,vS,vT;out vec4 o;uniform vec3 uFarbe;uniform v
 void main(){float s=vS/uLauf.w,an=abs(uLauf.y),f=fract((vD-uLauf.x)/2.1);gl_FragDepth=min(abs(s)/18.,1.);if(uLauf.y<0.)f=1.-f;float schweif=an*exp(-(1.-f)*6.5)*smoothstep(1.,.985,f),rand=smoothstep(0.,.04,vT)*smoothstep(1.,.96,vT);
  float kern=exp(-s*s/1.1),schein=exp(-abs(s)/3.6),q=(kern*(.34+.26*an)+schein*.10*(.4+an)+schweif*(exp(-s*s/3.4)+schein*.55))*rand;vec3 c=mix(uFarbe,vec3(1.),clamp(schweif*kern*.85,0.,1.));
  o=vec4(c*q,clamp(q*uLauf.z,0.,1.));}`;
-/* Knoten: Lichtkern mit feinen Ringen, die sich drehen und ausbreiten */
+/* Knoten: Lichtkern mit feinen Ringen, die sich drehen und ausbreiten. Mit uArt.w < 0 die Schallringe eines Lautsprechers */
 const VS4 = `#version 300 es
 uniform mat4 uVP;uniform vec3 uPx,uOrt;out vec2 vQ;
 void main(){vec2 q=vec2(gl_VertexID==1||gl_VertexID==2||gl_VertexID==4?1.:-1.,gl_VertexID==2||gl_VertexID==4||gl_VertexID==5?1.:-1.);vec4 p=uVP*vec4(uOrt,1.);vQ=q;gl_Position=vec4(p.xy+q*uPx.z/uPx.xy*p.w,p.zw);}`;
@@ -133,6 +138,7 @@ const FS4 = `#version 300 es
 precision highp float;in vec2 vQ;out vec4 o;uniform vec3 uFarbe;uniform vec4 uArt;
 float ring(float r,float m,float b){return smoothstep(b,0.,abs(r-m));}
 void main(){float r=length(vQ),w=atan(vQ.y,vQ.x),b=1.4/uArt.y,t=uArt.x,p=fract(t*.32);
+ if(uArt.w<0.){float q=exp(-r*r*30.)*.5;for(int i=0;i<3;i++){float f=fract(t*.5+float(i)/3.);q+=ring(r,.1+f*.82,b*1.7)*(1.-f)*(1.-f);}q*=smoothstep(1.,.92,r)*uArt.z;o=vec4(uFarbe*q,clamp(q*.5,0.,1.));return;} // Lautsprecher: Ringe laufen nach aussen und verklingen
  float q=exp(-r*r*60.)*1.2+exp(-r*5.)*.35+ring(r,.34,b)*.8+ring(r,.34+p*.6,b*1.5)*(1.-p)*.5*uArt.z;
  q+=uArt.w*(ring(r,.56,b*1.3)*smoothstep(.1,.16,fract(w/2.0944+t*.10))*.75+ring(r,.72,b)*smoothstep(.55,.6,fract(w/3.1416-t*.07))*.6+ring(r,.86,b*2.2)*step(.55,fract(w*7.64))*.30);q*=smoothstep(1.,.9,r);
  o=vec4(mix(uFarbe,vec3(1.),exp(-r*r*90.))*q,clamp(q*.55,0.,1.));}`;
@@ -153,6 +159,7 @@ const holeBild = n => new Promise((ok, nein) => { const i = new Image(); i.onloa
 const SYM = {
   tv: '<rect x="3" y="4" width="18" height="11.500" rx="1.800"/><path d="M12 15.500v5M8 20.500h8"/>', treppe: '<path d="M3 20h4.500v-4.500H12V11h4.500V6.500H21"/>', blitz: '<path d="M13 3L5.500 13.500H12L11 21l7.500-10.500H12z"/>', wp: '<circle cx="12" cy="12" r="9"/><path d="M12 12c0-3 1-5 3.200-5.500M12 12c2.600 1.500 3.800 3.400 3.200 5.500M12 12c-2.600 1.500-4.900 1.400-6.400-.2"/>', tropfen: '<path d="M12 3.500c3.500 4.200 5.500 7 5.500 10a5.500 5.500 0 0 1-11 0c0-3 2-5.800 5.500-10z"/>', netz: '<path d="M8 21l4-18 4 18M5 8h14M6.500 12.500h11M9 16.500h6"/>',
   licht: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>', klima: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.800a4 4 0 1 0 4 0z"/><path d="M12 9v8"/>', fenster: '<rect x="4" y="3.500" width="16" height="17" rx="1.500"/><path d="M12 3.500v17M4 12h16"/>',
+  musik: '<path d="M9 17.500V5.500l10-2v12"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/>',
   storen: '<path d="M4 4h16M5 8h14M5 12h14M5 16h14M12 16v4"/>', tuer: '<path d="M6 21V4.500A1.500 1.500 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21M3.500 21h17M14.500 12v1"/>', spiel: '<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>', pause: '<path d="M8.500 5.500v13M15.500 5.500v13" stroke-width="3"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', haus: '<path d="M4 11l8-7 8 7M6 9.500V20h12V9.500"/>', sonne: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M5.600 18.400l1.500-1.500M16.900 7.100l1.500-1.500"/>', mond: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>',
   zu: '<rect x="5" y="10.500" width="14" height="10" rx="2.200"/><path d="M8 10.500V7.800a4 4 0 0 1 8 0v2.700"/>', auf: '<rect x="5" y="10.500" width="14" height="10" rx="2.200"/><path d="M8 10.500V7.800a4 4 0 0 1 7.700-1.500"/>' };
 const sym = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${SYM[n]}</svg>`, grad = t => t.toFixed(1).replace('.', ',').replace(',', '.') + '°';
@@ -197,13 +204,14 @@ export async function start(host) {
    <div class="h3-feld"></div>`;
   const $ = (s, w = host) => w.querySelector(s), $$ = (s, w = host) => [...w.querySelectorAll(s)], buehne = $('.h3-buehne'), pillen = $('.h3-pillen'), feld = $('.h3-feld'), kopfEl = $('.h3-kopf');
   buehne.prepend(c); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Steuerbares 3D-Modell eines Hauses. Ziehen dreht, zwei Finger zoomen.'); host.classList.add('bereit');
-  const PILLEN = [...RAEUME.map(r => ({ r, ort: r.pille, html: `<i></i>${r.kurz} <span></span><em>${sym('fenster')}offen</em>` })), { tuer: true, ort: [6.07, -.05, 1.5], html: `${sym('zu')}${sym('auf')}Haustür <span></span>` },
+  const PILLEN = [...RAEUME.map(r => ({ r, ort: r.pille, html: `<i></i>${r.kurz} <span></span><u>${sym('musik')}</u><em>${sym('fenster')}offen</em>` })), { tuer: true, ort: [6.07, -.05, 1.5], html: `${sym('zu')}${sym('auf')}Haustür <span></span>` },
     ...LAMPEN.filter(l => l.raum).map(l => ({ l, ort: { 1: [2.7, 3.0, 2.3], 2: [4.72, 4.9, 1.68], 3: [8.85, 2.97, 1.7], 4: [8.2, 5.4, 1.4], 5: [2.6, 2.4, 5.1], 6: [1.2, 5.38, 3.55], 7: [9.2, 1.8, 5.1], 8: [11.0, .62, 4.45], 10: [6.5, 2.1, 1.9] }[l.nr], html: sym('licht'), aria: l.n })),
     { fern: true, ort: [.75, 3.4, .5], html: sym('tv'), aria: 'Fernseher hoch- oder hinunterfahren' },
+    ...LAUT.map(q => ({ s: q, ort: q.punkt[0], html: sym('musik'), aria: 'Musik ' + q.raum.n })),
     ...[['solar', 'Solar', 'sonne', [5.8, 1.4, 6.78], -34], ['haus', 'Haus', 'haus', KERN, 62], ['wp', 'Wärmepumpe', 'wp', [12.3, 3.1, 1.06], -34], ['netz', 'Netz', 'netz', [-2.0, -1.7, .05], -34]].map(([e, n, i, ort, dy]) => ({ e, ort, dy, html: `${sym(i)}<b>${n}</b> <span></span>` })),
     ...RAEUME.flatMap(r => r.fluegel.map(w => ({ w, r, ort: w.f.achse === 'x' ? [(w.f.u + w.f.v) / 2, .1, w.f.z1 - .35] : [w.f.mitte, (w.f.u + w.f.v) / 2, w.f.z1 - .3], html: `${sym('fenster')}offen`, aria: `${r.n}: ${w.n} offen` })))];
-  for (const p of PILLEN) { const b = p.b = document.createElement('button'); b.type = 'button'; b.className = p.l || p.fern ? 'punkt' : p.e ? 'pille strom s-' + p.e : p.w ? 'pille melder' : p.tuer ? 'pille schloss' : 'pille'; b.innerHTML = p.html; if (p.aria) b.setAttribute('aria-label', p.aria); pillen.append(b);
-    b.addEventListener('click', () => { if (p.w) fensterInfo(p.w); else if (p.fern) lift(!Z.tv); else if (p.e) { if (Z.raum !== ENERGIE) waehle(ENERGIE); reiter = { solar: 'solar', wp: 'wp' }[p.e] || 'fluss'; zeichneFeld(); } else if (p.r) waehle(p.r); else if (p.tuer) tuerTipp(); else { p.l.an = !p.l.an; zeichneFeld(); } wach(); }); }
+  for (const p of PILLEN) { const b = p.b = document.createElement('button'); b.type = 'button'; b.className = p.s ? 'punkt ton' : p.l || p.fern ? 'punkt' : p.e ? 'pille strom s-' + p.e : p.w ? 'pille melder' : p.tuer ? 'pille schloss' : 'pille'; b.innerHTML = p.html; if (p.aria) b.setAttribute('aria-label', p.aria); pillen.append(b);
+    b.addEventListener('click', () => { if (p.w) fensterInfo(p.w); else if (p.fern) lift(!Z.tv); else if (p.e) { if (Z.raum !== ENERGIE) waehle(ENERGIE); reiter = { solar: 'solar', wp: 'wp' }[p.e] || 'fluss'; zeichneFeld(); } else if (p.r) waehle(p.r); else if (p.tuer) tuerTipp(); else if (p.s) { p.s.an = !p.s.an; reiter = 'musik'; zeichneFeld(); } else { p.l.an = !p.l.an; zeichneFeld(); } wach(); }); }
 
   let reiter = 'licht';
   // Bedienen lässt sich an der Haustür nur das Schloss. Ob sie offen steht, meldet der Türkontakt
@@ -220,12 +228,12 @@ export async function start(host) {
   function zeichneFeld() {
     const r = Z.raum;
     if (!r) {
-      const kachel = (attr, an, icon, n, text) => `<button type="button" class="h3-kachel" ${attr} aria-pressed="${an}">${sym(icon)}<b>${n}</b><small>${text}</small></button>`, alle = RAEUME.every(q => q.stor > 50), an = LAMPEN.filter(l => l.an).length, offen = RAEUME.reduce((n, q) => n + q.fluegel.filter(w => w.auf).length, 0);
+      const kachel = (attr, an, icon, n, text) => `<button type="button" class="h3-kachel" ${attr} aria-pressed="${an}">${sym(icon)}<b>${n}</b><small>${text}</small></button>`, alle = RAEUME.every(q => q.stor > 50), an = LAMPEN.filter(l => l.an).length, offen = RAEUME.reduce((n, q) => n + q.fluegel.filter(w => w.auf).length, 0), ton_ = LAUT.filter(q => q.an);
       feld.innerHTML = `<div class="h3-titel h3-ueber"><h3>Ganzes Haus</h3><p>${offen ? `${an} ${an === 1 ? 'Licht' : 'Lichter'} an<b>${offen} Fenster offen</b>` : `${an} von ${LAMPEN.length} Lichtern an`}</p></div>
        <button type="button" class="h3-streif" data-ort="energie" aria-label="Energie öffnen">${fluss(true)}</button>
        <div class="h3-raeume">${RAEUME.map((q, i) => `<button type="button" data-raum="${i}"${q.fluegel.some(w => w.auf) ? ' class="kalt"' : ''}><b>${q.kurz}</b><span>${grad(q.ist)}</span></button>`).join('')}<button type="button" data-ort="treppe"><b>Treppe</b><span>${LAMPEN[9].an ? 'an' : 'aus'}</span></button></div>
        <div class="h3-szenen">${SZENEN.map(([n], i) => `<button type="button" data-szene="${i}">${n}</button>`).join('')}</div>
-       <div class="h3-kacheln">${kachel('data-an="9"', LAMPEN[8].an, 'licht', 'Aussenlicht', LAMPEN[8].an ? 'an' : 'aus')}${kachel('data-allestoren', alle, 'storen', 'Storen', alle ? 'zu' : 'offen')}${kachel('data-riegel', Z.zu, Z.zu ? 'zu' : 'auf', 'Haustür', tuerText())}</div>
+       <div class="h3-kacheln">${kachel('data-an="9"', LAMPEN[8].an, 'licht', 'Aussenlicht', LAMPEN[8].an ? 'an' : 'aus')}${kachel('data-allestoren', alle, 'storen', 'Storen', alle ? 'zu' : 'offen')}${kachel('data-musikalle', ton_.length > 0, 'musik', 'Musik', !ton_.length ? 'aus' : ton_.length === LAUT.length ? 'überall' : ton_.length === 1 ? ton_[0].raum.kurz : ton_.length + ' Räume')}${kachel('data-riegel', Z.zu, Z.zu ? 'zu' : 'auf', 'Haustür', tuerText())}</div>
        <div class="h3-plan"><h4>Automationen an diesem Tag</h4><ol>${TAG.slice(1).map((e, i) => `<li><button type="button" data-plan="${i + 1}"${schrittNr === i + 1 ? ' aria-current="true"' : ''}><time>${uhr(e[0])}</time>${e[1]}</button></li>`).join('')}</ol></div>`;
     } else if (r === TREPPE) {
       const l = LAMPEN[9]; feld.dataset.reiter = 'treppe';
@@ -241,14 +249,15 @@ export async function start(host) {
        <div class="h3-teil" data-t="wp"><h4>Wärmepumpe</h4><dl class="h3-werte">${wert('wpStrom', 'Strom')}${wert('wpWarm', 'Wärme')}${wert('wpAz', 'Arbeitszahl')}${wert('wpVor', 'Vorlauf')}${wert('wpAussen', 'Draussen')}${wert('wpTag', 'Wärme heute')}</dl></div>
        <div class="h3-teil" data-t="solar"><h4>Solaranlage</h4><svg class="h3-kurve" viewBox="0 0 320 78" preserveAspectRatio="none" role="img" aria-label="Tagesverlauf: Solarstrom und Verbrauch"><defs><linearGradient id="h3sonne" x2="0" y2="1"><stop stop-color="#ffc640" stop-opacity=".5"/><stop offset="1" stop-color="#ffc640" stop-opacity="0"/></linearGradient></defs><path class="s" d="M0 76L${kurve('sol')}L320 76z"/><path class="v" d="M${kurve('haus')}"/><path class="j" data-jetzt d="M0 0V78"/></svg><p class="h3-legende"><span>Solar</span><span>Verbrauch</span></p><dl class="h3-werte">${wert('solJetzt', 'Jetzt')}${wert('solTag', 'Heute')}${wert('solSelbst', 'Selbst genutzt')}</dl></div>`;
     } else {
-      const R = [['licht', 'Licht'], ['klima', 'Klima'], ['fenster', 'Fenster'], ['storen', 'Storen'], ...(r.tuer ? [['tuer', 'Tür']] : []), ...(r.id === 'wohnen' ? [['tv', 'TV']] : [])]; if (!R.some(x => x[0] === reiter)) reiter = 'licht';
-      const [kt, kk] = klimaText(r), L = LAMPEN.filter(l => l.raum === r);
+      const R = [['licht', 'Licht'], ['klima', 'Klima'], ['fenster', 'Fenster'], ['storen', 'Storen'], ['musik', 'Musik'], ...(r.tuer ? [['tuer', 'Tür']] : []), ...(r.id === 'wohnen' ? [['tv', 'TV']] : [])]; if (!R.some(x => x[0] === reiter)) reiter = 'licht';
+      const [kt, kk] = klimaText(r), L = LAMPEN.filter(l => l.raum === r), m = LAUT[RAEUME.indexOf(r)];
       feld.innerHTML = `<div class="h3-titel"><h3>${r.n}</h3><button type="button" data-zurueck>${sym('haus')}Ganzes Haus</button></div>
        <div class="h3-reiter" role="group" aria-label="Was steuern?">${R.map(([k, n]) => `<button type="button" data-reiter="${k}" aria-pressed="${k === reiter}">${sym(k)}${n}</button>`).join('')}</div>
        <div class="h3-teil" data-t="licht">${L.map(l => `<div class="h3-reihe h3-zeile"><span>${l.n}</span><input type="range" min="5" max="100" value="${l.hell}" data-hell="${l.nr}" aria-label="Helligkeit ${l.n}" style="--v:${l.an ? l.hell : 0}%">${schalter(l.an, l.n, `data-an="${l.nr}"`)}</div>`).join('')}<div class="h3-reihe h3-zeile"><span>Lichtfarbe</span><input class="warm" type="range" min="0" max="100" value="${r.warm}" data-warm aria-label="Lichtfarbe, warm bis neutral"></div></div>
        <div class="h3-teil h3-klima ${kk}" data-t="klima"><button type="button" data-grad="-.5" aria-label="Kühler">${sym('minus')}</button><p><b data-ziel>${grad(r.ziel)}</b><span data-kt>${kt}</span><small data-ist>Jetzt ${grad(r.ist)}</small></p><button type="button" data-grad=".5" aria-label="Wärmer">${sym('plus')}</button></div>
        <div class="h3-teil" data-t="fenster">${r.fluegel.map(w => `<div class="h3-reihe"><span>${w.n}</span>${stand(w.auf)}</div>`).join('')}<p class="h3-klein">Kontaktsensoren melden, ob etwas offen steht. Dann pausiert die Heizung im Raum.</p></div>
        <div class="h3-teil" data-t="storen"><div class="h3-reihe h3-zeile"><span>Storen <small data-st>${r.stor ? r.stor + ' % zu' : 'offen'}</small></span><input type="range" min="0" max="100" value="${r.stor}" data-stor aria-label="Storen schliessen" style="--v:${r.stor}%"></div><div class="h3-szenen"><button type="button" data-storen="0">Auf</button><button type="button" data-storen="50">Halb</button><button type="button" data-storen="100">Zu</button></div></div>
+       <div class="h3-teil" data-t="musik"><div class="h3-reihe h3-zeile"><span>Lautstärke</span><input type="range" min="0" max="100" value="${m.laut}" data-laut aria-label="Lautstärke" style="--v:${m.an ? m.laut : 0}%">${schalter(m.an, 'Musik', 'data-musik')}</div><div class="h3-szenen" role="group" aria-label="Quelle">${QUELLEN.map((q, i) => `<button type="button" data-quelle="${i}" aria-pressed="${m.quelle === i}">${q}</button>`).join('')}</div><p class="h3-klein">Jeder Raum einzeln oder alle zusammen. Steuerbar am Handy und am Dashboard.</p></div>
        ${r.tuer ? `<div class="h3-teil" data-t="tuer"><div class="h3-reihe"><span>Schloss <small>${Z.zu ? 'verriegelt' : 'entriegelt'}</small></span>${schalter(Z.zu, 'Haustür verriegeln', 'data-riegel')}</div><div class="h3-reihe"><span>Türkontakt</span>${stand(Z.tuer)}</div></div>` : ''}
        ${r.id === 'wohnen' ? `<div class="h3-teil" data-t="tv"><div class="h3-reihe"><span>TV-Lift <small data-tvlage>${tvText()}</small></span></div><div class="h3-szenen"><button type="button" data-tv="1" aria-pressed="${!!Z.tv}">Hochfahren</button><button type="button" data-tv="0" aria-pressed="${!Z.tv}">Versenken</button></div><p class="h3-klein">Der Fernseher verschwindet im Möbel. Die Szene «Film» fährt ihn mit hoch.</p></div>` : ''}`;
       feld.dataset.reiter = reiter;
@@ -271,27 +280,29 @@ export async function start(host) {
   const LEISTUNG = () => ({ solar: EN.sol, netz: EN.netz, haus: EN.haus, wp: EN.wp, ww: EN.ww });
   let massNeu = true, massArt = '', massBr = 0;   // Breite der Beschriftungen: nur neu messen, wenn sich Ansicht, Türtext oder Bühne ändern
   function anzeige() {
-    host.dataset.ansicht = Z.raum ? 'raum' : Z.sicht; { const m = host.dataset.ansicht + tuerText() + RAEUME.map(q => +q.fluegel.some(w => w.auf)).join(''); if (m !== massArt) { massArt = m; massNeu = true; } }
+    host.dataset.ansicht = Z.raum ? 'raum' : Z.sicht; { const m = host.dataset.ansicht + tuerText() + RAEUME.map(q => +q.fluegel.some(w => w.auf)).join('') + LAUT.map(q => +q.an).join(''); if (m !== massArt) { massArt = m; massNeu = true; } }
     $('[data-uhr]').textContent = uhr(Z.std); $('[data-temp]').textContent = 'Draussen ' + grad(draussen(Z.std)); energieText(); const kw = EN.sol, so = $('[data-solar]'); so.hidden = kw < .05; so.textContent = 'Solar ' + kw.toFixed(1) + ' kW'; const tl = $('[data-tuerlage]'); tl.textContent = 'Tür ' + tuerText(); tl.dataset.w = Z.tuer;
     for (const b of $$('[data-sicht]')) b.setAttribute('aria-pressed', b.dataset.sicht === Z.sicht && Z.raum !== ENERGIE); $('.h3-etagen [data-ort]').setAttribute('aria-pressed', Z.raum === ENERGIE); const zr = $('[data-std]'); if (document.activeElement !== zr) zr.value = Z.std; zr.parentElement.style.setProperty('--v', Z.std / 23.9); zr.setAttribute('aria-valuetext', uhr(Z.std) + ' Uhr');
     for (const p of PILLEN) {
-      if (p.l) p.b.classList.toggle('an', p.l.an); else if (p.w || p.e) continue; else if (p.fern) p.b.classList.toggle('an', !!Z.tv);
-      else if (p.tuer) { p.b.classList.toggle('offen', Z.tuer); p.b.classList.toggle('zu', Z.zu && !Z.tuer); $('span', p.b).textContent = tuerText(); } else { $('span', p.b).textContent = grad(p.r.ist); p.b.classList.toggle('an', LAMPEN.some(l => l.raum === p.r && l.an)); p.b.classList.toggle('kalt', p.r.fluegel.some(w => w.auf)); }
+      if (p.l) p.b.classList.toggle('an', p.l.an); else if (p.w || p.e) continue; else if (p.fern) p.b.classList.toggle('an', !!Z.tv); else if (p.s) p.b.classList.toggle('an', p.s.an);
+      else if (p.tuer) { p.b.classList.toggle('offen', Z.tuer); p.b.classList.toggle('zu', Z.zu && !Z.tuer); $('span', p.b).textContent = tuerText(); } else { $('span', p.b).textContent = grad(p.r.ist); p.b.classList.toggle('an', LAMPEN.some(l => l.raum === p.r && l.an)); p.b.classList.toggle('kalt', p.r.fluegel.some(w => w.auf)); p.b.classList.toggle('ton', LAUT[RAEUME.indexOf(p.r)].an); }
     }
   }
   host.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset, r = Z.raum, fok = feld.contains(b) && document.activeElement === b;   // fok: der Knopf hatte den Fokus. Safari gibt ihn beim Tippen nicht, dort bliebe sonst ein Fokusrahmen stehen
     if (d.sicht) { Z.raum = null; sicht(d.sicht); } else if (d.zoom) { K.zd = klemm(K.zd * d.zoom, 3.2, 46); frei = true; }
     else if ('spiel' in d) return spiele(!spielt); else if (d.plan) { halt_(); stunde(TAG[d.plan][0] + .05); } else if (d.raum) { waehle(RAEUME[d.raum]); if (fok) $('[data-reiter][aria-pressed=true]', feld)?.focus({ preventScroll: true }); return wach(); } else if (d.ort) { waehle(d.ort === 'treppe' ? TREPPE : ENERGIE); if (fok) $('[data-zurueck]', feld)?.focus({ preventScroll: true }); return wach(); } else if ('zurueck' in d) { const von = RAEUME.indexOf(r); Z.raum = null; sicht('haus'); zeichneFeld(); if (fok) $(von < 0 ? `[data-ort="${r.id}"]` : `[data-raum="${von}"]`, feld)?.focus({ preventScroll: true }); return wach(); }
-    else if (d.reiter) { const war = reiter; reiter = d.reiter; if (r.id === 'wohnen' && (war === 'tv') !== (reiter === 'tv')) kamera(r); } else if (d.tv) lift(+d.tv); else if (d.gang) gehe(+d.gang); else if (d.szene) { const [, L, st, nur] = SZENEN[d.szene]; for (const l of LAMPEN) { l.an = L[l.nr] > 0; if (l.an) l.hell = L[l.nr]; } RAEUME.forEach((q, i) => { q.stor = !nur || nur.includes(i) ? st : 0; }); Z.tv = +(d.szene === '2'); if (d.szene === '3') { Z.tuer = false; Z.zu = true; } halt_(); melde('Szene «' + SZENEN[d.szene][0] + '»', ['Warmes Licht im ganzen Haus', 'Alle Lichter sind an', 'Fernseher fährt hoch, Licht gedimmt, Storen zu', 'Storen zu, Tür verriegelt, Nachttischlicht', 'Alle Lichter sind aus'][d.szene]); }
+    else if (d.reiter) { const war = reiter; reiter = d.reiter; if (r.id === 'wohnen' && (war === 'tv') !== (reiter === 'tv')) kamera(r); } else if (d.tv) lift(+d.tv); else if (d.gang) gehe(+d.gang); else if (d.szene) { const [, L, st, nur] = SZENEN[d.szene]; for (const l of LAMPEN) { l.an = L[l.nr] > 0; if (l.an) l.hell = L[l.nr]; } RAEUME.forEach((q, i) => { q.stor = !nur || nur.includes(i) ? st : 0; }); Z.tv = +(d.szene === '2'); if (d.szene === '2') LAUT[0].an = false; else if (d.szene > 2) for (const q of LAUT) q.an = false; if (d.szene === '3') { Z.tuer = false; Z.zu = true; } halt_(); melde('Szene «' + SZENEN[d.szene][0] + '»', ['Warmes Licht im ganzen Haus', 'Alle Lichter sind an', 'Fernseher fährt hoch, Licht gedimmt, Storen zu', 'Storen zu, Tür verriegelt, Nachttischlicht', 'Licht und Musik sind aus'][d.szene]); }
     else if (d.an) { const l = LAMPEN[d.an - 1]; l.an = !l.an; } else if (d.grad) r.ziel = klemm(r.ziel + +d.grad, 15, 25); else if (d.storen) r.stor = +d.storen;
-    else if ('allestoren' in d) { const zu = RAEUME.every(q => q.stor > 50); for (const q of RAEUME) q.stor = zu ? 0 : 100; } else if ('riegel' in d) riegel(); else return;
-    const merk = ['szene', 'an', 'reiter', 'tv', 'gang', 'grad', 'storen', 'allestoren', 'riegel', 'sicht', 'plan'].find(k => k in d), alt = merk && fok ? `[data-${merk}${d[merk] ? `="${d[merk]}"` : ''}]` : null;
+    else if ('allestoren' in d) { const zu = RAEUME.every(q => q.stor > 50); for (const q of RAEUME) q.stor = zu ? 0 : 100; } else if ('riegel' in d) riegel();
+    else if ('musik' in d) { const q = LAUT[RAEUME.indexOf(r)]; q.an = !q.an; } else if (d.quelle) { const q = LAUT[RAEUME.indexOf(r)]; q.quelle = +d.quelle; q.an = true; }
+    else if ('musikalle' in d) { const an = LAUT.some(q => q.an), von = LAUT.find(q => q.an) || LAUT[0]; for (const q of LAUT) { q.an = !an; if (!an) q.quelle = von.quelle; } melde(an ? 'Musik aus' : 'Musik überall', an ? 'Alle Lautsprecher sind still' : `Alle Lautsprecher spielen zusammen: ${QUELLEN[von.quelle]}`); } else return;
+    const merk = ['szene', 'an', 'reiter', 'tv', 'gang', 'grad', 'storen', 'allestoren', 'riegel', 'musik', 'quelle', 'musikalle', 'sicht', 'plan'].find(k => k in d), alt = merk && fok ? `[data-${merk}${d[merk] ? `="${d[merk]}"` : ''}]` : null;
     zeichneFeld(); if (alt) $(alt, feld)?.focus({ preventScroll: true }); wach();
   });
   host.addEventListener('input', e => {
     const d = e.target.dataset, v = +e.target.value, r = Z.raum; if ('std' in d) { halt_(); stunde(v); return; } e.target.style.setProperty('--v', v + '%');
-    if (d.hell) { const l = LAMPEN[d.hell - 1]; l.hell = v; if (!l.an) { l.an = true; $(`[data-an="${l.nr}"]`, feld).setAttribute('aria-checked', true); } } else if ('warm' in d) r.warm = v; else if ('stor' in d) { r.stor = v; $('[data-st]', feld).textContent = v ? v + ' % zu' : 'offen'; }
+    if (d.hell) { const l = LAMPEN[d.hell - 1]; l.hell = v; if (!l.an) { l.an = true; $(`[data-an="${l.nr}"]`, feld).setAttribute('aria-checked', true); } } else if ('warm' in d) r.warm = v; else if ('laut' in d) { const q = LAUT[RAEUME.indexOf(r)]; q.laut = v; if (!q.an && v) { q.an = true; $('[data-musik]', feld).setAttribute('aria-checked', true); } } else if ('stor' in d) { r.stor = v; $('[data-st]', feld).textContent = v ? v + ' % zu' : 'offen'; }
     anzeige(); wach();
   });
 
@@ -299,7 +310,8 @@ export async function start(host) {
   let spielt = false, schrittNr = -1, meldeUhr = 0;
   const meldung = $('.h3-meldung'), melde = (kopf, text) => { $('b', meldung).textContent = kopf; $('span', meldung).textContent = text; meldung.classList.add('da'); clearTimeout(meldeUhr); meldeUhr = setTimeout(() => meldung.classList.remove('da'), 4600); };
   function wende(a) {
-    if (a.alleAus) for (const l of LAMPEN) l.an = false;
+    if (a.alleAus) { for (const l of LAMPEN) l.an = false; for (const q of LAUT) q.an = false; }
+    for (const i in a.M || {}) { const q = LAUT[i], m = a.M[i]; q.an = !!m; if (m) [q.quelle, q.laut] = m; }
     if (a.F) RAEUME.forEach((q, i) => q.fluegel.forEach((w, k) => { w.auf = a.F.some(([x, y]) => x === i && y === k); w.f.kippSoll = +w.auf; }));
     for (const n in a.L || {}) { const l = LAMPEN[n - 1]; l.an = a.L[n] > 0; if (l.an) l.hell = a.L[n]; } a.S?.forEach((v, i) => { RAEUME[i].stor = v; }); a.T?.forEach((v, i) => { RAEUME[i].ziel = v; }); if ('tv' in a) Z.tv = a.tv; if ('zu' in a) { Z.zu = a.zu; Z.tuer = false; }
   }
@@ -347,7 +359,7 @@ export async function start(host) {
     const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1, y = 1 - (e.clientY - r.top) / r.height * 2, a = r.width / r.height, t = Math.tan(FOV / 2), f = norm(minus(K.z, auge)), s = norm(kreuz(f, [0, 0, 1])), u = kreuz(s, f), d = f.map((q, i) => q + s[i] * x * t * a + u[i] * y * t); let best = null, bd = 1e9;
     if (Z.raum === ENERGIE) return;
     if (Z.raum) { const D = norm(d), nahe = (p, m) => { const v = minus(p, auge), k = skalar(v, D); return Math.hypot(...v.map((q, i) => q - D[i] * k)) < m; };   // Lampen und Türschloss selbst antippen, Fenster zeigen ihren Zustand
-      const p = PILLEN.find(p => p.l?.raum === Z.raum && nahe(p.ort, .42)); if (p) { p.b.click(); return; }
+      const p = PILLEN.find(p => p.l?.raum === Z.raum && nahe(p.ort, .42)) || PILLEN.find(p => p.s?.raum === Z.raum && nahe(p.s.ort, .3)); if (p) { p.b.click(); return; }
       if (Z.raum.id === 'wohnen') { const k = (.72 - auge[0]) / d[0], y_ = auge[1] + d[1] * k, z_ = auge[2] + d[2] * k; if (k > 0 && y_ > 2.7 && y_ < 4.1 && z_ > .06 && z_ < (Z.tv ? 1.75 : .9)) return lift(!Z.tv); }
       if (Z.raum.tuer) { const k = (.13 - auge[1]) / d[1], x_ = auge[0] + d[0] * k, z_ = auge[2] + d[2] * k; if (k > 0 && x_ > 5.55 && x_ < 6.6 && z_ > 0 && z_ < 2.25) return tuerTipp(); }
       const w = PILLEN.find(p => p.w && p.r === Z.raum && nahe(p.ort, .55)); if (w) return fensterInfo(w.w); }
@@ -360,7 +372,7 @@ export async function start(host) {
   let schritt = .13, auge = [0, 0, 0], sichtbar = false, laeuft = false, tuerIst = 0, hub = 0, hubOG = 0; const deck = {}, hell = new Array(11).fill(0), warm = LAMPEN.map(l => kelvin(l.raum ? l.raum.warm : 15)), storIst = F.map(() => 0);
   const zu = (a, b, k, e = .002) => Math.abs(b - a) < e ? b : a + (b - a) * k; let lebt = false; const nach = (a, b, k, e) => { const n = ruhig ? b : zu(a, b, k, e); if (n !== b) lebt = true; return n; };
   function wach() { if (!laeuft && sichtbar) { laeuft = true; letzt = 0; requestAnimationFrame(bild); } }
-  let letzt = 0, tvIst = 0, tvWar = '', luefter = 0, zeitS = 0; const stufe = new Array(14).fill(0), lauf3 = { solar: 0, netz: 0, haus: 0, wp: 0, ww: 0 };
+  let letzt = 0, tvIst = 0, tvWar = '', luefter = 0, zeitS = 0; const stufe = new Array(14).fill(0), ton = LAUT.map(() => 0), lauf3 = { solar: 0, netz: 0, haus: 0, wp: 0, ww: 0 };
   // Treppe: Schalten läuft Stufe um Stufe durch. «gehe» ist der Bewegungsmelder: an vor den Füssen, aus hinter ihnen.
   let gangT = -1e9, gangR = 1, schaltT = -1e9, schaltAn = LAMPEN[9].an; const gehe = r => { gangR = r; gangT = performance.now(); wach(); };
   /* Schema im Bedienfeld: Die Linie läuft unter dem Text durch und schwingt in den Kern. Lichtpunkte zeigen Richtung und Leistung. */
@@ -391,6 +403,7 @@ export async function start(host) {
     }
     if (tvIst !== Z.tv) { tvIst = ruhig ? Z.tv : Z.tv ? Math.min(1, tvIst + dt / 200) : Math.max(0, tvIst - dt / 200); lebt = true; } { const e = tvText(); if (e !== tvWar) { tvWar = e; const f = $('[data-tvlage]', feld); if (f) f.textContent = e; } }
     zeitS = ruhig ? 8 : t / 1000; if (tvIst > .9 && Z.raum && Z.raum.id === 'wohnen' && !ruhig) lebt = true;
+    if (!ruhig && LAUT.some(q => q.an && q.raum === Z.raum)) lebt = true;   // Schallringe laufen, solange im gezeigten Raum Musik spielt. In der Übersicht reicht der langsame Takt des Stromflusses
     if (!ruhig) { luefter += dt * (EN.wp > .05 ? .10 + EN.wp * .06 : 0); const P = LEISTUNG(); for (const k in lauf3) lauf3[k] += Math.sign(P[k]) * dt * (Math.abs(P[k]) < .05 ? 0 : .010 + .011 * Math.sqrt(Math.abs(P[k]))); if (Z.raum === ENERGIE) lebt = true; }
   }
   const NORMAL = { vorn: [0, -1], hinten: [0, 1], links: [-1, 0], rechts: [1, 0] };
@@ -398,6 +411,7 @@ export async function start(host) {
     const dt = letzt ? Math.min(120, t - letzt) / 16.7 : 1; letzt = t; lebt = false; schritt = 1 - Math.pow(.90, dt); const k = 1 - Math.pow(.88, dt), kk = 1 - Math.pow(finger.size ? .55 : .90, dt);
     for (let i = 0; i < 3; i++) K.z[i] = nach(K.z[i], K.zz[i], kk); K.d = nach(K.d, K.zd, kk, .01); K.az = nach(K.az, K.zaz, kk, .03); K.el = nach(K.el, K.zel, kk, .03); Z.tagIst = nach(Z.tagIst, Z.tag, k * .7, .004); tuerIst = nach(tuerIst, +Z.tuer, k * .7, .004);
     for (const l of LAMPEN) { hell[l.nr] = nach(hell[l.nr], l.an ? (l.hell / 100) ** 1.7 : 0, k, .003); const w = kelvin(l.raum ? l.raum.warm : 15); warm[l.nr - 1] = warm[l.nr - 1].map((v, i) => nach(v, w[i], k, .003)); }
+    LAUT.forEach((q, i) => { ton[i] = nach(ton[i], +q.an, k, .01); });
     F.forEach((f, i) => { storIst[i] = nach(storIst[i], f.tuer ? 0 : f.raum.stor / 100, k * .45, .004); f.kipp = nach(f.kipp, f.kippSoll, k * .6, .004); });
     bewege(dt); zeichne(); maleFluss();
     // Hauptansicht: Steht sonst alles still, läuft nur der Stromfluss mit halber Bildrate. Ausser Sicht steht alles.
@@ -455,6 +469,13 @@ export async function start(host) {
     gl.uniform3f(v.uFarbe, .5, .5, .5); stufe.forEach((s, i) => { if (i > 11 && dO < .5) return; gl.uniform3fv(v.uEm, tFarbe.map(x => x * s * 5)); kiste(EINS, 5.71, 1.3 + .24 * i, .2 * i + .148 + (i > 11 ? hO : 0), .78, .016, .012); }); gl.uniform3fv(v.uEm, [0, 0, 0]);
     gl.uniform3fv(v.uSonne, sonne.map(x => x * 1.3)); gl.uniform3fv(v.uAmb, himmel.map(x => x * .9)); gl.uniform3fv(v.uInnen, [0, 0, 0]); gl.uniform3fv(v.uNach, [1, 0, 0]); gl.uniform3f(v.uFarbe, .30, .31, .33); for (let i = 0; i < 5; i++) kiste(mal(schieb(12.472, 3.075, .5), dreh('x', luefter + i * 72 * RAD)), 0, 0, .17, .008, .085, .28); kiste(EINS, 12.476, 3.075, .5, .016, .1, .1);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(v.uGlas, 1); for (const [, d, ...q] of glaeser) { gl.uniform1f(v.uDeck, d); kiste(...q); }
+    // Lautsprecher: Wer spielt, sendet Ringe aus. Mit Tiefentest, damit Dach und Wände sie verdecken. Zur Kamera hin vorgezogen, damit das Gerät selbst sie nicht abschneidet
+    if (eD < .98 && ton.some(q => q > .01)) {
+      gl.disable(gl.CULL_FACE); gl.useProgram(P4.p); gl.bindVertexArray(leer); gl.uniformMatrix4fv(P4.u.uVP, false, VP); gl.uniform3f(P4.u.uFarbe, .13, .78, .47);
+      LAUT.forEach((q, i) => { const og = q.raum.etage === 'og', st = ton[i] * (og ? dO : 1) * (1 - eD); if (st < .01 || (Z.raum && q.raum !== Z.raum)) return; /* im Raumbild nur der eigene Lautsprecher: Die anderen stünden still */ const o = [q.ort[0], q.ort[1], q.ort[2] + (og ? hO : 0) + .04], zu_ = minus(auge, o), l_ = Math.hypot(...zu_), p = o.map((x, j) => x + zu_[j] / l_ * .3);
+        const r = Math.max(9 * dpr, (.26 + .3 * q.laut / 100) * h / 2 / (Math.tan(FOV / 2) * (VP[3] * p[0] + VP[7] * p[1] + VP[11] * p[2] + VP[15])));   // Reichweite der Ringe in Metern, wächst mit der Lautstärke
+        gl.uniform3f(P4.u.uPx, w / 2, h / 2, r); gl.uniform3fv(P4.u.uOrt, p); gl.uniform4f(P4.u.uArt, zeitS, r, st, -1); gl.drawArrays(gl.TRIANGLES, 0, 6); });
+    }
     // Stromfluss: in der Hauptansicht fein über dem Haus, in der Energie-Ansicht kräftig mit Kern und Ringen
     deck.fluss = nach(deck.fluss ?? 1, !Z.raum && haus ? 1 : 0, schritt, .01); const da = Math.max(eD, deck.fluss);
     if (da > .02) {
@@ -475,7 +496,7 @@ export async function start(host) {
     const cw = c.clientWidth, ch = c.clientHeight, obenE = cw <= 700 && Z.raum === ENERGIE ? kopfEl.offsetTop + kopfEl.offsetHeight + 16 : 62;   // schmale Bühne: Die Leiste oben reicht über die ganze Breite und kann zweizeilig sein, Energie-Schilder bleiben darunter
     if (massNeu || cw !== massBr) { for (const p of PILLEN) { p.br = p.b.offsetWidth; p.eng = !!p.e && cw <= 700 && HANDY.matches; const em = p.r && !p.w && p.b.lastElementChild; p.ver = em && em.offsetWidth ? (em.offsetWidth + 7) / 2 : 0; } massNeu = false; massBr = cw; }   // ver: Der Zusatz «offen» wächst nach links, damit er die Beschriftung daneben nicht überdeckt
     for (const p of PILLEN) {
-      const og = p.ort[2] > 2.7, r = Z.raum; let an = p.l ? p.l.raum === r : p.fern ? r?.id === 'wohnen' : p.e ? r === ENERGIE || (p.e === 'solar' && !r && Z.sicht === 'haus' && c.clientWidth > 700) : p.w ? p.w.auf && p.r === r : p.tuer ? Z.sicht !== 'og' && (!r || r.tuer) : !r && (Z.sicht === 'haus' || p.r.etage === Z.sicht || (Z.sicht === 'og' && 0)); const q = [...p.ort, 1], X = [0, 1, 3].map(i => VP[i] * q[0] + VP[i + 4] * q[1] + VP[i + 8] * q[2] + VP[i + 12]), x = (X[0] / X[2] * .5 + .5) * cw, y0 = (.5 - X[1] / X[2] * .5) * ch, y = p.w ? klemm(y0, 80, ch - 92) : y0 + (p.e === 'netz' && p.eng && y0 + 34 <= ch - 80 ? 34 : p.dy || 0);   // die Meldung am offenen Fenster bleibt sichtbar, auch wenn das Fenster am unteren Bildrand liegt. Am Handy steht das Schild fürs Netz unter seinem Knoten, weil darüber die Leitung verläuft. Nur wo darunter die Leiste im Weg ist (sehr niedrige Bühne), steht es wie am Computer darüber
+      const og = p.ort[2] > 2.7, r = Z.raum; let an = p.l ? p.l.raum === r : p.s ? p.s.raum === r : p.fern ? r?.id === 'wohnen' : p.e ? r === ENERGIE || (p.e === 'solar' && !r && Z.sicht === 'haus' && c.clientWidth > 700) : p.w ? p.w.auf && p.r === r : p.tuer ? Z.sicht !== 'og' && (!r || r.tuer) : !r && (Z.sicht === 'haus' || p.r.etage === Z.sicht || (Z.sicht === 'og' && 0)); const q = [...(p.s ? p.s.punkt[cw > 700 ? 0 : 1] : p.ort), 1], X = [0, 1, 3].map(i => VP[i] * q[0] + VP[i + 4] * q[1] + VP[i + 8] * q[2] + VP[i + 12]), x = (X[0] / X[2] * .5 + .5) * cw, y0 = (.5 - X[1] / X[2] * .5) * ch, y = p.w ? klemm(y0, 80, ch - 92) : y0 + (p.e === 'netz' && p.eng && y0 + 34 <= ch - 80 ? 34 : p.dy || 0);   // die Meldung am offenen Fenster bleibt sichtbar, auch wenn das Fenster am unteren Bildrand liegt. Am Handy steht das Schild fürs Netz unter seinem Knoten, weil darüber die Leitung verläuft. Nur wo darunter die Leiste im Weg ist (sehr niedrige Bühne), steht es wie am Computer darüber
       if (X[2] < 0 || x < 8 || x > cw - 8 || y < (p.e ? obenE : 62) || y > ch - (p.eng ? 80 : 74)) an = false; an = !!an; if (p.an !== an) { p.an = an; p.b.classList.toggle('da', an); p.b.inert = !an; } if (an) { const hb = Math.min(p.br / 2 + 8, cw / 2); p.b.style.transform = `translate(${klemm(x - p.ver, hb, cw - hb).toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }   // am Rand ganz im Bild halten. Am Handy (eng) berühren die Energie-Schilder die Leiste unten nicht, seit das Schild fürs Netz unter seinem Knoten steht
     }
   }
@@ -489,5 +510,5 @@ export async function start(host) {
   stunde(Z.std, true); sicht('haus'); Object.assign(K, { z: [...K.zz], d: K.zd * 1.25, az: K.zaz - 40, el: K.zel + 10 }); zeichneFeld();
   // Von der Karte «Ihr Haus als 3D-Dashboard» auf der Startseite: dieselbe Ansicht wie auf dem Bild dort
   const mittag = () => { halt_(); stunde(12.4, true); waehle(ENERGIE); wach(); };
-  host.steuer = { mittag, strom, gehe, lift, get EN() { return EN; }, TREPPE, ENERGIE, Z, K, waehle, sicht, wach, zeichneFeld, stunde, spiele, LAMPEN, RAEUME, HELL };
+  host.steuer = { mittag, strom, gehe, lift, get EN() { return EN; }, TREPPE, ENERGIE, Z, K, waehle, sicht, wach, zeichneFeld, stunde, spiele, LAMPEN, RAEUME, LAUT, HELL };
 }
