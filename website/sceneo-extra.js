@@ -425,6 +425,45 @@ function anfrageText() {
   window.sceneoKonfigText = [einzelText, konfigText].filter(Boolean).join('\n\n');
   const f = $('f'); if (f) f.dispatchEvent(new Event('input'));
 }
+/* ---------- «Beispielhaus ausprobieren» auf der Karte «3D-Modell Ihres Hauses» ----------
+   Das Haus aus dem Abschnitt «Steuern Sie ein Haus» zieht in ein Fenster über der Seite und beim Schliessen zurück an seinen Platz.
+   So gibt es das Modell nur einmal (einmal laden, ein WebGL-Kontext), und wer es ausprobiert, bleibt bei seiner Auswahl.
+   Ein Eintrag im Verlauf sorgt dafür, dass «Zurück» am Handy das Fenster schliesst und nicht die Seite verlässt. */
+let probeD = null;
+function probe(von) {
+  const haus = $('haus3d'), W = document.documentElement;
+  if (!haus || !haus.lade || !window.HTMLDialogElement) { location.hash = 'dashboard'; return; }   // ohne Fenster: zum Abschnitt springen
+  if (!probeD) {
+    const d = probeD = document.createElement('dialog'), platz = haus.parentNode; d.className = 'probe'; d.setAttribute('aria-labelledby', 'probe-h');
+    d.innerHTML = '<div class="probe-kopf"><b id="probe-h">Beispielhaus<span> zum Ausprobieren</span></b><button type="button" class="probe-zu" data-zu>Schliessen</button></div><p class="probe-stand" role="status"></p>';
+    document.body.append(d);
+    const unser = () => !!(history.state && history.state.probe);   // steht der Verlauf auf unserem Eintrag?
+    let unten = null, zurueck = false; d.addEventListener('pointerdown', e => { unten = e.target; });   // wer das Haus dreht und neben dem Fenster loslässt, schliesst es nicht
+    d.addEventListener('click', e => { if ((e.target === d && unten === d) || e.target.closest('[data-zu]')) d.close(); });
+    d.addEventListener('wheel', e => e.stopPropagation(), { passive: true });   // sonst schubst start.js die Seite hinter dem Fenster zum Dashboard
+    d.addEventListener('close', () => {
+      if (d.open) return;   // schon wieder geöffnet
+      platz.append(haus); platz.style.minHeight = ''; W.classList.remove('probe-offen');
+      if (unser()) { zurueck = true; history.back(); }   // unseren Eintrag im Verlauf wieder wegnehmen
+      const r = d.von && d.von.getBoundingClientRect(); if (r && (r.bottom < 0 || r.top > innerHeight)) d.von.scrollIntoView({ block: 'center', behavior: 'instant' });   // Handy gedreht, solange das Fenster offen war: zurück zur Karte
+      dispatchEvent(new Event('scroll'));   // Navigation richtet sich wieder nach der Seite
+    });
+    addEventListener('popstate', () => {
+      if (!unser()) setTimeout(() => { if (!unser()) history.scrollRestoration = 'auto'; }, 400);   // wieder wie gewohnt. Nicht sofort: Chrome liest die Einstellung erst nach diesem Ereignis
+      if (zurueck) zurueck = false; else if (d.open) d.close();
+    });
+    /* Erst der Eintrag im Verlauf, dann das Fenster: So zeigt Safari beim Zurückwischen die Seite ohne Fenster.
+       «manual»: Beim Schritt zurück scrollt Chrome sonst zur Sprungmarke in der Adresse (zum Beispiel #einzeln) und zieht die Seite unter dem Fenster weg. */
+    d.oeffne = () => {
+      try { if (!unser()) { history.scrollRestoration = 'manual'; history.pushState({ probe: true }, ''); } } catch (e) { /* ohne Verlauf geht das Fenster trotzdem auf */ }
+      platz.style.minHeight = haus.offsetHeight + 'px'; d.append(haus); W.classList.add('probe-offen'); d.showModal();
+    };
+  }
+  if (probeD.open) return;
+  const stand = probeD.querySelector('.probe-stand'); stand.textContent = haus.steuer ? '' : 'Das 3D-Modell lädt …';
+  probeD.von = von; probeD.oeffne();
+  if (!haus.steuer) haus.lade().then(() => { stand.textContent = haus.steuer ? '' : 'Das 3D-Modell lässt sich in diesem Browser leider nicht anzeigen.'; });
+}
 function zumFormular() { const k = $('kontakt'); if (k) k.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
 
 /* ---- Einzelaufträge (#einzeln): einzelne Sachen wählen, ohne Paket und ohne Konfigurator ----
@@ -466,7 +505,7 @@ if (einzelBox) {
   ];
   const EINZELN = [
     { h: 'Sensoren und Geräte', p: `Sie wählen die Geräte, wir bringen sie mit. Das Einbinden kostet ${chf(BIND)} und Sie zahlen es <b>nur einmal</b>, egal wie viele Sensoren und Geräte Sie wählen. Tippen Sie auf ein Gerät, um mehr zu erfahren.`, bild: 'bilder/sensoren.webp', gruppen: GERAETE },
-    { h: '3D-Modell Ihres Hauses', p: 'Ihr Haus zum Drehen und Antippen: Licht und Geräte direkt im Modell steuern.', bild: 'bilder/energie-klein.webp', voll: true, l: [
+    { h: '3D-Modell Ihres Hauses', p: 'Ihr Haus zum Drehen und Antippen: Licht und Geräte direkt im Modell steuern.', bild: 'bilder/energie-klein.webp', voll: true, probe: !!$('haus3d'), l: [
       { id: 'plan3d', n: '3D-Modell nach Plan', d: 'Sie schicken uns Bilder und Pläne.', p: kon('plan3d').p, eins: true, statt: 'ort3d' },
       { id: 'ort3d', n: '3D-Modell vor Ort', d: 'Wir kommen vorbei und machen Fotos.', p: kon('ort3d').p, eins: true, statt: 'plan3d' } ] },
     { h: 'Dashboards und Automationen', p: 'Für Ihr bestehendes Home Assistant, abgestimmt auf Ihren Alltag.', bild: 'bilder/panel.webp', l: [
@@ -488,7 +527,7 @@ if (einzelBox) {
   const knopf = x => x.eins ? `<button type="button" class="ez-eins" data-d="0" aria-pressed="false" aria-label="${x.n} wählen"></button>` : `<span class="ez-zahl"><button type="button" data-d="-1" aria-label="${x.n}: ${x.m ? 'einen Meter' : 'eines'} weniger" hidden>−</button><output hidden>0</output><button type="button" data-d="1" aria-label="${x.n}: ${x.m ? 'einen Meter' : 'eines'} mehr">+</button></span>`;
   const foto = x => PR.hat(x.id) ? `<button type="button" class="ez-bild" data-info="${x.id === 'kam' ? 'live' : x.id}" aria-label="${x.n} ansehen"><img src="${PR.bild(x.id, true)}" width="540" height="360" loading="lazy" alt=""></button>` : '';
   const zeile = x => x.v ? `<li class="ez-mehr mitbild">${foto(x)}<span class="ez-t">${text(x, x.id === 'kam' ? 'live' : x.id)}</span>${x.v.map(u => `<div data-ez="${u.id}"${u.h ? ' class="mith"' : ''}><span class="ez-t">${u.k}<i>${geld(u)}${PR.pfeil(u.id)}</i></span>${knopf(u)}${u.h ? `<small class="ez-h">${u.h}</small>` : ''}</div>`).join('')}</li>` : `<li data-ez="${x.id}"${PR.hat(x.id) ? ' class="mitbild"' : ''}>${foto(x)}<span class="ez-t">${text(x, x.id === 'kam' ? 'live' : x.id)}<i>${geld(x)}${PR.pfeil(x.id)}</i></span>${knopf(x)}</li>`;
-  einzelBox.innerHTML = `<div class="ez-wahl"><div class="ez-karten">${EINZELN.map((k, i) => `<article class="ez-karte${k.gruppen ? ' breit' : ''} zeig" style="--i:${i}"><img${k.voll ? ' class="voll"' : ''} src="${k.bild}" width="1000" height="750" loading="lazy" alt=""><div><h3>${k.h}</h3><p>${k.p}</p></div>${k.gruppen ? `<div class="ez-gruppen">${k.gruppen.map(([t, l], j) => `<details${j ? '' : ' open'}><summary><span>${t}<em></em></span></summary><ul>${l.map(zeile).join('')}</ul></details>`).join('')}</div>` : `<ul>${k.l.map(zeile).join('')}</ul>`}</article>`).join('')}</div>
+  einzelBox.innerHTML = `<div class="ez-wahl"><div class="ez-karten">${EINZELN.map((k, i) => `<article class="ez-karte${k.gruppen ? ' breit' : ''} zeig" style="--i:${i}"><img${k.voll ? ' class="voll"' : ''}${k.probe ? ' data-probe' : ''} src="${k.bild}" width="1000" height="750" loading="lazy" alt=""><div><h3>${k.h}</h3><p>${k.p}</p>${k.probe ? '<button type="button" class="btn ez-probe" data-probe>Beispielhaus ausprobieren</button>' : ''}</div>${k.gruppen ? `<div class="ez-gruppen">${k.gruppen.map(([t, l], j) => `<details${j ? '' : ' open'}><summary><span>${t}<em></em></span></summary><ul>${l.map(zeile).join('')}</ul></details>`).join('')}</div>` : `<ul>${k.l.map(zeile).join('')}</ul>`}</article>`).join('')}</div>
    <div class="ez-leiste" hidden><span><b id="ez-n"></b><span id="ez-s"></span></span><a class="btn" href="#ez-summe">Zur Anfrage</a></div></div>
    <div class="ez-summe" id="ez-summe"><div><h3>Haben Sie schon Home Assistant?</h3><p>Home Assistant ist das Programm, das alles verbindet. Es läuft auf einer kleinen Zentrale bei Ihnen zu Hause.</p><div class="ez-ha" role="radiogroup" aria-label="Haben Sie schon Home Assistant?">${[['ja', 'Ja'], ['nein', 'Nein'], ['offen', 'Weiss nicht']].map(([v, t]) => `<label><input type="radio" name="ez-ha" value="${v}"><span>${t}</span></label>`).join('')}</div><p class="ez-hinweis" id="ez-hinweis" aria-live="polite"></p></div>
    <div><h3>Ihre Auswahl</h3><ul class="kitems" id="ez-liste"></ul><div class="ktotal"><span id="ez-wort">Richtpreis</span><b id="ez-total"></b></div><p class="knote">Unverbindlich, in CHF. Arbeiten an der festen 230-V-Installation übernimmt ein Elektrofachbetrieb mit Installationsbewilligung des ESTI, den wir beauftragen. Abgerechnet wird nach Aufwand.</p><p class="knote" id="ez-wb" hidden>${WB_INFO}</p><button type="button" class="btn" id="ez-senden">In die Anfrage übernehmen</button></div></div>`;
@@ -533,6 +572,7 @@ if (einzelBox) {
   };
   einzelBox.addEventListener('click', e => {
     const b = e.target.closest('button'), li = e.target.closest('[data-ez]'), i = e.target.closest('[data-info]');
+    const pr = e.target.closest('[data-probe]'); if (pr) { probe(pr); return; }
     if (i) { info(i.dataset.info); return; }
     if (b && b.id === 'ez-senden') { uebergeben = true; const w = $('w7'); if (w) w.checked = true; anfrageText(); zumFormular(); return; }
     if (!b || !li) return;
