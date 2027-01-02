@@ -107,7 +107,9 @@
 .ez-karte li.mitbild:not(.ez-mehr)>:last-child{grid-column:2;justify-self:end;margin-top:-34px}
 .ez-karte li.mitbild:not(.ez-mehr) .ez-t i{min-height:34px;align-items:center;padding-right:130px;white-space:nowrap}
 }
-@media(max-width:359px){.ez-karte li.mitbild:not(.ez-mehr){grid-template-columns:64px minmax(0,1fr)}.ez-karte li .ez-bild{width:64px;height:54px}.ez-karte li.mitbild:not(.ez-mehr)>:last-child{margin-top:0}.ez-karte li.mitbild:not(.ez-mehr) .ez-t i{padding-right:0}}
+@media(max-width:359px){.ez-karte li.mitbild:not(.ez-mehr){grid-template-columns:64px minmax(0,1fr)}.ez-karte li .ez-bild{width:64px;height:54px}}
+/* Schmale Handys: Plus und Minus unter dem Preis, sonst verdecken sie ihn */
+@media(max-width:409px){.ez-karte li.mitbild:not(.ez-mehr)>:last-child{margin-top:0}.ez-karte li.mitbild:not(.ez-mehr) .ez-t i{padding-right:0}}
 .paket .pk-h{margin-top:18px}
 .pk-bilder{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:10px}
 .pk-bilder button{position:relative;height:54px;padding:0;border:0;border-radius:13px;overflow:hidden;background:#232833;cursor:pointer}

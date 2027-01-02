@@ -4,7 +4,7 @@ Alle Modelle sind in Millimetern gebaut (Halter skaliert auf Meter). Das Produkt
 import sys, os, subprocess
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HIER)
 name, breite, samples, ziel = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), os.path.abspath(sys.argv[4]); UI = os.path.abspath(sys.argv[5]) if len(sys.argv) > 5 else '.'
-NAMEN = 'pi5 green minipc sd ssd kamera zigbee zwave thread bt shelly ipadset ipadneu e27 e14 gu10 gu53 plug aktor zaehler wallbox motion door temp water smoke luft storen schloss klingel garage taster dimmer trv fbh laut lsamp akkuaa cr2450 cr2032'.split()
+NAMEN = 'pi5 green minipc sd ssd kamera zigbee zwave thread bt shelly ipadset ipadneu e27 e14 gu10 gu53 plug aktor zaehler wallbox wbgemini wbpro ladekabel motion door temp water smoke luft storen schloss klingel garage taster dimmer trv fbh laut lsamp akkuaa cr2450 cr2032'.split()
 if name == 'alle':
     for n in NAMEN:
         if not os.path.exists(f'{ziel}/{n}.png'): subprocess.run([sys.executable, __file__, n, *sys.argv[2:]], check=True, stdout=subprocess.DEVNULL)
@@ -232,6 +232,29 @@ def wallbox():
     wand(3.2, putz('Fassade', (.22, .225, .235), korn=120, st=.6)); e = anwand((-.03, .05)); platte(200, 300, 34, 0, 84, ANTH, e, 12); platte(176, 276, 26, 83.5, 86, KLAVIER, e, 1); dreh([(33, 86), (33, 86.6), (36.5, 86.6), (36.5, 86)], GRUEN, e, y=46); m = WLED; prisma([(4, 20), (-13, -3), (-2, -3), (-5, -20), (13, 4), (2, 4)], 86, 86.4, m, e, y=46)
     g = halter((0, -95, 84), (62, 0, 0), e); zyl(29, 27, 0, 46, SCHWARZ, g, 3); zyl(21, 21, 40, 96, SCHWARZ, g, 5); kabel([(0, -138, 160), (10, -250, 150), (120, -330, 60), (190, -180, 30), (160, 60, 20), (80, 190, 14), (-70, 190, 12), (-150, 40, 12), (-130, -220, 14), (-60, -700, 14)], 7.5, KABS, e)
     blick((.45, -1.55, .05), (0, -.03, .0), 72, 11, (-.03, -.09, .05))
+def typ2(e, buchse=True):
+    """Typ-2-Gesicht mit sieben Kontakten, schaut nach +z. buchse: Löcher an der Wallbox, sonst Stecker."""
+    def d_(r, c): return [(r*math.cos(math.radians(a)), min(r*math.sin(math.radians(a)), c)) for a in range(0, 360, 3)]
+    if buchse: prisma(d_(37, 29), 0, 5, ANTH, e, 1.5); prisma(d_(31, 23), 5, 5.3, TIEF, e)
+    prisma(d_(27, 19), 0 if not buchse else 4, 7 if buchse else 30, SCHWARZ, e, .8); z = 7 if buchse else 30
+    for x, y, r in ((-7.5, 11, 3.2), (7.5, 11, 3.2), (-15, 0, 4.2), (0, 0, 4.2), (15, 0, 4.2), (-8, -13, 4.2), (8, -13, 4.2)): zyl(r, r, z, z+.12, TIEF, e, x=x, y=y, K=32); dreh([(r+.9, z), (r+.9, z+.5), (r, z+.5), (r, z)], GRAU, e, x=x, y=y, K=32)
+def wbgemini():   # Wallbox mit Buchse, ohne Ladekabel
+    wand(2.6, putz('Fassade', (.22, .225, .235), korn=120, st=.6)); e = anwand((0, .01)); platte(155, 255, 40, 0, 78, WEISS, e, 14); platte(131, 231, 30, 77.5, 79.5, MATT, e, 1)
+    dreh([(44, 79), (44, 80.4), (47.5, 80.4), (47.5, 79)], GRUEN, e, y=-38); typ2(halter((0, -38, 79), (0, 0, 0), e)); platte(26, 26, 13, 79, 81, HGRAU, e, .8, y=66)
+    kabel([(0, -122, 30), (0, -190, 24), (4, -330, 14), (0, -700, 12)], 7, KABS, e); zyl(13, 11, 0, 20, SCHWARZ, halter((0, -124, 32), (90, 0, 0), e), 2)
+    blick((.36, -1.25, .10), (0, -.03, .0), 72, 11, (0, -.08, 0))
+def wbpro():   # Wallbox mit fest angeschlossenem Kabel, Stecker in der Halterung
+    wand(2.8, putz('Fassade', (.22, .225, .235), korn=120, st=.6)); e = anwand((-.07, .02)); platte(185, 285, 30, 0, 92, ANTH, e, 12); platte(163, 263, 22, 91.5, 94, KLAVIER, e, 1); platte(96, 5, 2.5, 94, 94.6, GRUEN, e, y=60); platte(26, 26, 13, 94, 94.8, GRAU, e, .3, y=-40)
+    h = halter((215, 40, 0), (0, 0, 0), e); platte(84, 96, 24, 0, 34, ANTH, h, 7); g = halter((0, -6, 34), (62, 0, 0), h); zyl(31, 29, -14, 34, SCHWARZ, g, 3); zyl(22, 20, 30, 120, SCHWARZ, g, 6)
+    zyl(13, 11, 0, 22, SCHWARZ, halter((0, -140, 40), (90, 0, 0), e), 2); kabel([(0, -155, 40), (10, -235, 34), (120, -285, 24), (290, -200, 16), (322, 10, 14), (262, 150, 14), (168, 118, 16), (128, -40, 16), (160, -215, 30), (208, -160, 112), (215, -76, 91), (215, -50, 78)], 7.5, KABS, e)
+    blick((.42, -1.55, .07), (.035, -.03, -.005), 72, 11, (0, -.09, 0))
+def ladekabel():   # aufgerolltes Typ-2-Kabel auf dem Tisch
+    tisch(3.0); e = halter((0, .05, 0), (0, 0, -12)); p = []
+    for i in range(61): a = math.radians(i*30); r = 165+9*math.sin(i*.9); p.append((r*math.cos(a), r*.8*math.sin(a), 9+15.5*(i/12)*.9))
+    kabel([(-150, -300, 30), (20, -262, 12), (140, -190, 9)]+p+[(200, -90, 84), (300, -150, 40), (262, -262, 34)], 7.6, KABS, e)
+    for x, y, r_ in ((-150, -300, 82), (262, -262, 205)):
+        g = halter((x, y, 34), (90, 0, r_-180), e); zyl(13, 20, -38, 0, SCHWARZ, g, 2); platte(46, 50, 20, -2, 78, ANTH, g, 7); platte(62, 60, 24, 74, 92, SCHWARZ, g, 4); typ2(halter((0, 0, 92), (0, 0, 0), g), False)
+    blick((.10, -1.55, .78), (.01, -.09, .03), 70, 10, (0, -.2, .05))
 def motion():
     tisch(.8); e = halter((-.01, 0, .0), (0, 0, 22)); f = halter((0, 0, 29), (90, 0, 0), e); platte(56, 56, 13, -14, 14, WEISS, f, 5); dreh([(.1, 20.4), (6, 19.6), (11, 17.2), (14, 13.6)], kunst('Fresnel', (.66, .66, .64), rau=.3, korn=.9, st=.9, sss=.4), f, y=3); dreh([(14, 13.9), (15.2, 14.5), (16, 13.9)], HGRAU, f, y=3); zyl(1, 1, 13.9, 14.1, leucht('Rot', (1, .06, .03), 3), f, y=-19); dreh([(2, 13.9), (2, 14.1), (2.8, 14.1), (2.8, 13.9)], GRAU, f, x=0, y=20)
     blick((.03, -.31, .11), (-.006, 0, .025), 72, 7, (-.005, -.018, .03))
