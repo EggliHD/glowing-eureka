@@ -285,7 +285,7 @@ const f=document.getElementById('f'),txt=document.getElementById('txt'),msg=docu
 const v=id=>document.getElementById(id).value.trim();
 function build(){
  const w=[...f.querySelectorAll('input[type=checkbox]:checked')].map(x=>'- '+x.value);
- let t='Grüezi Sceneo-Team\n\nWir interessieren uns für ein Smart Home mit Home Assistant.\n';
+ let t='Grüezi Eggli Sceneo\n\nWir interessieren uns für ein Smart Home mit Home Assistant.\n';
  t+=w.length?'\nUnsere Wünsche:\n'+w.join('\n')+'\n':'\nUnsere Wünsche: (bitte oben ankreuzen)\n';
  if(window.sceneoKonfigText)t+='\nUnsere Zusammenstellung:\n'+window.sceneoKonfigText+'\n';
  if(v('bem'))t+='\nDetails:\n'+v('bem')+'\n';
