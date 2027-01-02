@@ -38,8 +38,8 @@ const ORT = 'CHF 250 bis 800', ORT_AB = 250;   // Einrichtung vor Ort: genauer P
 const GROUPS = [
   { id: 'zentrale', title: 'Zentrale', text: 'Die Zentrale ist ein kleiner Computer, der bei Ihnen zu Hause steht. Darauf läuft Home Assistant und steuert alle Geräte – auch wenn das Internet einmal ausfällt.', one: true, opts: [
     { id: 'pi5', n: 'Raspberry Pi 5', d: 'Kleiner, sparsamer Computer, etwa so gross wie eine Zigarettenschachtel. Sie erhalten ihn als fertiges Gerät: Gehäuse aus unserem 3D-Drucker, Lüfter, Netzteil und der Zusammenbau sind im Preis inbegriffen, den gewählten Speicher bauen wir ein. Den Arbeitsspeicher (4 oder 8 GB) wählen Sie in einem späteren Schritt.', p: 260, ab: true },
-    { id: 'green', n: 'Home Assistant Green', d: 'Fertiges Gerät vom Hersteller von Home Assistant: einstecken und loslegen. 4 GB Arbeitsspeicher und 32 GB Speicher sind fest eingebaut und lassen sich nicht erweitern.', p: 240 },
-    { id: 'minipc', n: 'Mini-PC', d: 'Kleiner, vollwertiger Computer mit 8 GB Arbeitsspeicher und eingebauter SSD. Die richtige Wahl für mehrere Kameras mit Aufzeichnung oder sehr viele Geräte.', p: 400 } ] },
+    { id: 'green', n: 'Home Assistant Green', d: 'Fertiges Gerät vom Hersteller von Home Assistant: einstecken und loslegen. 4 GB Arbeitsspeicher und 32 GB Speicher sind fest eingebaut und lassen sich nicht erweitern.', p: 250 },
+    { id: 'minipc', n: 'Mini-PC', d: 'Kleiner, vollwertiger Computer mit 8 GB Arbeitsspeicher und eingebauter SSD. Die richtige Wahl für mehrere Kameras mit Aufzeichnung oder sehr viele Geräte.', p: 450 } ] },
   { id: 'kam', title: 'Kameras', text: 'Möchten Sie Kameras einbinden? Wir liefern Kameras von Reolink für draussen, mit scharfem Bild bei Tag und Nacht. Die Bilder erscheinen auf Ihrem Dashboard.', one: true, cam: 130, opts: [
     { id: 'nein', art: 'nocam', n: 'Keine Kameras', d: 'Lässt sich später jederzeit nachrüsten.', p: 0 },
     { id: 'live', n: 'Nur Livebild', d: 'Sie sehen jederzeit, was die Kameras gerade zeigen. Gespeichert wird nichts.', p: 0 },
@@ -54,11 +54,11 @@ const GROUPS = [
     { id: 'sd64', n: 'SD-Karte 64 GB', d: 'Speicherkarte wie in einer Fotokamera. Günstig, nutzt sich im Dauerbetrieb aber schneller ab.', p: 15, ok: s => isPi(s) && !rec(s) },
     { id: 'p256', n: 'SSD 256 GB', d: 'Festplatte ohne bewegliche Teile: schneller und deutlich langlebiger als eine SD-Karte. Unsere Empfehlung.', p: 90, ok: s => isPi(s) && !rec(s) },
     { id: 'p500', n: 'SSD 500 GB', d: 'Platz für die Videos von ein bis zwei Kameras über etwa eine Woche.', p: 120, ok: s => isPi(s) && rec(s) },
-    { id: 'p1000', n: 'SSD 1 TB', d: 'Doppelt so viel Platz: für mehr Kameras oder längere Aufbewahrung der Videos.', p: 160, ok: s => isPi(s) && rec(s) },
+    { id: 'p1000', n: 'SSD 1 TB', d: 'Doppelt so viel Platz: für mehr Kameras oder längere Aufbewahrung der Videos.', p: 180, ok: s => isPi(s) && rec(s) },
     { id: 'm256', n: 'SSD 256 GB', d: 'Festplatte ohne bewegliche Teile, eingebaut und im Preis des Mini-PC enthalten.', p: 0, ok: s => isMini(s) && !rec(s) },
     { id: 'm500', n: 'SSD 500 GB', d: 'Platz für die Videos von wenigen Kameras über etwa eine Woche.', p: 40, ok: s => isMini(s) && rec(s) },
     { id: 'm1000', n: 'SSD 1 TB', d: 'Für mehrere Kameras oder längere Aufbewahrung der Videos.', p: 90, ok: s => isMini(s) && rec(s) },
-    { id: 'm2000', n: 'SSD 2 TB', d: 'Für viele Kameras oder mehrere Wochen Aufbewahrung.', p: 170, ok: s => isMini(s) && rec(s) } ],
+    { id: 'm2000', n: 'SSD 2 TB', d: 'Für viele Kameras oder mehrere Wochen Aufbewahrung.', p: 240, ok: s => isMini(s) && rec(s) } ],
     note: s => isGreen(s) ? 'Der Home Assistant Green hat 32 GB fest eingebaut. Eine SSD lässt sich darin nicht einbauen.' : rec(s) ? 'Für die Videoaufzeichnung zeigen wir nur Speicher, der gross genug ist.' : '' },
   { id: 'funk', title: 'Funkmodule', text: 'Damit die Zentrale mit Ihren Geräten sprechen kann. Wir haben alle vier für Sie ausgewählt: So passt später fast jedes Gerät. Was Sie sicher nicht brauchen, können Sie abwählen.', opts: [
     { id: 'zigbee', n: 'Zigbee', d: 'Für Lampen, Taster und Sensoren.', p: 35 },
@@ -66,9 +66,9 @@ const GROUPS = [
     { id: 'thread', n: 'Thread und Matter', d: 'Für neue Geräte mit dem Matter-Logo.', p: 35 },
     { id: 'bt', n: 'Bluetooth', d: 'Für kleine Fühler, zum Beispiel bei Pflanzen.', p: 25 } ] },
   { id: 'wand', title: 'Bedienung an der Wand', text: 'Ein fester Bildschirm an der Wand zeigt Ihr Dashboard – für alle im Haushalt, ohne Handy. Sie können mehrere Geräte wählen, zum Beispiel eines pro Stockwerk.', qty: true, opts: [
-    { id: 'shelly', elektro: true, n: 'Shelly Wall Display X2i', d: 'Kleines Touch-Display, das fest in der Wand sitzt. Es kann anstelle eines Lichtschalters montiert werden und braucht einen festen Stromanschluss (230 V). Preis pro Gerät.', p: 180 },
+    { id: 'shelly', elektro: true, n: 'Shelly Wall Display X2i', d: 'Kleines Touch-Display, das fest in der Wand sitzt. Es kann anstelle eines Lichtschalters montiert werden und braucht einen festen Stromanschluss (230 V). Preis pro Gerät.', p: 190 },
     { id: 'ipadset', n: 'Ihr altes Tablet an die Wand', d: 'Sie haben noch ein iPad oder Android-Tablet, das Sie nicht mehr brauchen? Sie erhalten von uns Wandhalterung, Netzteil und Kabel. Das passt: iPad ab 2018 mit iPadOS 16.4 oder neuer, oder ein Android-Tablet ab Android 11 mit 4 GB Arbeitsspeicher und einem Prozessor wie Snapdragon 680, Helio G99 oder besser. Preis ohne Tablet.', p: 100 },
-    { id: 'ipadneu', n: 'iPad mit Wandhalterung', d: 'Wir liefern das iPad gleich mit: iPad, Wandhalterung, Netzteil und Kabel als Paket.', p: 430 } ],
+    { id: 'ipadneu', n: 'iPad mit Wandhalterung', d: 'Wir liefern das iPad gleich mit: iPad, Wandhalterung, Netzteil und Kabel als Paket.', p: 520 } ],
     note: s => [s.qty.ipadset ? 'Für ein 3D-Haus oder mehrere Kamerabilder auf dem Android-Tablet empfehlen wir mindestens 6 GB Arbeitsspeicher und einen neueren Prozessor wie Dimensity 7300. Ob Ihr Tablet passt, klären wir vorab.' : '', s.qty.shelly ? 'Den festen Stromanschluss erstellt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Preis nicht enthalten.' : ''].filter(Boolean).join(' ') },
   { id: 'geraete', title: 'Geräte', text: 'Womit Ihr Smart Home sieht, fühlt, schaltet und klingt. Wählen Sie, was Sie brauchen – wir bringen die Geräte mit, binden sie ein und benennen sie nach Ihren Räumen. Nachrüsten ist jederzeit möglich.', qty: true, max: 30, opts: [
     /* Bild, Beschreibung und Eckdaten jedes Geräts stehen in sceneo-produkte.js (gleiche id).
@@ -80,16 +80,16 @@ const GROUPS = [
        inkl = Einbinden und Einrichten sind im Preis inklusive (Vorgabe vom 1.1.2027); solche Geräte lösen den Hinweis zur Offerte bei erweiterten Paketen nicht aus. */
     { id: 'e27', cat: 'Licht', n: 'Birne E27, grosse Fassung', d: 'Für Decken-, Steh- und Tischlampen mit grossem Schraubgewinde. Von Philips Hue, dimmbar, mit Zigbee und ohne Hue Bridge.', ok: s => has('zigbee'), v: [
       { id: 'e27w', k: 'Warm bis kalt', n: 'Birne E27 (warm bis kalt)', p: 45 },
-      { id: 'e27c', k: 'Mit Farbe', n: 'Birne E27 (mit Farbe)', p: 65 } ] },
+      { id: 'e27c', k: 'Mit Farbe', n: 'Birne E27 (mit Farbe)', p: 70 } ] },
     { id: 'e14', cat: 'Licht', n: 'Birne E14, kleine Fassung', d: 'Kerzen- oder Tropfenform mit kleinem Schraubgewinde, zum Beispiel für Leuchter und Nachttischlampen. Von Philips Hue, dimmbar, mit Zigbee.', ok: s => has('zigbee'), v: [
       { id: 'e14w', k: 'Warm bis kalt', n: 'Birne E14 (warm bis kalt)', p: 45 },
-      { id: 'e14c', k: 'Mit Farbe', n: 'Birne E14 (mit Farbe)', p: 65 } ] },
+      { id: 'e14c', k: 'Mit Farbe', n: 'Birne E14 (mit Farbe)', p: 70 } ] },
     { id: 'gu10', cat: 'Licht', n: 'Spot GU10', d: 'Für Einbau- und Deckenspots mit zwei dicken Stiften (230 V). Von Philips Hue, dimmbar, mit Zigbee.', ok: s => has('zigbee'), v: [
       { id: 'gu10w', k: 'Warm bis kalt', n: 'Spot GU10 (warm bis kalt)', p: 45 },
-      { id: 'gu10c', k: 'Mit Farbe', n: 'Spot GU10 (mit Farbe)', p: 65 } ] },
+      { id: 'gu10c', k: 'Mit Farbe', n: 'Spot GU10 (mit Farbe)', p: 70 } ] },
     { id: 'gu53', cat: 'Licht', n: 'Spot GU5.3', d: 'Für Niedervolt-Spots mit zwei dünnen Stiften (12 V, auch MR16). Von Philips Hue, dimmbar, mit Zigbee. Ob Ihr Trafo passt, klären wir vorab.', ok: s => has('zigbee'), v: [
       { id: 'gu53w', k: 'Warm bis kalt', n: 'Spot GU5.3 (warm bis kalt)', p: 45 },
-      { id: 'gu53c', k: 'Mit Farbe', n: 'Spot GU5.3 (mit Farbe)', p: 65 } ] },
+      { id: 'gu53c', k: 'Mit Farbe', n: 'Spot GU5.3 (mit Farbe)', p: 70 } ] },
     { id: 'cob', cat: 'Licht', n: 'COB-LED-Streifen nach Mass', d: `Von BTF-Lighting: durchgehende Lichtlinie ohne sichtbare Punkte, für Möbel, Küche, Decke oder Treppe. Sie wählen die Länge in Metern. <b>Jeder Streifen braucht zusätzlich ein Netzteil und eine Steuerung: zusammen CHF ${COB_SET} pro Streifen bis 5 Meter.</b> Wir rechnen beides automatisch dazu. Weisse Streifen steuern wir über Zigbee, farbige über WLAN. Preis ohne Aluprofil.`, v: [
       { id: 'cobw', k: 'Warm bis kalt', n: 'COB-LED-Streifen (warm bis kalt)', p: 10, m: true, h: `plus Netzteil und Zigbee-Steuerung: CHF ${COB_SET}`, ok: s => has('zigbee'), why: 'braucht Zigbee aus dem Schritt «Funkmodule»' },
       { id: 'cobc', k: 'Mit Farbe', n: 'COB-LED-Streifen (mit Farbe)', p: 20, m: true, h: `plus Netzteil und WLAN-Steuerung: CHF ${COB_SET}` },
@@ -99,11 +99,11 @@ const GROUPS = [
     { id: 'zaehler', elektro: true, cat: 'Schalten und Strom messen', n: 'Strommesser für den Verteiler', d: 'Misst im Sicherungskasten den Verbrauch des ganzen Hauses und die Einspeisung der Solaranlage. Die Grundlage für die Energie-Übersicht. Einbau durch unseren Elektroinstallateur.', p: 150 },
     { id: 'wallbox', cat: 'Schalten und Strom messen', n: 'Wallbox-Steuerung', d: 'Bindet Ihre Ladestation fürs Elektroauto ein: Ladevorgang verfolgen, Laden starten und stoppen oder mit Solarstrom laden. Voraussetzung ist eine Wallbox mit Netzwerkanschluss oder WLAN; ob Ihr Modell passt, klären wir vorab. Preis ohne Wallbox.', p: 150 },
     { id: 'motion', cat: 'Sensoren', n: 'Bewegungsmelder', d: 'Schaltet das Licht ein, wenn jemand den Raum betritt, und wieder aus, wenn niemand mehr da ist. Mit Batterie, ohne Kabel.', p: 40, ok: s => has('zigbee') },
-    { id: 'door', cat: 'Sensoren', n: 'Tür- und Fensterkontakt', d: 'Meldet offene Fenster und Türen – zum Beispiel, wenn Sie das Haus verlassen oder die Heizung läuft.', p: 25, ok: s => has('zigbee') },
+    { id: 'door', cat: 'Sensoren', n: 'Tür- und Fensterkontakt', d: 'Meldet offene Fenster und Türen – zum Beispiel, wenn Sie das Haus verlassen oder die Heizung läuft.', p: 30, ok: s => has('zigbee') },
     { id: 'temp', cat: 'Sensoren', n: 'Temperatur- und Feuchtesensor', d: 'Zeigt das Raumklima und warnt vor zu hoher Luftfeuchtigkeit, etwa im Bad oder Keller.', p: 40, ok: s => has('zigbee') },
     { id: 'water', cat: 'Sensoren', n: 'Wassermelder', d: 'Liegt am Boden bei Waschmaschine, Wassererwärmer oder im Keller und schlägt sofort Alarm aufs Handy, wenn Wasser austritt.', p: 40, ok: s => has('zigbee') },
     { id: 'smoke', cat: 'Sensoren', n: 'Rauchmelder', d: 'Alarmiert im Raum und zusätzlich auf dem Handy – auch wenn niemand zu Hause ist.', p: 45, ok: s => has('zigbee') },
-    { id: 'luft', cat: 'Sensoren', n: 'Luftqualitätssensor (CO₂)', d: 'Misst den CO₂-Gehalt der Raumluft und erinnert Sie ans Lüften, zum Beispiel im Schlafzimmer oder Homeoffice. Mit Netzteil für die Steckdose.', p: 50, ok: s => has('thread') },
+    { id: 'luft', cat: 'Sensoren', n: 'Luftqualitätssensor (CO₂)', d: 'Misst den CO₂-Gehalt der Raumluft und erinnert Sie ans Lüften, zum Beispiel im Schlafzimmer oder Homeoffice. Mit Netzteil für die Steckdose.', p: 60, ok: s => has('thread') },
     { id: 'storen', cat: 'Storen, Türen und Tore', elektro: true, n: 'Storen- und Rollladensteuerung', d: 'Kleines Modul hinter der bestehenden Storentaste. Storen fahren nach Uhrzeit, Sonne oder per Handy, die Taste funktioniert weiterhin. Für Storen und Rollläden mit Elektromotor, ein Modul pro Motor. Einbau durch unseren Elektroinstallateur.', p: 75 },
     { id: 'schloss', cat: 'Storen, Türen und Tore', n: 'Smartes Türschloss', d: 'Von Nuki oder Yale. Wird innen auf den Schliesszylinder montiert und öffnet per Handy; der Schlüssel funktioniert weiterhin. Mit Akku, ohne Kabel. Ob Ihre Tür passt, klären wir vorab.', p: 380 },
     { id: 'klingel', cat: 'Storen, Türen und Tore', elektro: true, n: 'Video-Türklingel', d: 'Zeigt auf dem Handy und dem Dashboard, wer vor der Tür steht, und Sie können direkt antworten. Von Reolink, mit Gong für drinnen. Anschluss am Netzwerkkabel oder am bestehenden Klingelkabel durch unseren Elektroinstallateur.', p: 180 },
@@ -117,9 +117,9 @@ const GROUPS = [
     { id: 'trv', cat: 'Heizung', n: 'Heizkörperthermostat', d: 'Ersetzt den Drehknopf am Heizkörper. Heizt nach Zeitplan und dreht automatisch zurück, wenn ein Fenster offen ist.', p: 60, ok: s => has('zigbee') },
     { id: 'fbh', elektro: true, cat: 'Heizung', n: 'Thermostat für Fussbodenheizung', d: 'Von Aqara. Ersetzt den Raumthermostat an der Wand und heizt nach Zeitplan, ein Thermostat pro Raum. Für Fussbodenheizungen mit Wasser und 230-V-Stellantrieben am Verteiler oder für elektrische Bodenheizungen. Ob Ihre Heizung passt, klären wir vorab. Einbau durch unseren Elektroinstallateur.', p: 80, ok: s => has('thread') },
     { id: 'laut', inkl: true, cat: 'Musik', n: 'Lautsprecher', d: 'Von Sonos, über WLAN: Spotify, Apple Music und Internetradio in jedem Raum. Sie bedienen die Musik am Handy und auf Wunsch am Dashboard: lauter, leiser, Pause, Lieblingssender. Mehrere Lautsprecher spielen zusammen oder jeder für sich. Spotify und Apple Music laufen über Ihr eigenes Konto, Radio ist gratis. <b>Einbinden und Einrichten in Ihrem Smart Home sind im Preis inklusive.</b>', v: [
-      { id: 'ls100', k: 'Kompakt: Sonos Era 100', n: 'Lautsprecher Sonos Era 100', p: 210 },
-      { id: 'ls300', k: 'Gross: Sonos Era 300', n: 'Lautsprecher Sonos Era 300', p: 390 } ] },
-    { id: 'lsamp', inkl: true, cat: 'Musik', n: 'Verstärker für Boxen (Sonos Amp)', d: 'Der Sonos Amp macht gewöhnliche Boxen smart. Daran schliessen Sie passive Boxen (ohne eigenen Stromanschluss) oder Einbau-Lautsprecher mit Lautsprecherkabel an. Danach spielen sie dasselbe wie die Sonos-Lautsprecher, auch zusammen mit ihnen. Boxen und Kabel sind im Preis nicht dabei: Sie nutzen Ihre eigenen, oder wir bestimmen die passenden bei Ihnen vor Ort. <b>Einbinden und Einrichten in Ihrem Smart Home sind im Preis inklusive.</b>', p: 750 } ],
+      { id: 'ls100', k: 'Kompakt: Sonos Era 100', n: 'Lautsprecher Sonos Era 100', p: 220 },
+      { id: 'ls300', k: 'Gross: Sonos Era 300', n: 'Lautsprecher Sonos Era 300', p: 430 } ] },
+    { id: 'lsamp', inkl: true, cat: 'Musik', n: 'Verstärker für Boxen (Sonos Amp)', d: 'Der Sonos Amp macht gewöhnliche Boxen smart. Daran schliessen Sie passive Boxen (ohne eigenen Stromanschluss) oder Einbau-Lautsprecher mit Lautsprecherkabel an. Danach spielen sie dasselbe wie die Sonos-Lautsprecher, auch zusammen mit ihnen. Boxen und Kabel sind im Preis nicht dabei: Sie nutzen Ihre eigenen, oder wir bestimmen die passenden bei Ihnen vor Ort. <b>Einbinden und Einrichten in Ihrem Smart Home sind im Preis inklusive.</b>', p: 870 } ],
     note: s => [has('zigbee') ? '' : 'Lampen, Sensoren, Funktaster und Thermostate erscheinen hier, sobald Sie im Schritt «Funkmodule» Zigbee wählen. Auch die weissen LED-Streifen brauchen Zigbee.', has('thread') ? '' : 'Der Luftqualitätssensor und der Thermostat für Fussbodenheizung erscheinen, sobald Sie im Schritt «Funkmodule» «Thread und Matter» wählen.', needsElektro('geraete') ? 'Den Einbau übernimmt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Preis nicht enthalten.' : ''].filter(Boolean).join(' ') },
   { id: 'extras', title: 'Extras', text: 'Was Ihr Smart Home zusätzlich können soll. Automatische Backups sind bei jedem Smart Home inklusive: Die Zentrale sichert sich jede Nacht selbst an einen zweiten Ort.', opts: [
     { id: 'sprache', art: 'mic', n: 'Sprachsteuerung ohne Cloud', d: 'Befehle per Stimme. Ihre Sprache wird bei Ihnen zu Hause verarbeitet und nicht an einen Internetdienst geschickt.', p: 80, ok: s => !isGreen(s), why: 'Sprachsteuerung ohne Cloud: dafür ist der Home Assistant Green zu langsam.' },
@@ -171,16 +171,16 @@ const visible = g => ({ zentrale: true, kam: !!state.zentrale, ram: isPi(state) 
 const WAND_STROM = '<small>Nicht im Paketpreis: der feste Stromanschluss (230 V). Ihn erstellt unser eigener Elektroinstallateur, abgerechnet nach Aufwand.</small>';
 const PAKET_IMMER = ['Einrichtung vor Ort, Einführung und automatische Backups', 'Weitere Geräte können Sie jederzeit hinzufügen'];
 const PAKETE = [
-  { id: 'start', k: 'Für einen Raum', h: 'Start', preis: 649, bild: 'licht', p: 'Klein anfangen: Das Licht geht an, wenn jemand kommt, und lässt sich mit Schalter oder Handy dimmen.',
+  { id: 'start', k: 'Für einen Raum', h: 'Start', preis: 699, bild: 'licht', p: 'Klein anfangen: Das Licht geht an, wenn jemand kommt, und lässt sich mit Schalter oder Handy dimmen.',
     l: ['[Zentrale mit Home Assistant|pi5]', '{birnen}', '1 [Bewegungsmelder|motion]', '{schalter}', '1 Dashboard fürs Handy'],
     auswahl: { speicher: 'sd64', picks: ['zigbee'], qty: { e27w: 3, motion: 1, dimmer: 1, dash: 1 } } },
-  { id: 'wohnung', k: 'Unser Tipp', h: 'Wohnung', preis: 1219, bild: 'sensoren', tipp: true, p: 'Licht, Fenster und Raumklima in der ganzen Wohnung: bedient am Wandpanel und von unterwegs am Handy.',
+  { id: 'wohnung', k: 'Unser Tipp', h: 'Wohnung', preis: 1299, bild: 'sensoren', tipp: true, p: 'Licht, Fenster und Raumklima in der ganzen Wohnung: bedient am Wandpanel und von unterwegs am Handy.',
     l: ['[Zentrale mit Home Assistant|pi5] und [SSD|p256]', '1 Wandpanel [Shelly Wall Display X2i|shelly]' + WAND_STROM, '{birnen}', '2 [Bewegungsmelder|motion] und 3 [Fensterkontakte|door]', '1 [Temperatursensor|temp]', '{schalter}', '1 Dashboard für Wandpanel und Handy, Zugriff von unterwegs'],
     auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { shelly: 1, e27w: 4, motion: 2, door: 3, temp: 1, taster4: 1, dimmer: 1, dash: 1 } } },
-  { id: 'haus', k: 'Mit zwei Wandpanels', h: 'Haus', preis: 1819, bild: 'wandpanel', p: 'Mehr Räume, mehr Sensoren und zwei Wandpanels, die alle im Haushalt bedienen können: zum Beispiel eines pro Stockwerk.',
+  { id: 'haus', k: 'Mit zwei Wandpanels', h: 'Haus', preis: 1899, bild: 'wandpanel', p: 'Mehr Räume, mehr Sensoren und zwei Wandpanels, die alle im Haushalt bedienen können: zum Beispiel eines pro Stockwerk.',
     l: ['[Zentrale mit Home Assistant|pi5] und [SSD|p256]', '2 Wandpanels [Shelly Wall Display X2i|shelly]' + WAND_STROM, '{birnen}', '3 [Bewegungsmelder|motion] und 6 [Fensterkontakte|door]', '2 [Temperatursensoren|temp]', '{schalter}', '2 [Zwischenstecker|plug]', '2 verschiedene Dashboards, eines pro Wandpanel, und Zugriff von unterwegs'],
     auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { shelly: 2, e27w: 6, motion: 3, door: 6, temp: 2, taster4: 2, plug: 2, dash: 2 } } },
-  { id: 'ultra', k: 'Alles drin', h: 'Ultra', preis: 4209, bild: 'ultra', breit: true, p: 'Sicherheit, Licht, Heizung und Energie in einem Paket: mit Kameras, Türschloss, Video-Türklingel und Ihrem Haus als 3D-Modell auf dem iPad an der Wand.',
+  { id: 'ultra', k: 'Alles drin', h: 'Ultra', preis: 4399, bild: 'ultra', breit: true, p: 'Sicherheit, Licht, Heizung und Energie in einem Paket: mit Kameras, Türschloss, Video-Türklingel und Ihrem Haus als 3D-Modell auf dem iPad an der Wand.',
     l: ['[Zentrale mit Home Assistant|pi5], 8 GB Arbeitsspeicher und [SSD mit 500 GB|p500]', '2 [Kameras von Reolink|live] für draussen, mit Aufzeichnung', 'Smartes [Türschloss|schloss] und [Video-Türklingel|klingel]<small>Ob Ihre Tür passt, klären wir vorab.</small>', '[iPad mit Wandhalterung|ipadneu] und 2 Wandpanels [Shelly Wall Display X2i|shelly]', 'Ihr Haus als 3D-Modell nach Plan und 3 Dashboards, eines pro Bildschirm', '{birnen}', '5 [Bewegungsmelder|motion] und 6 [Fensterkontakte|door]', '3 [Temperatursensoren|temp] und 2 [Zwischenstecker|plug]', '{schalter}', 'Ihre Heizung und Ihre Solaranlage eingebunden, mit Energie-Übersicht<small>Voraussetzung sind Anlagen mit Schnittstelle. Ob Ihre passen, klären wir vorab.</small>', 'Zugriff von unterwegs und Funk für Zigbee, Thread und Matter'],
     ohne: 'Nicht im Paketpreis: Elektroarbeiten wie der feste Stromanschluss der Wandpanels (230 V), der Anschluss der Video-Türklingel und die Netzwerkkabel zu den Kameras. Sie übernimmt unser eigener Elektroinstallateur, abgerechnet nach Aufwand.',
     auswahl: { kam: 'rec', cams: 2, ram: 'r8', speicher: 'p500', picks: ['zigbee', 'thread', 'fern', 'energie', 'heizung', 'plan3d'], qty: { ipadneu: 1, shelly: 2, e27w: 10, motion: 5, door: 6, temp: 3, plug: 2, taster4: 4, schloss: 1, klingel: 1, dash: 3 } } },
