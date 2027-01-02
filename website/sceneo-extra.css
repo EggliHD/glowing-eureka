@@ -176,3 +176,24 @@
 .eek text{font-family:Calibri,Carlito,Arial,sans-serif;font-weight:700;text-anchor:middle;fill:#000}
 .eek .kl{fill:#fff;stroke:#000;stroke-width:2.5px;paint-order:stroke;stroke-linejoin:round}
 .eek:focus-visible{outline:2px solid var(--verweis);outline-offset:2px}
+
+/* «Beispielhaus ausprobieren» auf der Karte «3D-Modell Ihres Hauses»: Das 3D-Haus zieht in ein Fenster über der Seite (probe in sceneo-extra.js).
+   Am Handy füllt es den Bildschirm. Dahinter liegt bewusst keine Unschärfe: Sie kostet Bilder, solange das Modell läuft. */
+.ez-probe{margin-top:18px}
+.ez-karte>img[data-probe]{cursor:pointer}
+html.probe-offen{overflow:hidden}
+.probe{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#0b0e14;color:#fff}
+.probe[open]{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+.probe::backdrop{background:rgb(8 10 15/.82)}
+.probe-kopf{grid-area:1/1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:2px 6px 2px 18px}
+.probe-kopf b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 16px Inter,system-ui,sans-serif}
+.probe-zu{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:rgb(255 255 255/.12);color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.probe-zu:focus-visible{outline:3px solid #8ab8ff;outline-offset:2px}
+.probe .h3d{grid-area:2/1;margin:0;height:auto;min-height:0;max-height:none;border-radius:0}
+.probe-stand{grid-area:2/1;place-self:center;z-index:5;margin:0;padding:10px 18px;border-radius:99px;background:rgb(11 14 20/.82);font:600 15px Inter,system-ui,sans-serif;text-align:center;pointer-events:none}
+.probe-stand:empty{display:none}
+@media(max-width:419px){.probe-kopf b span{display:none}}
+@media(max-width:340px){.ez-probe{padding-inline:14px;white-space:nowrap}}
+@media(min-width:900px){.probe{width:min(1480px,100vw - 32px);height:min(952px,100vh - 32px);height:min(952px,100dvh - 32px);margin:auto;border-radius:30px}.probe-kopf{min-height:52px;padding:4px 8px 4px 24px}}
+@keyframes probe-ein{from{opacity:0}}
+@media(prefers-reduced-motion:no-preference){.probe[open]{animation:probe-ein .2s both}}

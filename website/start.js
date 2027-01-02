@@ -183,6 +183,7 @@ let hausLaedt = null, energieWunsch = false;
 const ladeHaus = () => hausLaedt ||= import('./haus3d.js').then(m => m.start(h3)).catch(e => console.warn('Haus 3D:', e));
 const zeigeEnergie = () => { if (energieWunsch && h3.steuer) { energieWunsch = false; h3.steuer.mittag(); } };
 if (h3) {
+  h3.lade = ladeHaus;   // für «Beispielhaus ausprobieren» unter «Einzeln» (sceneo-extra.js): lädt das Haus, bevor es in die Nähe kommt
   new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); ladeHaus().then(zeigeEnergie); } }, { rootMargin: '900px' }).observe(h3);
   for (const a of $$('[data-energie]')) a.addEventListener('click', () => { energieWunsch = true; ladeHaus().then(zeigeEnergie); });
 }
