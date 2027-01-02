@@ -88,6 +88,7 @@
 .kv>span:first-child{flex:1 1 90px;font-size:15px;line-height:1.35}
 .kv i{display:block;margin-top:2px}
 .kv .kq{margin-top:0}
+.kv>em{flex:1 1 100%;font-style:normal;font-size:14px;line-height:1.35}
 .kcat{grid-column:1/-1;margin:18px 0 0;font:700 20px "Inter Tight",Inter,sans-serif}
 .kcat:first-child{margin-top:0}
 .kopt:active{transform:scale(.985)}
@@ -123,7 +124,7 @@
 .pf-t>p{margin:14px 0 0}
 .pf-p{list-style:none;margin:12px 0 0;padding:0}
 .pf-p li{display:flex;justify-content:space-between;gap:14px;padding:3px 0}
-.pf-p b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pf-p b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pf-p li:only-child b{font-size:20px}
 .pf dl{margin:20px 0 0;border-top:1px solid var(--line)}
 .pf dl div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
@@ -140,6 +141,12 @@
 .kfig[data-info]{cursor:pointer}
 .ktext:hover b{text-decoration:underline;text-underline-offset:3px}
 .ez-t .ktext b{color:var(--verweis)}
+/* Fetter Satz in der Beschreibung: gehört zum Text und ist kein Verweis */
+.ez-t .ktext small b,.ktext:hover small b{display:inline;color:var(--ink);text-decoration:none}
+/* Hinweis direkt bei einer Ausführung, zum Beispiel Netzteil und Steuerung beim LED-Streifen */
+.ez-mehr>div.mith{flex-wrap:wrap;row-gap:2px}
+.ez-mehr>div.mith>.ez-t{flex:1 1 0;min-width:0}
+.ez-h{flex:1 1 100%;font-size:14px;line-height:1.35}
 .pk-name{padding:8px 0;color:var(--verweis);font-weight:600;text-decoration:none}
 .pk-name:hover{text-decoration:underline;text-underline-offset:3px}
 /* Wahl der Fassungen und Schalter auf der Paketkarte */

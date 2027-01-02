@@ -33,12 +33,13 @@ const ART = {
 const aboEl = document.querySelector('[data-abo]'), ABO = aboEl ? +aboEl.dataset.abo : 0;
 /* Mindestvertragsdauer des Abos in Monaten: ebenfalls von dort (data-abo-monate). */
 const ABO_MONATE = aboEl ? +aboEl.dataset.aboMonate || 0 : 0, ABO_DAUER = ABO_MONATE ? `Mindestvertragsdauer ${ABO_MONATE} Monate` : '';
+const COB_SET = 80;   // LED-Streifen: Netzteil und Steuerung zusammen, pro Streifen bis 5 Meter (Dominic, 2.1.2027)
 const ORT = 'CHF 250 bis 800', ORT_AB = 250;   // Einrichtung vor Ort: genauer Preis in der Offerte. ORT_AB = tiefster Betrag, Grundlage für «Einzeln im Konfigurator ab»
 const GROUPS = [
   { id: 'zentrale', title: 'Zentrale', text: 'Die Zentrale ist ein kleiner Computer, der bei Ihnen zu Hause steht. Darauf läuft Home Assistant und steuert alle Geräte – auch wenn das Internet einmal ausfällt.', one: true, opts: [
     { id: 'pi5', n: 'Raspberry Pi 5', d: 'Kleiner, sparsamer Computer, etwa so gross wie eine Zigarettenschachtel. Sie erhalten ihn als fertiges Gerät: Gehäuse aus unserem 3D-Drucker, Lüfter, Netzteil und der Zusammenbau sind im Preis inbegriffen, den gewählten Speicher bauen wir ein. Den Arbeitsspeicher (4 oder 8 GB) wählen Sie in einem späteren Schritt.', p: 260, ab: true },
-    { id: 'green', n: 'Home Assistant Green', d: 'Fertiges Gerät vom Hersteller von Home Assistant: einstecken und loslegen. 4 GB Arbeitsspeicher und 32 GB Speicher sind fest eingebaut und lassen sich nicht erweitern.', p: 240 },
-    { id: 'minipc', n: 'Mini-PC', d: 'Kleiner, vollwertiger Computer mit 8 GB Arbeitsspeicher und eingebauter SSD. Die richtige Wahl für mehrere Kameras mit Aufzeichnung oder sehr viele Geräte.', p: 400 } ] },
+    { id: 'green', n: 'Home Assistant Green', d: 'Fertiges Gerät vom Hersteller von Home Assistant: einstecken und loslegen. 4 GB Arbeitsspeicher und 32 GB Speicher sind fest eingebaut und lassen sich nicht erweitern.', p: 250 },
+    { id: 'minipc', n: 'Mini-PC', d: 'Kleiner, vollwertiger Computer mit 8 GB Arbeitsspeicher und eingebauter SSD. Die richtige Wahl für mehrere Kameras mit Aufzeichnung oder sehr viele Geräte.', p: 450 } ] },
   { id: 'kam', title: 'Kameras', text: 'Möchten Sie Kameras einbinden? Wir liefern Kameras von Reolink für draussen, mit scharfem Bild bei Tag und Nacht. Die Bilder erscheinen auf Ihrem Dashboard.', one: true, cam: 130, opts: [
     { id: 'nein', art: 'nocam', n: 'Keine Kameras', d: 'Lässt sich später jederzeit nachrüsten.', p: 0 },
     { id: 'live', n: 'Nur Livebild', d: 'Sie sehen jederzeit, was die Kameras gerade zeigen. Gespeichert wird nichts.', p: 0 },
@@ -53,11 +54,11 @@ const GROUPS = [
     { id: 'sd64', n: 'SD-Karte 64 GB', d: 'Speicherkarte wie in einer Fotokamera. Günstig, nutzt sich im Dauerbetrieb aber schneller ab.', p: 15, ok: s => isPi(s) && !rec(s) },
     { id: 'p256', n: 'SSD 256 GB', d: 'Festplatte ohne bewegliche Teile: schneller und deutlich langlebiger als eine SD-Karte. Unsere Empfehlung.', p: 90, ok: s => isPi(s) && !rec(s) },
     { id: 'p500', n: 'SSD 500 GB', d: 'Platz für die Videos von ein bis zwei Kameras über etwa eine Woche.', p: 120, ok: s => isPi(s) && rec(s) },
-    { id: 'p1000', n: 'SSD 1 TB', d: 'Doppelt so viel Platz: für mehr Kameras oder längere Aufbewahrung der Videos.', p: 160, ok: s => isPi(s) && rec(s) },
+    { id: 'p1000', n: 'SSD 1 TB', d: 'Doppelt so viel Platz: für mehr Kameras oder längere Aufbewahrung der Videos.', p: 180, ok: s => isPi(s) && rec(s) },
     { id: 'm256', n: 'SSD 256 GB', d: 'Festplatte ohne bewegliche Teile, eingebaut und im Preis des Mini-PC enthalten.', p: 0, ok: s => isMini(s) && !rec(s) },
     { id: 'm500', n: 'SSD 500 GB', d: 'Platz für die Videos von wenigen Kameras über etwa eine Woche.', p: 40, ok: s => isMini(s) && rec(s) },
     { id: 'm1000', n: 'SSD 1 TB', d: 'Für mehrere Kameras oder längere Aufbewahrung der Videos.', p: 90, ok: s => isMini(s) && rec(s) },
-    { id: 'm2000', n: 'SSD 2 TB', d: 'Für viele Kameras oder mehrere Wochen Aufbewahrung.', p: 170, ok: s => isMini(s) && rec(s) } ],
+    { id: 'm2000', n: 'SSD 2 TB', d: 'Für viele Kameras oder mehrere Wochen Aufbewahrung.', p: 240, ok: s => isMini(s) && rec(s) } ],
     note: s => isGreen(s) ? 'Der Home Assistant Green hat 32 GB fest eingebaut. Eine SSD lässt sich darin nicht einbauen.' : rec(s) ? 'Für die Videoaufzeichnung zeigen wir nur Speicher, der gross genug ist.' : '' },
   { id: 'funk', title: 'Funkmodule', text: 'Damit die Zentrale mit Ihren Geräten sprechen kann. Wir haben alle vier für Sie ausgewählt: So passt später fast jedes Gerät. Was Sie sicher nicht brauchen, können Sie abwählen.', opts: [
     { id: 'zigbee', n: 'Zigbee', d: 'Für Lampen, Taster und Sensoren.', p: 35 },
@@ -65,42 +66,44 @@ const GROUPS = [
     { id: 'thread', n: 'Thread und Matter', d: 'Für neue Geräte mit dem Matter-Logo.', p: 35 },
     { id: 'bt', n: 'Bluetooth', d: 'Für kleine Fühler, zum Beispiel bei Pflanzen.', p: 25 } ] },
   { id: 'wand', title: 'Bedienung an der Wand', text: 'Ein fester Bildschirm an der Wand zeigt Ihr Dashboard – für alle im Haushalt, ohne Handy. Sie können mehrere Geräte wählen, zum Beispiel eines pro Stockwerk.', qty: true, opts: [
-    { id: 'shelly', elektro: true, n: 'Shelly Wall Display X2i', d: 'Kleines Touch-Display, das fest in der Wand sitzt. Es kann anstelle eines Lichtschalters montiert werden und braucht einen festen Stromanschluss (230 V). Preis pro Gerät.', p: 180 },
+    { id: 'shelly', elektro: true, n: 'Shelly Wall Display X2i', d: 'Kleines Touch-Display, das fest in der Wand sitzt. Es kann anstelle eines Lichtschalters montiert werden und braucht einen festen Stromanschluss (230 V). Preis pro Gerät.', p: 190 },
     { id: 'ipadset', n: 'Ihr altes Tablet an die Wand', d: 'Sie haben noch ein iPad oder Android-Tablet, das Sie nicht mehr brauchen? Sie erhalten von uns Wandhalterung, Netzteil und Kabel. Das passt: iPad ab 2018 mit iPadOS 16.4 oder neuer, oder ein Android-Tablet ab Android 11 mit 4 GB Arbeitsspeicher und einem Prozessor wie Snapdragon 680, Helio G99 oder besser. Preis ohne Tablet.', p: 100 },
-    { id: 'ipadneu', n: 'iPad mit Wandhalterung', d: 'Wir liefern das iPad gleich mit: iPad, Wandhalterung, Netzteil und Kabel als Paket.', p: 430 } ],
+    { id: 'ipadneu', n: 'iPad mit Wandhalterung', d: 'Wir liefern das iPad gleich mit: iPad, Wandhalterung, Netzteil und Kabel als Paket.', p: 520 } ],
     note: s => [s.qty.ipadset ? 'Für ein 3D-Haus oder mehrere Kamerabilder auf dem Android-Tablet empfehlen wir mindestens 6 GB Arbeitsspeicher und einen neueren Prozessor wie Dimensity 7300. Ob Ihr Tablet passt, klären wir vorab.' : '', s.qty.shelly ? 'Den festen Stromanschluss erstellt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Preis nicht enthalten.' : ''].filter(Boolean).join(' ') },
   { id: 'geraete', title: 'Geräte', text: 'Womit Ihr Smart Home sieht, fühlt, schaltet und klingt. Wählen Sie, was Sie brauchen – wir bringen die Geräte mit, binden sie ein und benennen sie nach Ihren Räumen. Nachrüsten ist jederzeit möglich.', qty: true, max: 30, opts: [
     /* Bild, Beschreibung und Eckdaten jedes Geräts stehen in sceneo-produkte.js (gleiche id).
        v = Ausführungen mit eigenem Preis und eigener Anzahl. k = kurzer Name auf der Karte, n = Name im Paket.
-       Lampen: Ladenpreis plus CHF 20, gerundet (Stand 1.1.2027). Farbpreise und alle Preise der LED-Streifen sind Vorschläge.
+       Lampen: Ladenpreis plus CHF 20, gerundet (Stand 1.1.2027). Farbpreise sind Vorschläge.
+       LED-Streifen (Dominic, 2.1.2027): weiss CHF 10 und mit Farbe CHF 20 pro Meter, Netzteil und Steuerung zusammen CHF 80 (COB_SET). Weiss läuft über Zigbee,
+       Farbe über WLAN mit WLED (WLED kann kein Thread). e = Einheit hinter dem Preis, h = Hinweis direkt bei der Ausführung, ok = Bedingung nur für diese Ausführung.
        Lautsprecher: Vorschläge. Ladenpreise am 1.1.2027 ab CHF 169 (Era 100), 329 (Era 300) und 668 (Amp); sie brauchen WLAN, kein Zigbee.
        inkl = Einbinden und Einrichten sind im Preis inklusive (Vorgabe vom 1.1.2027); solche Geräte lösen den Hinweis zur Offerte bei erweiterten Paketen nicht aus. */
     { id: 'e27', cat: 'Licht', n: 'Birne E27, grosse Fassung', d: 'Für Decken-, Steh- und Tischlampen mit grossem Schraubgewinde. Von Philips Hue, dimmbar, mit Zigbee und ohne Hue Bridge.', ok: s => has('zigbee'), v: [
       { id: 'e27w', k: 'Warm bis kalt', n: 'Birne E27 (warm bis kalt)', p: 45 },
-      { id: 'e27c', k: 'Mit Farbe', n: 'Birne E27 (mit Farbe)', p: 65 } ] },
+      { id: 'e27c', k: 'Mit Farbe', n: 'Birne E27 (mit Farbe)', p: 70 } ] },
     { id: 'e14', cat: 'Licht', n: 'Birne E14, kleine Fassung', d: 'Kerzen- oder Tropfenform mit kleinem Schraubgewinde, zum Beispiel für Leuchter und Nachttischlampen. Von Philips Hue, dimmbar, mit Zigbee.', ok: s => has('zigbee'), v: [
       { id: 'e14w', k: 'Warm bis kalt', n: 'Birne E14 (warm bis kalt)', p: 45 },
-      { id: 'e14c', k: 'Mit Farbe', n: 'Birne E14 (mit Farbe)', p: 65 } ] },
+      { id: 'e14c', k: 'Mit Farbe', n: 'Birne E14 (mit Farbe)', p: 70 } ] },
     { id: 'gu10', cat: 'Licht', n: 'Spot GU10', d: 'Für Einbau- und Deckenspots mit zwei dicken Stiften (230 V). Von Philips Hue, dimmbar, mit Zigbee.', ok: s => has('zigbee'), v: [
       { id: 'gu10w', k: 'Warm bis kalt', n: 'Spot GU10 (warm bis kalt)', p: 45 },
-      { id: 'gu10c', k: 'Mit Farbe', n: 'Spot GU10 (mit Farbe)', p: 65 } ] },
+      { id: 'gu10c', k: 'Mit Farbe', n: 'Spot GU10 (mit Farbe)', p: 70 } ] },
     { id: 'gu53', cat: 'Licht', n: 'Spot GU5.3', d: 'Für Niedervolt-Spots mit zwei dünnen Stiften (12 V, auch MR16). Von Philips Hue, dimmbar, mit Zigbee. Ob Ihr Trafo passt, klären wir vorab.', ok: s => has('zigbee'), v: [
       { id: 'gu53w', k: 'Warm bis kalt', n: 'Spot GU5.3 (warm bis kalt)', p: 45 },
-      { id: 'gu53c', k: 'Mit Farbe', n: 'Spot GU5.3 (mit Farbe)', p: 65 } ] },
-    { id: 'cob', cat: 'Licht', n: 'COB-LED-Streifen nach Mass', d: 'Von BTF-Lighting: durchgehende Lichtlinie ohne sichtbare Punkte und mit guter Farbwiedergabe (Ra über 90), für Möbel, Küche, Decke oder Treppe. Sie wählen die Länge in Metern. Pro Streifen braucht es ein Set aus Netzteil und Zigbee-Steuerung, das für bis zu 5 Meter reicht; wir rechnen es automatisch dazu. Preis ohne Aluprofil.', ok: s => has('zigbee'), v: [
-      { id: 'cobw', k: 'Warm bis kalt', n: 'COB-LED-Streifen (warm bis kalt)', p: 15, m: true },
-      { id: 'cobc', k: 'Mit Farbe und Weiss', n: 'COB-LED-Streifen (mit Farbe und Weiss)', p: 15, m: true },
-      { id: 'cobset', k: 'Netzteil und Steuerung', n: 'Netzteil und Steuerung für LED-Streifen', p: 90, min: s => Math.ceil((s.qty.cobw || 0) / 5) + Math.ceil((s.qty.cobc || 0) / 5) } ] },
+      { id: 'gu53c', k: 'Mit Farbe', n: 'Spot GU5.3 (mit Farbe)', p: 70 } ] },
+    { id: 'cob', cat: 'Licht', n: 'COB-LED-Streifen nach Mass', d: `Von BTF-Lighting: durchgehende Lichtlinie ohne sichtbare Punkte, für Möbel, Küche, Decke oder Treppe. Sie wählen die Länge in Metern. <b>Jeder Streifen braucht zusätzlich ein Netzteil und eine Steuerung: zusammen CHF ${COB_SET} pro Streifen bis 5 Meter.</b> Wir rechnen beides automatisch dazu. Weisse Streifen steuern wir über Zigbee, farbige über WLAN. Preis ohne Aluprofil.`, v: [
+      { id: 'cobw', k: 'Warm bis kalt', n: 'COB-LED-Streifen (warm bis kalt)', p: 10, m: true, h: `plus Netzteil und Zigbee-Steuerung: CHF ${COB_SET}`, ok: s => has('zigbee'), why: 'braucht Zigbee aus dem Schritt «Funkmodule»' },
+      { id: 'cobc', k: 'Mit Farbe', n: 'COB-LED-Streifen (mit Farbe)', p: 20, m: true, h: `plus Netzteil und WLAN-Steuerung: CHF ${COB_SET}` },
+      { id: 'cobset', k: 'Netzteil und Steuerung', n: 'Netzteil und Steuerung für LED-Streifen', p: COB_SET, e: 'pro Streifen', h: 'reicht für bis zu 5 Meter, wir rechnen es automatisch dazu', min: s => Math.ceil((s.qty.cobw || 0) / 5) + Math.ceil((s.qty.cobc || 0) / 5) } ] },
     { id: 'plug', cat: 'Schalten und Strom messen', n: 'Zwischenstecker mit Strommessung', d: 'Kommt zwischen Steckdose und Gerät. Schaltet das Gerät ein und aus und zeigt, wie viel Strom es braucht. Mit Schweizer Stecker, ohne Installation.', p: 45 },
     { id: 'aktor', elektro: true, cat: 'Schalten und Strom messen', n: 'Unterputz-Schalter', d: 'Kleines Modul hinter dem bestehenden Lichtschalter. Ihre Schalter bleiben, werden aber smart. Einbau durch unseren Elektroinstallateur.', p: 40 },
     { id: 'zaehler', elektro: true, cat: 'Schalten und Strom messen', n: 'Strommesser für den Verteiler', d: 'Misst im Sicherungskasten den Verbrauch des ganzen Hauses und die Einspeisung der Solaranlage. Die Grundlage für die Energie-Übersicht. Einbau durch unseren Elektroinstallateur.', p: 150 },
     { id: 'wallbox', cat: 'Schalten und Strom messen', n: 'Wallbox-Steuerung', d: 'Bindet Ihre Ladestation fürs Elektroauto ein: Ladevorgang verfolgen, Laden starten und stoppen oder mit Solarstrom laden. Voraussetzung ist eine Wallbox mit Netzwerkanschluss oder WLAN; ob Ihr Modell passt, klären wir vorab. Preis ohne Wallbox.', p: 150 },
     { id: 'motion', cat: 'Sensoren', n: 'Bewegungsmelder', d: 'Schaltet das Licht ein, wenn jemand den Raum betritt, und wieder aus, wenn niemand mehr da ist. Mit Batterie, ohne Kabel.', p: 40, ok: s => has('zigbee') },
-    { id: 'door', cat: 'Sensoren', n: 'Tür- und Fensterkontakt', d: 'Meldet offene Fenster und Türen – zum Beispiel, wenn Sie das Haus verlassen oder die Heizung läuft.', p: 25, ok: s => has('zigbee') },
+    { id: 'door', cat: 'Sensoren', n: 'Tür- und Fensterkontakt', d: 'Meldet offene Fenster und Türen – zum Beispiel, wenn Sie das Haus verlassen oder die Heizung läuft.', p: 30, ok: s => has('zigbee') },
     { id: 'temp', cat: 'Sensoren', n: 'Temperatur- und Feuchtesensor', d: 'Zeigt das Raumklima und warnt vor zu hoher Luftfeuchtigkeit, etwa im Bad oder Keller.', p: 40, ok: s => has('zigbee') },
     { id: 'water', cat: 'Sensoren', n: 'Wassermelder', d: 'Liegt am Boden bei Waschmaschine, Wassererwärmer oder im Keller und schlägt sofort Alarm aufs Handy, wenn Wasser austritt.', p: 40, ok: s => has('zigbee') },
     { id: 'smoke', cat: 'Sensoren', n: 'Rauchmelder', d: 'Alarmiert im Raum und zusätzlich auf dem Handy – auch wenn niemand zu Hause ist.', p: 45, ok: s => has('zigbee') },
-    { id: 'luft', cat: 'Sensoren', n: 'Luftqualitätssensor (CO₂)', d: 'Misst den CO₂-Gehalt der Raumluft und erinnert Sie ans Lüften, zum Beispiel im Schlafzimmer oder Homeoffice. Mit Netzteil für die Steckdose.', p: 50, ok: s => has('thread') },
+    { id: 'luft', cat: 'Sensoren', n: 'Luftqualitätssensor (CO₂)', d: 'Misst den CO₂-Gehalt der Raumluft und erinnert Sie ans Lüften, zum Beispiel im Schlafzimmer oder Homeoffice. Mit Netzteil für die Steckdose.', p: 60, ok: s => has('thread') },
     { id: 'storen', cat: 'Storen, Türen und Tore', elektro: true, n: 'Storen- und Rollladensteuerung', d: 'Kleines Modul hinter der bestehenden Storentaste. Storen fahren nach Uhrzeit, Sonne oder per Handy, die Taste funktioniert weiterhin. Für Storen und Rollläden mit Elektromotor, ein Modul pro Motor. Einbau durch unseren Elektroinstallateur.', p: 75 },
     { id: 'schloss', cat: 'Storen, Türen und Tore', n: 'Smartes Türschloss', d: 'Von Nuki oder Yale. Wird innen auf den Schliesszylinder montiert und öffnet per Handy; der Schlüssel funktioniert weiterhin. Mit Akku, ohne Kabel. Ob Ihre Tür passt, klären wir vorab.', p: 380 },
     { id: 'klingel', cat: 'Storen, Türen und Tore', elektro: true, n: 'Video-Türklingel', d: 'Zeigt auf dem Handy und dem Dashboard, wer vor der Tür steht, und Sie können direkt antworten. Von Reolink, mit Gong für drinnen. Anschluss am Netzwerkkabel oder am bestehenden Klingelkabel durch unseren Elektroinstallateur.', p: 180 },
@@ -114,10 +117,10 @@ const GROUPS = [
     { id: 'trv', cat: 'Heizung', n: 'Heizkörperthermostat', d: 'Ersetzt den Drehknopf am Heizkörper. Heizt nach Zeitplan und dreht automatisch zurück, wenn ein Fenster offen ist.', p: 60, ok: s => has('zigbee') },
     { id: 'fbh', elektro: true, cat: 'Heizung', n: 'Thermostat für Fussbodenheizung', d: 'Von Aqara. Ersetzt den Raumthermostat an der Wand und heizt nach Zeitplan, ein Thermostat pro Raum. Für Fussbodenheizungen mit Wasser und 230-V-Stellantrieben am Verteiler oder für elektrische Bodenheizungen. Ob Ihre Heizung passt, klären wir vorab. Einbau durch unseren Elektroinstallateur.', p: 80, ok: s => has('thread') },
     { id: 'laut', inkl: true, cat: 'Musik', n: 'Lautsprecher', d: 'Von Sonos, über WLAN: Spotify, Apple Music und Internetradio in jedem Raum. Sie bedienen die Musik am Handy und auf Wunsch am Dashboard: lauter, leiser, Pause, Lieblingssender. Mehrere Lautsprecher spielen zusammen oder jeder für sich. Spotify und Apple Music laufen über Ihr eigenes Konto, Radio ist gratis. <b>Einbinden und Einrichten in Ihrem Smart Home sind im Preis inklusive.</b>', v: [
-      { id: 'ls100', k: 'Kompakt: Sonos Era 100', n: 'Lautsprecher Sonos Era 100', p: 210 },
-      { id: 'ls300', k: 'Gross: Sonos Era 300', n: 'Lautsprecher Sonos Era 300', p: 390 } ] },
-    { id: 'lsamp', inkl: true, cat: 'Musik', n: 'Verstärker für Boxen (Sonos Amp)', d: 'Der Sonos Amp macht gewöhnliche Boxen smart. Daran schliessen Sie passive Boxen (ohne eigenen Stromanschluss) oder Einbau-Lautsprecher mit Lautsprecherkabel an. Danach spielen sie dasselbe wie die Sonos-Lautsprecher, auch zusammen mit ihnen. Boxen und Kabel sind im Preis nicht dabei: Sie nutzen Ihre eigenen, oder wir bestimmen die passenden bei Ihnen vor Ort. <b>Einbinden und Einrichten in Ihrem Smart Home sind im Preis inklusive.</b>', p: 750 } ],
-    note: s => [has('zigbee') ? '' : 'Lampen, LED-Streifen, Sensoren, Funktaster und Thermostate erscheinen hier, sobald Sie im Schritt «Funkmodule» Zigbee wählen.', has('thread') ? '' : 'Der Luftqualitätssensor und der Thermostat für Fussbodenheizung erscheinen, sobald Sie im Schritt «Funkmodule» «Thread und Matter» wählen.', needsElektro('geraete') ? 'Den Einbau übernimmt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Preis nicht enthalten.' : ''].filter(Boolean).join(' ') },
+      { id: 'ls100', k: 'Kompakt: Sonos Era 100', n: 'Lautsprecher Sonos Era 100', p: 220 },
+      { id: 'ls300', k: 'Gross: Sonos Era 300', n: 'Lautsprecher Sonos Era 300', p: 430 } ] },
+    { id: 'lsamp', inkl: true, cat: 'Musik', n: 'Verstärker für Boxen (Sonos Amp)', d: 'Der Sonos Amp macht gewöhnliche Boxen smart. Daran schliessen Sie passive Boxen (ohne eigenen Stromanschluss) oder Einbau-Lautsprecher mit Lautsprecherkabel an. Danach spielen sie dasselbe wie die Sonos-Lautsprecher, auch zusammen mit ihnen. Boxen und Kabel sind im Preis nicht dabei: Sie nutzen Ihre eigenen, oder wir bestimmen die passenden bei Ihnen vor Ort. <b>Einbinden und Einrichten in Ihrem Smart Home sind im Preis inklusive.</b>', p: 870 } ],
+    note: s => [has('zigbee') ? '' : 'Lampen, Sensoren, Funktaster und Thermostate erscheinen hier, sobald Sie im Schritt «Funkmodule» Zigbee wählen. Auch die weissen LED-Streifen brauchen Zigbee.', has('thread') ? '' : 'Der Luftqualitätssensor und der Thermostat für Fussbodenheizung erscheinen, sobald Sie im Schritt «Funkmodule» «Thread und Matter» wählen.', needsElektro('geraete') ? 'Den Einbau übernimmt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Preis nicht enthalten.' : ''].filter(Boolean).join(' ') },
   { id: 'extras', title: 'Extras', text: 'Was Ihr Smart Home zusätzlich können soll. Automatische Backups sind bei jedem Smart Home inklusive: Die Zentrale sichert sich jede Nacht selbst an einen zweiten Ort.', opts: [
     { id: 'sprache', art: 'mic', n: 'Sprachsteuerung ohne Cloud', d: 'Befehle per Stimme. Ihre Sprache wird bei Ihnen zu Hause verarbeitet und nicht an einen Internetdienst geschickt.', p: 80, ok: s => !isGreen(s), why: 'Sprachsteuerung ohne Cloud: dafür ist der Home Assistant Green zu langsam.' },
     { id: 'fern', art: 'phone', n: 'Zugriff von unterwegs', d: 'Verschlüsselter Zugang vom Handy aus, ohne dass Ihr Heimnetz offen im Internet steht.', p: 60 },
@@ -141,6 +144,9 @@ const preis = o => o.m ? 'CHF ' + o.m + ' pro Monat' : o.t || (o.ab ? 'ab ' : ''
 const has = id => state.picks.includes(id);
 /* Zählbare Einträge einer Option: die Ausführungen oder die Option selbst. */
 const units = o => o.v || [o];
+const einheit = u => u.m ? ' pro Meter' : u.e ? ' ' + u.e : '';   // steht hinter dem Preis einer Ausführung
+const geht = u => !u.ok || u.ok(state);   // Ausführung passt zur bisherigen Auswahl
+const hinweis = u => !geht(u) ? `<em>${u.why}</em>` : u.h ? `<em>${u.h}</em>` : '';
 /* Option mit Anzahl (zahl: true oder ganzer Schritt mit qty: true) */
 /* Bildfläche einer Karte: 3D-Bild des Produkts oder Zeichnung. mehr() = Knopf zum Produktfenster. */
 const bildfeld = (o, auf) => PR.hat(o.id) ? `<span class="kfig foto${o.id === 'rec' ? ' rec' : ''}"${auf ? ` data-info="${o.id}"` : ''}><img src="${PR.bild(o.id, true)}" alt="" width="540" height="360" decoding="async"></span>` : o.art ? `<span class="kfig">${ART[o.art]}</span>` : '';
@@ -165,16 +171,16 @@ const visible = g => ({ zentrale: true, kam: !!state.zentrale, ram: isPi(state) 
 const WAND_STROM = '<small>Nicht im Paketpreis: der feste Stromanschluss (230 V). Ihn erstellt unser eigener Elektroinstallateur, abgerechnet nach Aufwand.</small>';
 const PAKET_IMMER = ['Einrichtung vor Ort, Einführung und automatische Backups', 'Weitere Geräte können Sie jederzeit hinzufügen'];
 const PAKETE = [
-  { id: 'start', k: 'Für einen Raum', h: 'Start', preis: 649, bild: 'licht', p: 'Klein anfangen: Das Licht geht an, wenn jemand kommt, und lässt sich mit Schalter oder Handy dimmen.',
+  { id: 'start', k: 'Für einen Raum', h: 'Start', preis: 699, bild: 'licht', p: 'Klein anfangen: Das Licht geht an, wenn jemand kommt, und lässt sich mit Schalter oder Handy dimmen.',
     l: ['[Zentrale mit Home Assistant|pi5]', '{birnen}', '1 [Bewegungsmelder|motion]', '{schalter}', '1 Dashboard fürs Handy'],
     auswahl: { speicher: 'sd64', picks: ['zigbee'], qty: { e27w: 3, motion: 1, dimmer: 1, dash: 1 } } },
-  { id: 'wohnung', k: 'Unser Tipp', h: 'Wohnung', preis: 1219, bild: 'sensoren', tipp: true, p: 'Licht, Fenster und Raumklima in der ganzen Wohnung: bedient am Wandpanel und von unterwegs am Handy.',
+  { id: 'wohnung', k: 'Unser Tipp', h: 'Wohnung', preis: 1299, bild: 'sensoren', tipp: true, p: 'Licht, Fenster und Raumklima in der ganzen Wohnung: bedient am Wandpanel und von unterwegs am Handy.',
     l: ['[Zentrale mit Home Assistant|pi5] und [SSD|p256]', '1 Wandpanel [Shelly Wall Display X2i|shelly]' + WAND_STROM, '{birnen}', '2 [Bewegungsmelder|motion] und 3 [Fensterkontakte|door]', '1 [Temperatursensor|temp]', '{schalter}', '1 Dashboard für Wandpanel und Handy, Zugriff von unterwegs'],
     auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { shelly: 1, e27w: 4, motion: 2, door: 3, temp: 1, taster4: 1, dimmer: 1, dash: 1 } } },
-  { id: 'haus', k: 'Mit zwei Wandpanels', h: 'Haus', preis: 1819, bild: 'wandpanel', p: 'Mehr Räume, mehr Sensoren und zwei Wandpanels, die alle im Haushalt bedienen können: zum Beispiel eines pro Stockwerk.',
+  { id: 'haus', k: 'Mit zwei Wandpanels', h: 'Haus', preis: 1899, bild: 'wandpanel', p: 'Mehr Räume, mehr Sensoren und zwei Wandpanels, die alle im Haushalt bedienen können: zum Beispiel eines pro Stockwerk.',
     l: ['[Zentrale mit Home Assistant|pi5] und [SSD|p256]', '2 Wandpanels [Shelly Wall Display X2i|shelly]' + WAND_STROM, '{birnen}', '3 [Bewegungsmelder|motion] und 6 [Fensterkontakte|door]', '2 [Temperatursensoren|temp]', '{schalter}', '2 [Zwischenstecker|plug]', '2 verschiedene Dashboards, eines pro Wandpanel, und Zugriff von unterwegs'],
     auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { shelly: 2, e27w: 6, motion: 3, door: 6, temp: 2, taster4: 2, plug: 2, dash: 2 } } },
-  { id: 'ultra', k: 'Alles drin', h: 'Ultra', preis: 4209, bild: 'ultra', breit: true, p: 'Sicherheit, Licht, Heizung und Energie in einem Paket: mit Kameras, Türschloss, Video-Türklingel und Ihrem Haus als 3D-Modell auf dem iPad an der Wand.',
+  { id: 'ultra', k: 'Alles drin', h: 'Ultra', preis: 4399, bild: 'ultra', breit: true, p: 'Sicherheit, Licht, Heizung und Energie in einem Paket: mit Kameras, Türschloss, Video-Türklingel und Ihrem Haus als 3D-Modell auf dem iPad an der Wand.',
     l: ['[Zentrale mit Home Assistant|pi5], 8 GB Arbeitsspeicher und [SSD mit 500 GB|p500]', '2 [Kameras von Reolink|live] für draussen, mit Aufzeichnung', 'Smartes [Türschloss|schloss] und [Video-Türklingel|klingel]<small>Ob Ihre Tür passt, klären wir vorab.</small>', '[iPad mit Wandhalterung|ipadneu] und 2 Wandpanels [Shelly Wall Display X2i|shelly]', 'Ihr Haus als 3D-Modell nach Plan und 3 Dashboards, eines pro Bildschirm', '{birnen}', '5 [Bewegungsmelder|motion] und 6 [Fensterkontakte|door]', '3 [Temperatursensoren|temp] und 2 [Zwischenstecker|plug]', '{schalter}', 'Ihre Heizung und Ihre Solaranlage eingebunden, mit Energie-Übersicht<small>Voraussetzung sind Anlagen mit Schnittstelle. Ob Ihre passen, klären wir vorab.</small>', 'Zugriff von unterwegs und Funk für Zigbee, Thread und Matter'],
     ohne: 'Nicht im Paketpreis: Elektroarbeiten wie der feste Stromanschluss der Wandpanels (230 V), der Anschluss der Video-Türklingel und die Netzwerkkabel zu den Kameras. Sie übernimmt unser eigener Elektroinstallateur, abgerechnet nach Aufwand.',
     auswahl: { kam: 'rec', cams: 2, ram: 'r8', speicher: 'p500', picks: ['zigbee', 'thread', 'fern', 'energie', 'heizung', 'plan3d'], qty: { ipadneu: 1, shelly: 2, e27w: 10, motion: 5, door: 6, temp: 3, plug: 2, taster4: 4, schloss: 1, klingel: 1, dash: 3 } } },
@@ -213,6 +219,7 @@ function normalize() {
   state.picks = state.picks.filter(p => ok.has(p));
   for (const [, o] of zaehlbar) {
     if (o.ok && !o.ok(state)) { for (const u of units(o)) delete state.qty[u.id]; continue; }
+    for (const u of units(o)) if (!geht(u)) delete state.qty[u.id];
     /* min: nötige Anzahl ergibt sich aus der übrigen Auswahl. Selbst dazugenommene Stücke bleiben erhalten. */
     for (const u of units(o)) if (u.min) {
       const need = u.min(state), n = state.qty[u.id] || 0;
@@ -235,7 +242,7 @@ function info(id) {
   if (k === 'kam') return PR.zeige(id, 'Kamera von Reolink für draussen', [['', chf(group('kam').cam) + ' pro Stück'], ['Aufzeichnung, einmal für alle', chf(group('kam').opts.find(o => o.id === 'rec').p)]]);
   const o = g.opts.find(o => o.id === id);
   if (k === 'ssd') { const zur = s => g.opts.filter(x => x.id[0] === s && PR.id(x.id) === 'ssd').map(x => [`${x.n.replace('SSD ', '')} im ${s === 'p' ? 'Raspberry Pi' : 'Mini-PC'}`, chf(x.p)]); return PR.zeige(id, 'SSD', zur(id[0])); }
-  PR.zeige(id, o.n, o.v ? o.v.map(u => [u.k, chf(u.p) + (u.m ? ' pro Meter' : u.min ? ' pro Set' : '')]) : [['', preis(o)]]);
+  PR.zeige(id, o.n, o.v ? o.v.map(u => [u.k, chf(u.p) + einheit(u)]) : [['', preis(o)]]);
 }
 /* Kleine Produktbilder eines Pakets, zum Antippen */
 /* In den Listen der Pakete: [Name|id] öffnet das Produktfenster. */
@@ -327,8 +334,8 @@ function render(scrollTo) {
   const vis = GROUPS.filter(visible);
   $('ksteps').innerHTML = vis.map((g, i) => {
     const a = avail(g), hidden = g.opts.filter(o => !a.includes(o) && o.why);
-    const zahl = (u, o) => { const n = state.qty[u.id] || 0, min = u.min ? u.min(state) : 0, was = u.m ? 'einen Meter' : 'eines'; return `<button type="button" id="q-${u.id}-m" data-q="${u.id}" data-d="-1" aria-label="${u.n}: ${was} weniger"${n > min ? '' : ' disabled'}>−</button><output>${n}</output><button type="button" id="q-${u.id}-p" data-q="${u.id}" data-d="1" aria-label="${u.n}: ${was} mehr"${n >= (o.max || g.max || 6) || (u.min && !min) ? ' disabled' : ''}>+</button>`; };
-    const opts = a.map((o, j) => mitZahl(g, o) ? `${o.cat && (!j || a[j - 1].cat !== o.cat) ? `<h4 class="kcat">${o.cat}</h4>` : ''}<div class="kopt fig q${units(o).some(u => state.qty[u.id]) ? ' on' : ''}">${bildfeld(o, true)}<span class="kbody">${text(o)}${mehr(o)}${o.v ? o.v.map(u => `<span class="kv"><span>${u.k}<i>${chf(u.p)}${u.m ? ' pro Meter' : ''}</i></span><span class="kq">${zahl(u, o)}</span></span>`).join('') : `<i>${chf(o.p)}</i><span class="kq">${zahl(o, o)}<em>Stück</em></span>`}</span></div>` : `<label class="kopt${g.one ? '' : ' multi'}${o.art || PR.hat(o.id) ? ' fig' : ''}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}>${bildfeld(o)}<span class="kbody">${text(o)}${mehr(o)}<i>${o.id === 'install' && paketGilt() ? 'im Paketpreis enthalten' : preis(o)}</i></span></label>`).join('');
+    const zahl = (u, o) => { const n = state.qty[u.id] || 0, min = u.min ? u.min(state) : 0, was = u.m ? 'einen Meter' : 'eines'; return `<button type="button" id="q-${u.id}-m" data-q="${u.id}" data-d="-1" aria-label="${u.n}: ${was} weniger"${n > min ? '' : ' disabled'}>−</button><output>${n}</output><button type="button" id="q-${u.id}-p" data-q="${u.id}" data-d="1" aria-label="${u.n}: ${was} mehr"${n >= (o.max || g.max || 6) || (u.min && !min) || !geht(u) ? ' disabled' : ''}>+</button>`; };
+    const opts = a.map((o, j) => mitZahl(g, o) ? `${o.cat && (!j || a[j - 1].cat !== o.cat) ? `<h4 class="kcat">${o.cat}</h4>` : ''}<div class="kopt fig q${units(o).some(u => state.qty[u.id]) ? ' on' : ''}">${bildfeld(o, true)}<span class="kbody">${text(o)}${mehr(o)}${o.v ? o.v.map(u => `<span class="kv"><span>${u.k}<i>${chf(u.p)}${einheit(u)}</i></span><span class="kq">${zahl(u, o)}</span>${hinweis(u)}</span>`).join('') : `<i>${chf(o.p)}</i><span class="kq">${zahl(o, o)}<em>Stück</em></span>`}</span></div>` : `<label class="kopt${g.one ? '' : ' multi'}${o.art || PR.hat(o.id) ? ' fig' : ''}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}>${bildfeld(o)}<span class="kbody">${text(o)}${mehr(o)}<i>${o.id === 'install' && paketGilt() ? 'im Paketpreis enthalten' : preis(o)}</i></span></label>`).join('');
     const cams = g.cam && kamAn(state) ? `<div class="kstep"><button type="button" id="kminus" aria-label="Eine Kamera weniger"${state.cams <= 1 ? ' disabled' : ''}>−</button><output id="kcount">${state.cams}</output><button type="button" id="kplus" aria-label="Eine Kamera mehr"${state.cams >= camMax() ? ' disabled' : ''}>+</button><span>Kameras von Reolink, je CHF ${g.cam}</span></div>` : '';
     const note = [g.note ? g.note(state) : '', ...hidden.map(o => 'Nicht verfügbar – ' + o.why)].filter(Boolean).map(t => `<p class="kinfo">${t}</p>`).join('');
     const step = { funk: 1, wand: 2, geraete: 3, extras: 4 }[g.id];
@@ -399,13 +406,13 @@ if (einzelBox) {
   const KURZ = { motion: 'Schaltet das Licht, wenn jemand kommt.', door: 'Meldet offene Fenster und Türen.', temp: 'Zeigt das Raumklima.', water: 'Alarm aufs Handy, wenn Wasser austritt.', smoke: 'Alarm im Raum und auf dem Handy.', luft: 'Misst die Raumluft und erinnert ans Lüften.',
     schloss: 'Von Nuki oder Yale. Öffnet per Handy, der Schlüssel funktioniert weiterhin. Ob Ihre Tür passt, klären wir vorab.', klingel: 'Zeigt auf dem Handy, wer vor der Tür steht.', garage: 'Öffnet und schliesst das Tor per Handy, für Ihren bestehenden Torantrieb.', storen: 'Für Storen mit Motor, ein Modul pro Motor.',
     trv: 'Ersetzt den Drehknopf am Heizkörper und heizt nach Zeitplan.', fbh: 'Ersetzt den Raumthermostat an der Wand, einer pro Raum. Ob Ihre Heizung passt, klären wir vorab.',
-    e27: 'Von Philips Hue, grosses Schraubgewinde.', e14: 'Von Philips Hue, kleines Schraubgewinde.', gu10: 'Von Philips Hue, zwei dicke Stifte (230 V).', gu53: 'Von Philips Hue, zwei dünne Stifte (12 V).', cob: 'Durchgehende Lichtlinie ohne Punkte. Pro Streifen bis 5 Meter kommt ein Set aus Netzteil und Steuerung dazu (CHF 90).',
+    e27: 'Von Philips Hue, grosses Schraubgewinde.', e14: 'Von Philips Hue, kleines Schraubgewinde.', gu10: 'Von Philips Hue, zwei dicke Stifte (230 V).', gu53: 'Von Philips Hue, zwei dünne Stifte (12 V).', cob: `Durchgehende Lichtlinie ohne Punkte. <b>Jeder Streifen braucht zusätzlich ein Netzteil und eine Steuerung: zusammen ${chf(COB_SET)} pro Streifen bis 5 Meter.</b> Weiss läuft über Zigbee, Farbe über WLAN.`,
     taster: 'Zum Aufkleben, mit Batterie und ohne Kabel.', dimmer: 'Schaltet und dimmt Ihre smarten Lampen.', shelly: 'Kleines Touch-Display, das fest in der Wand sitzt.', ipadset: 'Wandhalterung, Netzteil und Kabel. Preis ohne Tablet.', ipadneu: 'iPad, Wandhalterung, Netzteil und Kabel.',
     plug: 'Schaltet Geräte und misst ihren Verbrauch.', aktor: 'Macht den bestehenden Lichtschalter smart.', zaehler: 'Misst im Sicherungskasten den Verbrauch des ganzen Hauses.', wallbox: 'Für Ihre bestehende Ladestation. Einbinden ist inklusive.', laut: 'Von Sonos. Einbinden ist inklusive.', lsamp: 'Macht gewöhnliche Boxen smart. Einbinden ist inklusive.' };
   const braucht = o => { if (!o.ok) return ''; const alt = state.picks, f = ['zigbee', 'thread'].find(k => { state.picks = [k]; return o.ok(state); }); state.picks = alt; return f || ''; };
   const geraet = o => {
     const x = { d: (KURZ[o.id] || o.d.split('. ')[0] + '.') + (o.elektro ? ' Einbau nach Aufwand.' : ''), mont: !o.inkl && o.id !== 'wallbox', funk: braucht(o), elektro: o.elektro };
-    return o.v ? { id: o.id, n: o.n, d: x.d, v: o.v.filter(u => !u.min).map(u => ({ ...x, id: u.id, n: u.n, k: u.k, p: u.p, m: u.m })) } : { ...x, id: o.id, n: o.n, p: o.p };
+    return o.v ? { id: o.id, n: o.n, d: x.d, v: o.v.filter(u => !u.min).map(u => ({ ...x, funk: u.ok ? braucht(u) : x.funk, id: u.id, n: u.n, k: u.k, p: u.p, m: u.m, h: u.h })) } : { ...x, id: o.id, n: o.n, p: o.p };
   };
   const cat = (...c) => group('geraete').opts.filter(o => c.includes(o.cat)).map(geraet);
   const KAM = group('kam'), COBSET = group('geraete').opts.find(o => o.id === 'cob').v.find(u => u.min);
@@ -443,7 +450,7 @@ if (einzelBox) {
   const geld = x => x.t || (x.ab ? 'ab ' : '') + chf(x.p) + (x.m ? ' pro Meter' : '');
   const knopf = x => x.eins ? `<button type="button" class="ez-eins" data-d="0" aria-pressed="false" aria-label="${x.n} wählen"></button>` : `<span class="ez-zahl"><button type="button" data-d="-1" aria-label="${x.n}: ${x.m ? 'einen Meter' : 'eines'} weniger" hidden>−</button><output hidden>0</output><button type="button" data-d="1" aria-label="${x.n}: ${x.m ? 'einen Meter' : 'eines'} mehr">+</button></span>`;
   const foto = x => PR.hat(x.id) ? `<button type="button" class="ez-bild" data-info="${x.id === 'kam' ? 'live' : x.id}" aria-label="${x.n} ansehen"><img src="${PR.bild(x.id, true)}" width="540" height="360" loading="lazy" alt=""></button>` : '';
-  const zeile = x => x.v ? `<li class="ez-mehr mitbild">${foto(x)}<span class="ez-t">${text(x, x.id === 'kam' ? 'live' : x.id)}</span>${x.v.map(u => `<div data-ez="${u.id}"><span class="ez-t">${u.k}<i>${geld(u)}</i></span>${knopf(u)}</div>`).join('')}</li>` : `<li data-ez="${x.id}"${PR.hat(x.id) ? ' class="mitbild"' : ''}>${foto(x)}<span class="ez-t">${text(x, x.id === 'kam' ? 'live' : x.id)}<i>${geld(x)}</i></span>${knopf(x)}</li>`;
+  const zeile = x => x.v ? `<li class="ez-mehr mitbild">${foto(x)}<span class="ez-t">${text(x, x.id === 'kam' ? 'live' : x.id)}</span>${x.v.map(u => `<div data-ez="${u.id}"${u.h ? ' class="mith"' : ''}><span class="ez-t">${u.k}<i>${geld(u)}</i></span>${knopf(u)}${u.h ? `<small class="ez-h">${u.h}</small>` : ''}</div>`).join('')}</li>` : `<li data-ez="${x.id}"${PR.hat(x.id) ? ' class="mitbild"' : ''}>${foto(x)}<span class="ez-t">${text(x, x.id === 'kam' ? 'live' : x.id)}<i>${geld(x)}</i></span>${knopf(x)}</li>`;
   einzelBox.innerHTML = `<div class="ez-wahl"><div class="ez-karten">${EINZELN.map((k, i) => `<article class="ez-karte${k.gruppen ? ' breit' : ''} zeig" style="--i:${i}"><img${k.voll ? ' class="voll"' : ''} src="${k.bild}" width="1000" height="750" loading="lazy" alt=""><div><h3>${k.h}</h3><p>${k.p}</p></div>${k.gruppen ? `<div class="ez-gruppen">${k.gruppen.map(([t, l], j) => `<details${j ? '' : ' open'}><summary><span>${t}<em></em></span></summary><ul>${l.map(zeile).join('')}</ul></details>`).join('')}</div>` : `<ul>${k.l.map(zeile).join('')}</ul>`}</article>`).join('')}</div>
    <div class="ez-leiste" hidden><span><b id="ez-n"></b><span id="ez-s"></span></span><a class="btn" href="#ez-summe">Zur Anfrage</a></div></div>
    <div class="ez-summe" id="ez-summe"><div><h3>Haben Sie schon Home Assistant?</h3><p>Home Assistant ist das Programm, das alles verbindet. Es läuft auf einer kleinen Zentrale bei Ihnen zu Hause.</p><div class="ez-ha" role="radiogroup" aria-label="Haben Sie schon Home Assistant?">${[['ja', 'Ja'], ['nein', 'Nein'], ['offen', 'Weiss nicht']].map(([v, t]) => `<label><input type="radio" name="ez-ha" value="${v}"><span>${t}</span></label>`).join('')}</div><p class="ez-hinweis" id="ez-hinweis" aria-live="polite"></p></div>
