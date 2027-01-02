@@ -4,7 +4,7 @@ Alle Modelle sind in Millimetern gebaut (Halter skaliert auf Meter). Das Produkt
 import sys, os, subprocess
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HIER)
 name, breite, samples, ziel = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), os.path.abspath(sys.argv[4]); UI = os.path.abspath(sys.argv[5]) if len(sys.argv) > 5 else '.'
-NAMEN = 'pi5 green minipc sd ssd kamera zigbee zwave thread bt shelly ipadset ipadneu e27 e14 gu10 gu53 plug aktor zaehler wallbox wbgemini wbpro ladekabel motion door temp water smoke luft storen schloss klingel garage taster dimmer trv fbh laut lsamp'.split()
+NAMEN = 'pi5 green minipc sd ssd kamera zigbee zwave thread bt shelly ipadset ipadneu e27 e14 gu10 gu53 plug aktor zaehler wallbox wbgemini wbpro ladekabel motion door temp water smoke luft storen schloss klingel garage taster dimmer trv fbh laut lsamp akkuaa cr2450 cr2032'.split()
 if name == 'alle':
     for n in NAMEN:
         if not os.path.exists(f'{ziel}/{n}.png'): subprocess.run([sys.executable, __file__, n, *sys.argv[2:]], check=True, stdout=subprocess.DEVNULL)
@@ -348,6 +348,43 @@ def lsamp():
     for x in (-.245, .265):
         b = halter((x, .17, 0), (0, 0, 8 if x < 0 else -14)); platte(150, 170, 5, 0, 245, kunst('Box', (.20, .125, .075), rau=.45), b, 2); v = halter((0, -85.2, 0), (90, 0, 0), b); zyl(56, 56, 0, 2, SCHWARZ, v, .8, y=82); dreh([(50, 2), (47, 4.5), (43, 2.5), (20, 2.1), (17, 4), (.1, 8)], ANTH, v, y=82); zyl(26, 26, 0, 2, SCHWARZ, v, .8, y=185); dreh([(.1, 7), (8, 5.5), (13, 2.2)], GRAU, v, y=185)
     blick((.05, -1.08, .42), (0, .0, .060), 62, 7, (0, -.10, .05))
+
+def schrift(t, g, e, z, m, x=0, y=0):
+    """Gravur: flache Schrift auf einer Oberfläche, Mitte bei x, y."""
+    c = bpy.data.curves.new('T', 'FONT'); c.body = t; c.size = g; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.extrude = .012; c.font = bpy.data.fonts.load(FETT, check_existing=True); c.materials.append(m)
+    o = bpy.data.objects.new('T', c); sc.collection.objects.link(o); o.parent = e; o.location = (x, y, z); return o
+def knopfzelle(e, d, h, typ):
+    """Lithium-Zelle: Pluspol mit Gravur oben, Minuspol mit Dichtring unten."""
+    r = d/2; S = glatt('Stahl', (.74, .75, .77), rau=.34, metall=1); G = glatt('Gravur', (.035, .037, .042), rau=.7)
+    dreh([(.1, 0), (r*.80, 0), (r*.84, .25), (r*.84, .5)], S, e); dreh([(r*.84, .45), (r*.94, .5), (r*.94, .75)], TIEF, e); dreh([(r*.93, .6), (r-.25, .62), (r, .95), (r, h-.55), (r-.16, h-.16), (r-.55, h), (r*.5, h), (.1, h)], S, e)
+    schrift('+', d*.20, e, h, G, y=d*.27); schrift(typ, d*.165, e, h, G, y=d*.04); schrift('LITHIUM', d*.072, e, h, G, y=-d*.12); schrift('3 V', d*.12, e, h, G, y=-d*.27)
+def zellen(d, h, typ):
+    k = d/24.5; tisch(.62*k); flaeche('Himmel', (.02*k, .36*k, .30*k), (0, 0, 0), (.62*k, .34*k), 1.0*k*k, (.95, .97, 1), 'g')   # spiegelt sich im Stahl
+    knopfzelle(halter((-.0135*k, -.004*k, 0), (0, 0, 14)), d, h, typ); knopfzelle(halter((.0145*k, .012*k, 0), (0, 0, -30)), d, h, typ); knopfzelle(halter((.0165*k, .0105*k, h/1000), (0, 0, -12)), d, h, typ)
+    w = 38; r = d/2000; a = math.radians(w); knopfzelle(halter((.0155*k, -.0165*k+.0, r*math.sin(a)*.98), (w, 0, 6)), d, h, typ)   # lehnt am Stapel
+    blick((.012*k, -.185*k, .135*k), (.002*k, .0, .004*k), 82, 11, (0, -.008*k, .004*k))
+def cr2450(): zellen(24.5, 5.0, 'CR2450')
+def cr2032(): zellen(20.0, 3.2, 'CR2032')
+def mantel(e, r, z0, z1, grad, datei, K=48):
+    """Gebogener Aufdruck auf einem Zylinder, Mitte schaut nach -y, oben = +z."""
+    v, f = [], []
+    for k in range(K+1):
+        a = math.radians(-90-grad/2+grad*k/K); v += [(r*math.cos(a), r*math.sin(a), z0), (r*math.cos(a), r*math.sin(a), z1)]
+    f = [(2*k, 2*k+2, 2*k+3, 2*k+1) for k in range(K)]; m, nt, b = mat('Aufdruck'); t = nd(nt, 'ShaderNodeTexImage'); t.image = bpy.data.images.load(datei); nt.links.new(t.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .38
+    o = netz('M', v, f, m, e); uv = o.data.uv_layers.new(name='UV')
+    for p in o.data.polygons:
+        for li in p.loop_indices: i = o.data.loops[li].vertex_index; uv.data[li].uv = ((i//2)/K, i % 2)
+    return o
+def akku(e, H=(.035, .038, .044)):
+    """AA-Akku, 14 x 50 mm, mit USB-C-Buchse in der Seite. Steht auf dem Minuspol."""
+    M = kunst('Hülle', H, rau=.36, korn=2, st=.03); dreh([(.1, 0), (5.2, 0), (5.5, .3)], ALU, e); dreh([(5.4, .2), (6.5, .25), (7, .8), (7, 48.0), (6.5, 48.6), (3.2, 48.7)], M, e); dreh([(7.02, 41.5), (7.05, 41.6), (7.05, 47.2), (7.02, 47.3)], kunst('Ring', (.02, .20, .11), rau=.3), e); dreh([(2.75, 48.6), (2.75, 49.9), (2.45, 50.3), (.1, 50.3)], CHROM, e)
+    im = Image.new('RGB', (900, 300), tuple(int(255*(c**(1/2.2))) for c in H)); d = ImageDraw.Draw(im); d.text((40, 150), 'AA', font=ImageFont.truetype(FETT, 190), fill=(235, 238, 242), anchor='lm'); d.text((360, 105), '1,5 V  Li-Po', font=ImageFont.truetype(FETT, 78), fill=(235, 238, 242), anchor='lm'); d.text((360, 205), 'USB-C, aufladbar', font=ImageFont.truetype(NORMAL, 58), fill=(170, 178, 188), anchor='lm')
+    p = f'{ziel}/_akku.png'; im.rotate(90, expand=True).save(p); mantel(e, 7.04, 4, 34, 82, p)
+    b = halter((0, -7.0, 37.6), (90, 0, 0), e); platte(8.9, 3.2, 1.55, -1, .12, STECK, b, .1); platte(8.1, 2.4, 1.15, .1, .16, TIEF, b); platte(6, .6, .2, .15, .2, GRAU, b); return e
+def akkuaa():
+    tisch(.85); akku(halter((-.030, .010, 0), (0, 0, 10))); akku(halter((-.0125, .016, 0), (0, 0, -14)))
+    a = akku(halter((.004, .0125, 0), (0, 0, 26))); b = akku(halter((.006, -.016, .0071), (0, -90, 0))); b.rotation_euler = (Vector((1, .14, 0))).to_track_quat('Z', 'Y').to_euler(); b.rotation_euler = (b.rotation_euler.to_matrix() @ Matrix.Rotation(math.radians(252), 3, 'Z')).to_euler()
+    blick((.02, -.275, .115), (.008, 0, .0225), 72, 9, (0, 0, .022))
 
 {'kamera': kamera_}.get(name, globals().get(name))()
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x = breite; r.resolution_y = breite*2//3; c = sc.cycles; c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 8; c.transmission_bounces = 8; c.sample_clamp_indirect = 5; c.caustics_reflective = c.caustics_refractive = False

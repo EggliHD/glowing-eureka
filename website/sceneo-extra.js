@@ -105,7 +105,7 @@ const GROUPS = [
        Darum extern statt elektro. Rechtliche Grundlage: NIV (SR 734.27) Art. 6, 23 und 24, Werkvorschriften CH 2025 Ziffer 2.2, 2.3 und 12. */
     { id: 'wbgemini', extern: true, max: 2, cat: 'Elektroauto laden', n: 'Wallbox go-e Gemini 2.0', d: 'Neue Ladestation mit Steckdose Typ 2, auf 11 kW eingestellt. Sie lädt auf Wunsch mit Ihrem Solarstrom und ist über WLAN mit Ihrem Smart Home verbunden. Das Ladekabel gehört nicht dazu. <b>Preis ohne Anschluss:</b> Den festen Anschluss macht ein Elektrofachbetrieb mit Installationsbewilligung des ESTI, abgerechnet nach Aufwand.', p: 750 },
     { id: 'wbpro', extern: true, max: 2, cat: 'Elektroauto laden', n: 'Wallbox go-e PRO CABLE', d: 'Neue Ladestation mit fest angeschlossenem Ladekabel (6 m), auf 11 kW eingestellt. Mit Netzwerkkabel oder WLAN, darum die gute Wahl, wenn das WLAN nicht bis zum Parkplatz reicht. <b>Preis ohne Anschluss:</b> Den festen Anschluss macht ein Elektrofachbetrieb mit Installationsbewilligung des ESTI, abgerechnet nach Aufwand.', p: 1150 },
-    { id: 'ladekabel', inkl: true, max: 4, cat: 'Elektroauto laden', n: 'Ladekabel Typ 2, 5 m', d: 'Für die Wallbox go-e Gemini 2.0 und andere Ladestationen mit Steckdose Typ 2. Viele Elektroautos haben schon eines dabei: Schauen Sie zuerst im Kofferraum nach.', p: 210 },
+    { id: 'ladekabel', bat: true, max: 4, cat: 'Elektroauto laden', n: 'Ladekabel Typ 2, 5 m', d: 'Für die Wallbox go-e Gemini 2.0 und andere Ladestationen mit Steckdose Typ 2. Viele Elektroautos haben schon eines dabei: Schauen Sie zuerst im Kofferraum nach.', p: 210 },
     { id: 'motion', cat: 'Sensoren', n: 'Bewegungsmelder', d: 'Schaltet das Licht ein, wenn jemand den Raum betritt, und wieder aus, wenn niemand mehr da ist. Mit Batterie, ohne Kabel.', p: 40, ok: s => has('zigbee') },
     { id: 'door', cat: 'Sensoren', n: 'Tür- und Fensterkontakt', d: 'Meldet offene Fenster und Türen – zum Beispiel, wenn Sie das Haus verlassen oder die Heizung läuft.', p: 30, ok: s => has('zigbee') },
     { id: 'temp', cat: 'Sensoren', n: 'Temperatur- und Feuchtesensor', d: 'Zeigt das Raumklima und warnt vor zu hoher Luftfeuchtigkeit, etwa im Bad oder Keller.', p: 40, ok: s => has('zigbee') },
@@ -127,7 +127,12 @@ const GROUPS = [
     { id: 'laut', inkl: true, cat: 'Musik', n: 'Lautsprecher', d: 'Von Sonos, über WLAN: Spotify, Apple Music und Internetradio in jedem Raum. Sie bedienen die Musik am Handy und auf Wunsch am Dashboard: lauter, leiser, Pause, Lieblingssender. Mehrere Lautsprecher spielen zusammen oder jeder für sich. Spotify und Apple Music laufen über Ihr eigenes Konto, Radio ist gratis. <b>Einbinden und Einrichten in Ihrem Smart Home sind im Preis inklusive.</b>', v: [
       { id: 'ls100', k: 'Kompakt: Sonos Era 100', n: 'Lautsprecher Sonos Era 100', p: 220 },
       { id: 'ls300', k: 'Gross: Sonos Era 300', n: 'Lautsprecher Sonos Era 300', p: 430 } ] },
-    { id: 'lsamp', inkl: true, cat: 'Musik', n: 'Verstärker für Boxen (Sonos Amp)', d: 'Der Sonos Amp macht gewöhnliche Boxen smart. Daran schliessen Sie passive Boxen (ohne eigenen Stromanschluss) oder Einbau-Lautsprecher mit Lautsprecherkabel an. Danach spielen sie dasselbe wie die Sonos-Lautsprecher, auch zusammen mit ihnen. Boxen und Kabel sind im Preis nicht dabei: Sie nutzen Ihre eigenen, oder wir bestimmen die passenden bei Ihnen vor Ort. <b>Einbinden und Einrichten in Ihrem Smart Home sind im Preis inklusive.</b>', p: 870 } ],
+    { id: 'lsamp', inkl: true, cat: 'Musik', n: 'Verstärker für Boxen (Sonos Amp)', d: 'Der Sonos Amp macht gewöhnliche Boxen smart. Daran schliessen Sie passive Boxen (ohne eigenen Stromanschluss) oder Einbau-Lautsprecher mit Lautsprecherkabel an. Danach spielen sie dasselbe wie die Sonos-Lautsprecher, auch zusammen mit ihnen. Boxen und Kabel sind im Preis nicht dabei: Sie nutzen Ihre eigenen, oder wir bestimmen die passenden bei Ihnen vor Ort. <b>Einbinden und Einrichten in Ihrem Smart Home sind im Preis inklusive.</b>', p: 870 },
+    /* Batterien (Dominic, 2.1.2027): bat = Zubehör, kein Gerät. Löst weder das Einbinden (CHF 30) noch eine Zentrale oder den Hinweis zur Offerte aus.
+       Ladenpreise: Patona 4er-Set 17, 4 × CR2450 6.65, 4 × CR2032 5.50. */
+    { id: 'akkuaa', bat: true, cat: 'Batterien', n: '4er-Set AA-Akkus mit USB-C', d: 'Zum Aufladen direkt am USB-C-Kabel, ohne Ladegerät. Mit 1,5 V, zum Beispiel für Heizkörperthermostate mit AA-Batterien. Gut zu wissen: Die Batterieanzeige des Geräts warnt mit diesen Akkus oft erst spät. Alte Batterien nehmen wir gratis zurück.', p: 25 },
+    { id: 'cr2450', bat: true, cat: 'Batterien', n: '4er-Pack Knopfzellen CR2450', d: 'Ersatz für unseren Bewegungsmelder. Er braucht zwei Stück, die Packung reicht also für zwei Wechsel. Alte Batterien nehmen wir gratis zurück.', p: 9 },
+    { id: 'cr2032', bat: true, cat: 'Batterien', n: '4er-Pack Knopfzellen CR2032', d: 'Ersatz für unseren Temperatur- und Feuchtesensor. Er braucht ein Stück. Alte Batterien nehmen wir gratis zurück.', p: 8 } ],
     note: s => [has('zigbee') ? '' : 'Lampen, Sensoren, Funktaster und Thermostate erscheinen hier, sobald Sie im Schritt «Funkmodule» Zigbee wählen. Auch die weissen LED-Streifen brauchen Zigbee.', has('thread') ? '' : 'Der Luftqualitätssensor und der Thermostat für Fussbodenheizung erscheinen, sobald Sie im Schritt «Funkmodule» «Thread und Matter» wählen.', needsElektro('geraete') ? 'Den Einbau übernimmt unser eigener Elektroinstallateur. Elektroarbeiten rechnen wir nach Aufwand ab; sie sind im Preis nicht enthalten.' : '', needsExtern() ? WB_INFO : ''].filter(Boolean).join(' ') },
   { id: 'extras', title: 'Extras', text: 'Was Ihr Smart Home zusätzlich können soll. Automatische Backups sind bei jedem Smart Home inklusive: Die Zentrale sichert sich jede Nacht selbst an einen zweiten Ort.', opts: [
     { id: 'sprache', art: 'mic', n: 'Sprachsteuerung ohne Cloud', d: 'Befehle per Stimme. Ihre Sprache wird bei Ihnen zu Hause verarbeitet und nicht an einen Internetdienst geschickt.', p: 80, ok: s => !isGreen(s), why: 'Sprachsteuerung ohne Cloud: dafür ist der Home Assistant Green zu langsam.' },
@@ -303,8 +308,8 @@ if (karten) {
 }
 root.innerHTML = `<div class="wrap"><h2>Stellen Sie Ihr Smart Home zusammen</h2><p class="sub">Schritt für Schritt: Mit jeder Antwort erscheinen die Möglichkeiten, die zu Ihrer Auswahl passen. Sie möchten kein ganzes Smart Home? <a href="#einzeln">Einzelne Sachen auswählen</a></p><div class="kgrid"><div class="ksteps" id="ksteps"></div><aside class="kside" aria-live="polite"><h3>Ihr Paket</h3><ul class="kitems" id="kitems"></ul><div class="ktotal"><span id="kwort">Richtpreis</span><b id="ktotal"></b></div><p class="kabo" id="kort" hidden></p><p class="kabo" id="kabo" hidden></p><p class="knote">Beispielpreise in CHF, unverbindlich</p><div class="khints" id="khints"></div><button class="btn" id="ksend" type="button">In die Anfrage übernehmen</button><button class="btn plain" id="kreset" type="button">Neu beginnen</button></aside></div></div>`;
 
-/* Wert der Geräte, bei denen Einbinden und Einrichten im Preis inklusive sind */
-const inklWert = () => zaehlbar.filter(([, o]) => o.inkl).flatMap(([, o]) => units(o)).reduce((a, u) => a + (state.qty[u.id] || 0) * u.p, 0);
+/* Wert der Geräte, bei denen Einbinden und Einrichten im Preis inklusive sind, und der Batterien */
+const inklWert = () => zaehlbar.filter(([, o]) => o.inkl || o.bat).flatMap(([, o]) => units(o)).reduce((a, u) => a + (state.qty[u.id] || 0) * u.p, 0);
 /* Aufpreis, wenn ein Paket mit 3D-Modell nach Plan auf das 3D-Modell vor Ort wechselt: keine zusätzliche Einrichtung */
 const mehr3d = p => { const o = group('service').opts, pr = id => o.find(x => x.id === id).p; return p.auswahl.picks.includes('plan3d') && has('ort3d') ? pr('ort3d') - pr('plan3d') : 0; };
 function hints() {
@@ -417,10 +422,11 @@ if (einzelBox) {
     trv: 'Ersetzt den Drehknopf am Heizkörper und heizt nach Zeitplan.', fbh: 'Ersetzt den Raumthermostat an der Wand, einer pro Raum. Ob Ihre Heizung passt, klären wir vorab.',
     e27: 'Von Philips Hue, grosses Schraubgewinde.', e14: 'Von Philips Hue, kleines Schraubgewinde.', gu10: 'Von Philips Hue, zwei dicke Stifte (230 V).', gu53: 'Von Philips Hue, zwei dünne Stifte (12 V).', cob: `Durchgehende Lichtlinie ohne Punkte. <b>Jeder Streifen braucht zusätzlich ein Netzteil und eine Steuerung: zusammen ${chf(COB_SET)} pro Streifen bis 5 Meter.</b> Weiss läuft über Zigbee, Farbe über WLAN.`,
     taster: 'Zum Aufkleben, mit Batterie und ohne Kabel.', dimmer: 'Schaltet und dimmt Ihre smarten Lampen.', shelly: 'Kleines Touch-Display, das fest in der Wand sitzt.', ipadset: 'Wandhalterung, Netzteil und Kabel. Preis ohne Tablet.', ipadneu: 'iPad, Wandhalterung, Netzteil und Kabel.',
-    plug: 'Schaltet Geräte und misst ihren Verbrauch.', aktor: 'Macht den bestehenden Lichtschalter smart.', zaehler: 'Misst im Sicherungskasten den Verbrauch des ganzen Hauses.', wallbox: 'Für Ihre bestehende Ladestation. Einbinden ist inklusive.', wbgemini: 'Neue Ladestation mit Steckdose, auf 11 kW eingestellt. Ladekabel separat.', wbpro: 'Neue Ladestation mit festem Kabel (6 m), auf 11 kW eingestellt.', ladekabel: 'Für Ladestationen mit Steckdose Typ 2. Viele Autos haben schon eines dabei.', laut: 'Von Sonos. Einbinden ist inklusive.', lsamp: 'Macht gewöhnliche Boxen smart. Einbinden ist inklusive.' };
+    plug: 'Schaltet Geräte und misst ihren Verbrauch.', aktor: 'Macht den bestehenden Lichtschalter smart.', zaehler: 'Misst im Sicherungskasten den Verbrauch des ganzen Hauses.', wallbox: 'Für Ihre bestehende Ladestation. Einbinden ist inklusive.', wbgemini: 'Neue Ladestation mit Steckdose, auf 11 kW eingestellt. Ladekabel separat.', wbpro: 'Neue Ladestation mit festem Kabel (6 m), auf 11 kW eingestellt.', ladekabel: 'Für Ladestationen mit Steckdose Typ 2. Viele Autos haben schon eines dabei.', akkuaa: 'Direkt am USB-C-Kabel aufladen, zum Beispiel für Heizkörperthermostate. Die Batterieanzeige warnt damit oft erst spät. Alte Batterien nehmen wir gratis zurück.', cr2450: 'Für unseren Bewegungsmelder (braucht zwei Stück). Alte Batterien nehmen wir gratis zurück.', cr2032: 'Für unseren Temperatur- und Feuchtesensor. Alte Batterien nehmen wir gratis zurück.',
+    laut: 'Von Sonos. Einbinden ist inklusive.', lsamp: 'Macht gewöhnliche Boxen smart. Einbinden ist inklusive.' };
   const braucht = o => { if (!o.ok) return ''; const alt = state.picks, f = ['zigbee', 'thread'].find(k => { state.picks = [k]; return o.ok(state); }); state.picks = alt; return f || ''; };
   const geraet = o => {
-    const x = { d: (KURZ[o.id] || o.d.split('. ')[0] + '.') + (o.elektro ? ' Einbau nach Aufwand.' : o.extern ? ' Anschluss durch einen Elektrofachbetrieb mit Installationsbewilligung, nach Aufwand.' : ''), mont: !o.inkl && o.id !== 'wallbox', funk: braucht(o), elektro: o.elektro, extern: o.extern, max: o.max };
+    const x = { d: (KURZ[o.id] || o.d.split('. ')[0] + '.') + (o.elektro ? ' Einbau nach Aufwand.' : o.extern ? ' Anschluss durch einen Elektrofachbetrieb mit Installationsbewilligung, nach Aufwand.' : ''), mont: !o.inkl && !o.bat && o.id !== 'wallbox', bat: o.bat, funk: braucht(o), elektro: o.elektro, extern: o.extern, max: o.max };
     return o.v ? { id: o.id, n: o.n, d: x.d, v: o.v.filter(u => !u.min).map(u => ({ ...x, funk: u.ok ? braucht(u) : x.funk, id: u.id, n: u.n, k: u.k, p: u.p, m: u.m, h: u.h })) } : { ...x, id: o.id, n: o.n, p: o.p };
   };
   const cat = (...c) => group('geraete').opts.filter(o => c.includes(o.cat)).map(geraet);
@@ -437,6 +443,7 @@ if (einzelBox) {
     ['Schalten und Strom messen', cat('Schalten und Strom messen')],
     ['Elektroauto laden', cat('Elektroauto laden')],
     ['Musik', cat('Musik')],
+    ['Batterien', cat('Batterien')],
   ];
   const EINZELN = [
     { h: 'Sensoren und Geräte', p: `Sie wählen die Geräte, wir bringen sie mit. Das Einbinden kostet ${chf(BIND)} und Sie zahlen es <b>nur einmal</b>, egal wie viele Sensoren und Geräte Sie wählen. Tippen Sie auf ein Gerät, um mehr zu erfahren.`, bild: 'bilder/sensoren.webp', gruppen: GERAETE },
@@ -456,6 +463,7 @@ if (einzelBox) {
   const alle = EINZELN.flatMap(k => k.l || k.gruppen.flatMap(([, l]) => l)).flatMap(x => x.v || [x]), wahl = {}, MAX = 30;
   const gewaehlt = () => alle.filter(x => wahl[x.id]), FUNK = { zigbee: 'Zigbee-Funkmodul', thread: 'Funkmodul für Thread und Matter' };
   const funk = () => Object.keys(FUNK).filter(f => gewaehlt().some(x => x.funk === f));
+  const nurBat = () => gewaehlt().length > 0 && gewaehlt().every(x => x.bat);   // Batterien allein brauchen keine Zentrale
   let ha = '', uebergeben = false;
   const geld = x => x.t || (x.ab ? 'ab ' : '') + chf(x.p) + (x.m ? ' pro Meter' : '');
   const knopf = x => x.eins ? `<button type="button" class="ez-eins" data-d="0" aria-pressed="false" aria-label="${x.n} wählen"></button>` : `<span class="ez-zahl"><button type="button" data-d="-1" aria-label="${x.n}: ${x.m ? 'einen Meter' : 'eines'} weniger" hidden>−</button><output hidden>0</output><button type="button" data-d="1" aria-label="${x.n}: ${x.m ? 'einen Meter' : 'eines'} mehr">+</button></span>`;
@@ -470,7 +478,7 @@ if (einzelBox) {
     const sets = Math.ceil((wahl.cobw || 0) / 5) + Math.ceil((wahl.cobc || 0) / 5);
     if (sets) l.push([`${sets} × ${COBSET.n}`, sets * COBSET.p]);
     if (g.some(x => x.mont)) l.push(['Einbinden, einmal für alle Sensoren und Geräte', BIND]);
-    if (g.length && ha === 'nein') {
+    if (g.length && ha === 'nein' && !nurBat()) {
       const sp = id => group('speicher').opts.find(o => o.id === id).p;
       l.push(!wahl.rec ? ['Zentrale mit Home Assistant (Raspberry Pi 5, SD-Karte)', kon('pi5').p + sp('sd64')] : wahl.kam > 2 ? ['Zentrale mit Home Assistant (Mini-PC, SSD 500 GB)', kon('minipc').p + sp('m500')] : ['Zentrale mit Home Assistant (Raspberry Pi 5 mit 8 GB, SSD 500 GB)', kon('pi5').p + kon('r8').p + sp('p500')]);
       for (const f of funk()) l.push([FUNK[f], kon(f).p]);
@@ -494,11 +502,11 @@ if (einzelBox) {
     const total = (l.some(x => x[2]) ? 'ab ' : '') + 'CHF ' + sum.toLocaleString('de-CH');
     einzelBox.querySelector('.ez-leiste').hidden = !stueck;
     $('ez-n').textContent = stueck + ' ausgewählt'; $('ez-s').textContent = total; $('ez-total').textContent = total;
-    const wort = ha === 'nein' && stueck ? 'Richtpreis ohne Einrichtung' : 'Richtpreis'; $('ez-wort').textContent = wort;
+    const wort = ha === 'nein' && stueck && !nurBat() ? 'Richtpreis ohne Einrichtung' : 'Richtpreis'; $('ez-wort').textContent = wort;
     $('ez-liste').innerHTML = l.map(([n, p, ab]) => `<li><span>${n}</span><span>${typeof p === 'string' ? p : (ab ? 'ab ' : '') + chf(p)}</span></li>`).join('') || '<li><span>Noch nichts ausgewählt</span><span></span></li>';
     $('ez-senden').disabled = !stueck; $('ez-wb').hidden = !gewaehlt().some(x => x.extern);
     const start = PAKETE[0];
-    $('ez-hinweis').innerHTML = ha === 'ja' ? 'Gut, dann braucht es keine neue Zentrale.' + (funk().length ? ` Ihre Auswahl braucht Funk. Falls er bei Ihnen noch fehlt: ${funk().map(f => `${FUNK[f]} ${chf(kon(f).p)}`).join(', ')}.` : '')
+    $('ez-hinweis').innerHTML = nurBat() ? 'Für dieses Zubehör allein braucht es keine Zentrale.' : ha === 'ja' ? 'Gut, dann braucht es keine neue Zentrale.' + (funk().length ? ` Ihre Auswahl braucht Funk. Falls er bei Ihnen noch fehlt: ${funk().map(f => `${FUNK[f]} ${chf(kon(f).p)}`).join(', ')}.` : '')
       : ha === 'nein' ? `Dann kommt einmalig eine Zentrale mit Einrichtung dazu. Den genauen Preis der Einrichtung sehen Sie in der Offerte. Oft günstiger: das <a href="#pakete">Paket «${start.h}» für ${chf(start.preis)}</a>, dort ist beides dabei.`
       : ha === 'offen' ? 'Kein Problem, das klären wir mit Ihnen, bevor etwas bestellt wird.' : '';
     einzelText = !stueck ? '' : 'Einzelauftrag:\n' + l.map(([n, p, ab]) => `- ${n} (${typeof p === 'string' ? p : (ab ? 'ab ' : '') + chf(p)})`).join('\n') + `\nHome Assistant vorhanden: ${{ ja: 'ja', nein: 'nein', offen: 'weiss nicht' }[ha] || 'keine Angabe'}\n${wort}: ${total}`;
