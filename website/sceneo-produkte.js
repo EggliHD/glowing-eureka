@@ -1,15 +1,15 @@
 /* Sceneo: Produktbilder und Beschreibungen für Konfigurator, Einzelauswahl und Pakete.
    PRODUKT[id] = t: Beschreibung (Absätze), f: Eckdaten [Name, Wert], offen: true = Modell nicht festgelegt, das Fenster sagt es.
    Das Bild heisst bilder/produkte/<id>.webp (gross) und <id>-klein.webp, gerechnet mit render/produkte.py. Name und Preis kommen aus sceneo-extra.js.
-   Masse und technische Werte nur nach Herstellerangaben (gelesen am 1.1.2027 bei Raspberry Pi, Home Assistant, Shelly, Sonos, Philips Hue, Aqara und Nuki, am 2.1.2027 bei go-e).
+   Masse und technische Werte nur nach Herstellerangaben (gelesen am 1.1.2027 bei Raspberry Pi, Home Assistant, Shelly, Sonos, Philips Hue, Aqara und Nuki, am 2.1.2027 bei go-e und Lenovo).
    Wird ein Modell festgelegt: offen entfernen und die Eckdaten des Herstellers eintragen. */
 const PRODUKT = {
   pi5: { t: ['Der Raspberry Pi 5 ist ein kleiner Computer und das Gehirn Ihres Smart Homes. Auf ihm läuft Home Assistant: Er empfängt die Meldungen der Sensoren, schaltet Ihre Geräte und führt die Automationen aus.', 'Sie erhalten ihn fertig zusammengebaut im Gehäuse aus unserem 3D-Drucker. Er steht am besten beim Internet-Router und läuft dort unauffällig durch.'],
     f: [['Prozessor', '4 Kerne mit 2,4 GHz'], ['Arbeitsspeicher', '4 oder 8 GB'], ['Anschlüsse', 'Netzwerk, 4 × USB, 2 × Micro-HDMI'], ['Funk', 'WLAN und Bluetooth eingebaut'], ['Dabei', 'Gehäuse, Lüfter, Netzteil, Zusammenbau']] },
   green: { t: ['Das fertige Gerät vom Hersteller von Home Assistant. Netzwerkkabel und Strom einstecken, und die Zentrale ist bereit. Ein Lüfter ist nicht nötig, darum arbeitet sie lautlos.', 'Gut für Licht, Sensoren, Heizung und Energie. Für Kameras mit Aufzeichnung oder Sprachsteuerung ohne Cloud ist sie zu schwach.'],
     f: [['Prozessor', '4 Kerne mit 1,8 GHz'], ['Arbeitsspeicher', '4 GB, fest eingebaut'], ['Speicher', '32 GB, fest eingebaut'], ['Anschlüsse', 'Netzwerk und 2 × USB'], ['Masse', '11,2 × 11,2 × 3,2 cm'], ['Stromverbrauch', 'rund 1,7 bis 3 Watt'], ['Dabei', 'Netzteil und Netzwerkkabel']] },
-  minipc: { offen: 1, t: ['Ein vollwertiger Computer im Kleinformat. Er hat deutlich mehr Reserven als der Raspberry Pi und ist die richtige Zentrale für mehrere Kameras mit Aufzeichnung oder ein Haus mit sehr vielen Geräten.', 'Wir richten Home Assistant darauf ein. Bildschirm und Tastatur braucht es nicht, Sie bedienen alles am Handy, Tablet oder Wandpanel.'],
-    f: [['Arbeitsspeicher', '8 GB'], ['Speicher', 'SSD ab 256 GB eingebaut'], ['Geeignet für', 'bis 8 Kameras']] },
+  minipc: { t: ['Ein vollwertiger Computer im Kleinformat. Er hat deutlich mehr Reserven als der Raspberry Pi und ist die richtige Zentrale für mehrere Kameras mit Aufzeichnung oder ein Haus mit sehr vielen Geräten.', 'Wir richten Home Assistant darauf ein. Bildschirm und Tastatur braucht es nicht, Sie bedienen alles am Handy, Tablet oder Wandpanel.'],
+    f: [['Modell', 'Lenovo V100q'], ['Prozessor', 'Intel N100, 4 Kerne bis 3,4 GHz'], ['Arbeitsspeicher', '8 GB, auf 16 GB erweiterbar'], ['Speicher', 'SSD mit 512 GB eingebaut'], ['Anschlüsse', 'Netzwerk (1 Gbit/s), 5 × USB, HDMI, DisplayPort'], ['Funk', 'WLAN 6 und Bluetooth eingebaut'], ['Masse', '17,9 × 18,3 × 3,7 cm'], ['Geeignet für', 'bis 6 Kameras mit Aufzeichnung'], ['Dabei', 'Netzteil']] },
   sd: { t: ['Eine kleine Speicherkarte, die direkt im Raspberry Pi steckt. Darauf liegen Home Assistant, Ihre Einstellungen und der Verlauf der Messwerte.', 'Die günstige Lösung für den Anfang. Weil die Zentrale Tag und Nacht schreibt, nutzt sich eine Karte schneller ab als eine SSD. Dank der automatischen Backups sind Ihre Einstellungen trotzdem gesichert.'],
     f: [['Grösse', '64 GB'], ['Passt zu', 'Raspberry Pi 5']] },
   ssd: { t: ['Ein Speicher ohne bewegliche Teile, wie er auch in modernen Laptops steckt. Er ist schneller als eine SD-Karte und für den Dauerbetrieb gemacht.', 'Mit Kameras speichert die Zentrale auch die Videos darauf. Wir bauen die SSD ein und richten sie ein.'],
@@ -94,7 +94,7 @@ const PRODUKT = {
     f: [['Inhalt', '4 Stück'], ['Typ', 'CR2032, Lithium, 3 V'], ['Masse', '20 mm breit, 3,2 mm hoch'], ['Passt für', 'Temperatur- und Feuchtesensor Aqara T1 (1 Stück)'], ['Passt nicht für', 'Tür- und Fensterkontakt (braucht CR1632)'], ['Rücknahme', 'alte Batterien gratis']] },
 };
 /* Welches Bild zu welcher Option gehört, wenn die id anders heisst */
-const PRODUKT_ID = { sd64: 'sd', p256: 'ssd', p500: 'ssd', p1000: 'ssd', m256: 'ssd', m500: 'ssd', m1000: 'ssd', m2000: 'ssd', live: 'kam', rec: 'kam' };
+const PRODUKT_ID = { sd64: 'sd', p256: 'ssd', p500: 'ssd', p1000: 'ssd', m500: 'ssd', m1000: 'ssd', m2000: 'ssd', live: 'kam', rec: 'kam' };
 window.sceneoProdukt = (() => {
   const id = o => PRODUKT_ID[o] || o, hat = o => !!PRODUKT[id(o)];
   const bild = (o, klein) => PRODUKT[id(o)].bild || `bilder/produkte/${id(o)}${klein ? '-klein' : ''}.webp`;
