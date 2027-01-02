@@ -617,6 +617,7 @@ input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--verweis);ou
 .ez-ha input:checked+span{background:var(--aktion);color:#fff;box-shadow:none}
 .ez-ha input:focus-visible+span{outline:3px solid var(--verweis);outline-offset:2px}
 .ez-binden{margin-top:36px}
+.ez-kasse[hidden],.ez-kasse [hidden]{display:none}
 .ez-binden [hidden],.ez-binden[hidden]{display:none}
 .ez-summe .ez-weg .btn{margin-top:16px}
 .ez-summe #ez-wegtext{color:var(--ink);font-weight:600}

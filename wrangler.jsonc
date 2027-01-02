@@ -4,6 +4,8 @@
 	"name": "sceneo",
 	"main": "worker/index.js",
 	"compatibility_date": "2026-12-28",
+	// Preise für die Kasse aus website/sceneo-extra.js übernehmen (schreibt worker/preise.js).
+	"build": { "command": "node worker/preise-bauen.mjs" },
 	"assets": {
 		"directory": "website",
 		"binding": "ASSETS",

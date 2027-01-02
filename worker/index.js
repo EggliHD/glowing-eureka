@@ -1,6 +1,7 @@
 /* Sceneo: nimmt das Anfrageformular entgegen und schickt es per E-Mail an info@sceneo.ch.
    Dazu /api/anfahrt: Strassenkilometer von Kerzers bis zur Adresse des Kunden.
    Alles andere liefert Cloudflare direkt aus dem Ordner website. */
+import { kasse, zahlung } from './kasse.js';   // Direkt kaufen mit Stripe
 const AN = 'info@sceneo.ch';
 const VON = { email: 'formular@sceneo.ch', name: 'Sceneo Website' };
 const MAX_BYTES = 100_000;
@@ -106,6 +107,8 @@ export default {
     const pfad = new URL(request.url).pathname;
     if (pfad === '/api/anfrage') return anfrage(request, env);
     if (pfad === '/api/anfahrt') return anfahrt(request);
+    if (pfad === '/api/kasse') return kasse(request, env);
+    if (pfad === '/api/stripe') return zahlung(request, env, m => env.EMAIL.send({ to: AN, from: VON, ...m }));
     return new Response('Nicht gefunden', { status: 404 });
   },
 };
