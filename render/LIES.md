@@ -32,6 +32,11 @@ python3 geraete.py wandpanel 1000 48 aus/wandpanel <ordner mit w1.png und w2.png
 python3 geraete.py ultra 1000 48 aus/ultra                     # Paket «Ultra»: Tablet mit dem 3D-Haus (nimmt website/bilder/energie.webp), Kamera und Türschloss
 AUS=1 python3 geraete.py licht 1000 48 aus/licht-aus    # dieselbe Lampe ausgeschaltet (Kachel «Automationen» zum Schalten)
 python3 streifen.py 1100 40 aus/cob-streifen             # LED-Streifen im Konfigurator, nach website/bilder kopieren
+
+# Produktbilder (Konfigurator, «Einzeln», Pakete): jedes Gerät auf dem Tisch oder an der Wand, 3:2
+python3 produkte.py schloss 1080 40 aus/produkte <ordner mit t.png und w1.png>   # ein Gerät, Namen stehen in NAMEN, rund 1 bis 2 Minuten
+python3 produkte.py alle 1080 40 aus/produkte <ordner mit t.png und w1.png>      # alle, die noch fehlen, rund 45 Minuten auf 4 Kernen
+python3 produktbilder.py aus/produkte ../website/bilder/produkte                 # <id>.webp und <id>-klein.webp
 ```
 
 - Ein Wisch löst genau einen Film aus (rund eine Sekunde). Verweigert das Handy das Abspielen, etwa im Stromsparmodus, blendet `start.js` zum nächsten Standbild über.
@@ -51,3 +56,4 @@ python3 streifen.py 1100 40 aus/cob-streifen             # LED-Streifen im Konfi
 - Karte «Ihr Haus als 3D-Dashboard»: Das Bild ist eine Aufnahme des Dashboards am Mittag, ohne die Lichtpunkte. Die zeichnet `start.js` darüber, und zwar mit eigenen Kopien von Kamera (`VP`), Leitungen (`BOGEN`, `KERN`) und Mittagswerten. Ändern sich in `haus3d.js` das Haus, die Leitungen, die Energie-Ansicht oder `strom()`: `karte.py` neu laufen lassen und diese Kopien in `start.js` nachführen (`VP` gibt das Skript aus), sonst laufen die Punkte neben den Leitungen. Der Knopf der Karte öffnet das Dashboard mit `steuer.mittag()` in derselben Ansicht.
 - Bildschirminhalte von Tablet und Handy: `oberflaeche.html` (Bereiche `#t` und `#p` als `t.png` und `p.png` fotografieren). Die zwei Wandpanels im Format 2:1 zeigen `#w1` und `#w2` (je 1440 x 720, als `w1.png` und `w2.png`).
 - `bausteine.py` stammt aus der Video-Pipeline (`bau3d.py`).
+- Produktbilder: Text und Eckdaten stehen in `website/sceneo-produkte.js`. Ein neues Gerät braucht dort einen Eintrag mit derselben id und eine Funktion mit demselben Namen in `produkte.py` (Kamera: `kamera_`, das Bild heisst `kam`). Die Karten schneiden das Bild auf 2:1 zu, darum bleibt das Gerät in der Mitte. Braucht die Schrift Inter unter /usr/share/fonts (fonts-inter).
