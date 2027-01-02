@@ -112,7 +112,10 @@ const GROUPS = [
     { id: 'smoke', cat: 'Sensoren', n: 'Rauchmelder', d: 'Alarmiert im Raum und zusätzlich auf dem Handy – auch wenn niemand zu Hause ist.', p: 45, ok: s => has('zigbee') },
     { id: 'luft', cat: 'Sensoren', n: 'Luftqualitätssensor (CO₂)', d: 'Misst den CO₂-Gehalt der Raumluft und erinnert Sie ans Lüften, zum Beispiel im Schlafzimmer oder Homeoffice. Mit Netzteil für die Steckdose.', p: 60, ok: s => has('thread') },
     { id: 'storen', cat: 'Storen, Türen und Tore', elektro: true, n: 'Storen- und Rollladensteuerung', d: 'Kleines Modul hinter der bestehenden Storentaste. Storen fahren nach Uhrzeit, Sonne oder per Handy, die Taste funktioniert weiterhin. Für Storen und Rollläden mit Elektromotor, ein Modul pro Motor. Einbau durch einen Elektrofachbetrieb mit Installationsbewilligung.', p: 75 },
-    { id: 'schloss', cat: 'Storen, Türen und Tore', n: 'Smartes Türschloss', d: 'Von Nuki oder Yale. Wird innen auf den Schliesszylinder montiert und öffnet per Handy; der Schlüssel funktioniert weiterhin. Mit Akku, ohne Kabel. Ob Ihre Tür passt, klären wir vorab.', p: 380 },
+    { id: 'schloss', cat: 'Storen, Türen und Tore', n: 'Smartes Türschloss', d: 'Von Nuki oder Yale. Wird innen auf den Schliesszylinder montiert und öffnet per Handy; der Schlüssel funktioniert weiterhin. Ohne Kabel und ohne Bohren, darum beim Umzug schnell wieder weg. Ob Ihre Tür passt, klären wir vorab.', v: [
+      /* Go: Ladenpreis ab CHF 128.50 plus CHF 49 für die einmalige Freischaltung des WLAN bei Nuki (2.1.2027). Ohne sie gibt es nur Bluetooth oder Matter über Thread. */
+      { id: 'schlossgo', k: 'Einfach: Nuki Smart Lock Go', n: 'Türschloss Nuki Smart Lock Go', p: 250, h: 'mit Batterien, WLAN-Freischaltung inbegriffen' },
+      { id: 'schloss', k: 'Mit Akku: Nuki Smart Lock Pro oder Yale', n: 'Smartes Türschloss mit Akku', p: 380 } ] },
     { id: 'klingel', cat: 'Storen, Türen und Tore', elektro: true, n: 'Video-Türklingel', d: 'Zeigt auf dem Handy und dem Dashboard, wer vor der Tür steht, und Sie können direkt antworten. Von Reolink, mit Gong für drinnen. Anschluss am Netzwerkkabel oder am bestehenden Klingelkabel durch einen Elektrofachbetrieb mit Installationsbewilligung.', p: 180 },
     { id: 'garage', cat: 'Storen, Türen und Tore', elektro: true, n: 'Garagentor-Steuerung', d: 'Öffnet und schliesst das Tor per Handy und zeigt, ob es offen steht. Modul und Torkontakt für Ihren bestehenden Torantrieb mit Tastereingang. Einbau durch einen Elektrofachbetrieb mit Installationsbewilligung.', p: 85 },
     { id: 'taster', cat: 'Bedienen', n: 'Funktaster', d: 'Schalter zum Aufkleben, mit Batterie und ohne Kabel. Jede Taste bedient eine eigene Zone oder startet eine Szene, zum Beispiel «Alles aus» an der Haustür.', ok: s => has('zigbee'), v: [
@@ -183,7 +186,19 @@ const visible = g => ({ zentrale: true, kam: !!state.zentrale, ram: isPi(state) 
    Kameras: kam, cams und ram in auswahl (sonst keine Kameras und 4 GB). ohne = Hinweis unter der Liste, breit = Karte über die ganze Breite. */
 const WAND_STROM = '<small>Nicht im Paketpreis: der feste Stromanschluss (230 V). Ihn erstellt ein Elektrofachbetrieb mit Installationsbewilligung des ESTI, abgerechnet nach Aufwand.</small>';
 const PAKET_IMMER = ['Einrichtung vor Ort, Einführung und automatische Backups', 'Weitere Geräte können Sie jederzeit hinzufügen'];
+/* leicht = einfache Pakete ohne Bohren und ohne Elektroarbeiten (Dominic, 2.1.2027): für alle, nicht als Mieterpaket anschreiben, Mietwohnungen nur in der Beschreibung.
+   Bewusst klein gehalten: 4 GB, SD-Karte und die App von Home Assistant statt eines eigenen Dashboards. Unterputz-Schalter stehen hier nicht zur Wahl. */
+const SCHLOSS = '1 [Türschloss Nuki Smart Lock Go|schloss]<small>Ihr Zylinder bleibt, innen steckt dauerhaft ein Schlüssel. Ob Ihre Tür passt, klären wir vorab.</small>';
 const PAKETE = [
+  { id: 'licht', leicht: true, k: 'Der günstigste Einstieg', h: 'Licht', preis: 549, bild: 'produkte/e27', foto: true, p: 'Birnen tauschen, Schalter aufkleben, fertig: Ihr Licht lässt sich dimmen und am Handy steuern. Auch für Mietwohnungen ideal, denn Sie nehmen alles wieder mit.',
+    l: ['[Zentrale mit Home Assistant|pi5]<small>Raspberry Pi 5 mit 4 GB und SD-Karte 64 GB</small>', '{birnen}', '{schalter}', 'Bedienung am Handy mit der App von Home Assistant'],
+    auswahl: { speicher: 'sd64', picks: ['zigbee'], qty: { e27w: 3, dimmer: 1 } } },
+  { id: 'tuer', leicht: true, k: 'Für Tür und Fenster', h: 'Zugang', preis: 849, bild: 'produkte/schloss', foto: true, p: 'Die Tür mit dem Handy öffnen und sehen, ob noch ein Fenster offen steht. Auch für Mietwohnungen geeignet: Beim Auszug nehmen Sie Schloss und Kontakte einfach wieder ab.',
+    l: ['[Zentrale mit Home Assistant|pi5]<small>Raspberry Pi 5 mit 4 GB und SD-Karte 64 GB</small>', SCHLOSS, '4 [Fensterkontakte|door]', 'Bedienung am Handy mit der App von Home Assistant, Zugriff von unterwegs'],
+    auswahl: { speicher: 'sd64', picks: ['zigbee', 'fern'], qty: { schlossgo: 1, door: 4 } } },
+  { id: 'kompakt', leicht: true, k: 'Licht, Tür und Fenster', h: 'Kompakt', preis: 1049, bild: 'wohnen', foto: true, p: 'Alles Wichtige für eine Wohnung: Das Licht geht an, wenn Sie heimkommen, und das Handy ersetzt den Schlüssel. Auch sehr mieterfreundlich, denn beim Umzug kommt alles mit.',
+    l: ['[Zentrale mit Home Assistant|pi5]<small>Raspberry Pi 5 mit 4 GB und SD-Karte 64 GB</small>', SCHLOSS, '{birnen}', '1 [Bewegungsmelder|motion] und 3 [Fensterkontakte|door]', '{schalter}', 'Bedienung am Handy mit der App von Home Assistant, Zugriff von unterwegs'],
+    auswahl: { speicher: 'sd64', picks: ['zigbee', 'fern'], qty: { schlossgo: 1, e27w: 4, motion: 1, door: 3, dimmer: 1 } } },
   { id: 'start', k: 'Für einen Raum', h: 'Start', preis: 699, bild: 'licht', p: 'Klein anfangen: Das Licht geht an, wenn jemand kommt, und lässt sich mit Schalter oder Handy dimmen.',
     l: ['[Zentrale mit Home Assistant|pi5]', '{birnen}', '1 [Bewegungsmelder|motion]', '{schalter}', '1 Dashboard fürs Handy'],
     auswahl: { speicher: 'sd64', picks: ['zigbee'], qty: { e27w: 3, motion: 1, dimmer: 1, dash: 1 } } },
@@ -210,6 +225,7 @@ const SCHALTER = [
   ['aktor', 'Unterputz-Schalter', 'Unterputz-Schalter', 'aktor', 'Macht einen bestehenden Lichtschalter smart. Einbau durch einen Elektrofachbetrieb mit Installationsbewilligung, nach Aufwand'],
   ['taster4', 'Funktaster mit 4 Tasten', 'Funktaster mit 4 Tasten', 'taster', 'Neuer, separater Taster ohne Kabel, zum Beispiel neben dem Bett oder in der Küche'],
   ['dimmer', 'Dimmschalter', 'Dimmschalter', 'dimmer', 'Neuer, separater Schalter ohne Kabel: an, heller, dunkler, aus']];
+const schalterVon = p => p.leicht ? SCHALTER.filter(([id]) => id !== 'aktor') : SCHALTER;
 const menge = (qty, art) => art.reduce((a, [id]) => a + (qty[id] || 0), 0);
 const paketQty = p => ({ ...p.auswahl.qty, ...p.wahl });
 /* Preisunterschied, wenn gleich viele, aber andere Schalter gewählt sind */
@@ -217,7 +233,7 @@ const umbau = (p, qty) => menge(qty, SCHALTER) !== menge(p.auswahl.qty, SCHALTER
 const paket = () => PAKETE.find(p => p.id === state.paket);
 const paketGilt = () => { const p = paket(), a = p && p.auswahl; if (!p || !['pi5', 'minipc'].includes(state.zentrale) || !state.speicher || !a.picks.concat('install').every(k => has(k) || (k === 'plan3d' && has('ort3d')))) return false;
   if (a.kam && (!kamAn(state) || (a.kam === 'rec' && !rec(state)) || state.cams < a.cams)) return false;
-  return menge(state.qty, SCHALTER) >= menge(a.qty, SCHALTER) && Object.entries(a.qty).every(([id, n]) => SCHALTER.some(x => x[0] === id) || (LAMPEN.includes(id) ? LAMPEN : [id]).reduce((a, k) => a + (state.qty[k] || 0), 0) >= n); };
+  return menge(state.qty, SCHALTER) >= menge(a.qty, SCHALTER) && Object.entries(a.qty).every(([id, n]) => SCHALTER.some(x => x[0] === id) || (LAMPEN.includes(id) ? LAMPEN : id === 'schlossgo' ? ['schlossgo', 'schloss'] : [id]).reduce((a, k) => a + (state.qty[k] || 0), 0) >= n); };
 /* Summe der Auswahl ohne Einrichtung vor Ort */
 const warenwert = () => lines().flatMap(([, l]) => l).reduce((a, [n, p]) => a + (typeof p === 'number' && p > 0 && !n.startsWith('Einrichtung vor Ort') ? p : 0), 0);
 function ladePaket(id) {
@@ -265,7 +281,8 @@ const gewaehltText = (p, art) => aufzaehlen(art.filter(([id]) => paketQty(p)[id]
 const paketListe = p => p.l.concat(PAKET_IMMER).map((x, i, a) => `<li${i === a.length - 1 ? ' class="plus"' : ''}>${namen(x.replace('{eek}', () => PR.pfeil('ipadneu')).replace('{birnen}', () => gewaehltText(p, BIRNEN) + ' von Philips Hue, warm bis kalt').replace('{schalter}', () => gewaehltText(p, SCHALTER) + (paketQty(p).aktor ? '<small>Nicht im Paketpreis: der Einbau der Unterputz-Schalter durch einen Elektrofachbetrieb mit Installationsbewilligung, abgerechnet nach Aufwand.</small>' : '')))}</li>`).join('');
 const paketWahl = p => { const teil = (art, titel) => `<fieldset><legend>${titel}</legend>${art.map(([id, n, , k, d]) => `<div class="pk-z" data-zeile="${id}"><span><a href="#pakete" class="pk-name" data-info="${k}">${n}</a><small>${d}</small></span><span class="kq"><button type="button" data-tausch="${id}" data-d="-1" aria-label="${n}: eines weniger">−</button><output></output><button type="button" data-tausch="${id}" data-d="1" aria-label="${n}: eines mehr">+</button></span></div>`).join('')}</fieldset>`;
   const b = menge(p.auswahl.qty, BIRNEN), n = menge(p.auswahl.qty, SCHALTER);
-  return `<details class="pk-wahl"><summary>Fassungen und Schalter wählen</summary>${teil(BIRNEN, `Welche Fassung haben Ihre ${b} Lampen?`)}${teil(SCHALTER, n > 1 ? `Welche ${n} Schalter möchten Sie?` : 'Welchen Schalter möchten Sie?')}<p class="klein">Die Anzahl bleibt gleich. Mehr Geräte oder Birnen mit Farbe wählen Sie über «Paket anpassen».</p></details>`; };
+  if (!b || !n) return '';
+  return `<details class="pk-wahl"><summary>Fassungen und Schalter wählen</summary>${teil(BIRNEN, `Welche Fassung haben Ihre ${b} Lampen?`)}${teil(schalterVon(p), n > 1 ? `Welche ${n} Schalter möchten Sie?` : 'Welchen Schalter möchten Sie?')}<p class="klein">Die Anzahl bleibt gleich. Mehr Geräte oder Birnen mit Farbe wählen Sie über «Paket anpassen».</p></details>`; };
 const paketBilder = p => { const a = p.auswahl, zahl = {}; for (const [id, n] of Object.entries(paketQty(p))) { if (!n) continue; const o = zaehlbar.map(([, o]) => o).find(o => units(o).some(u => u.id === id)); if (PR.hat(o.id)) zahl[o.id] = (zahl[o.id] || 0) + n; }
   return [['pi5', 1], ...(a.cams ? [['kam', a.cams]] : []), ...Object.entries(zahl)].map(([id, n]) => { const name = id === 'kam' ? 'Kamera von Reolink' : GROUPS.flatMap(g => g.opts).find(o => o.id === id).n; return `<button type="button" data-info="${id === 'kam' ? 'live' : id}" aria-label="${n > 1 ? n + '× ' : ''}${name} ansehen"><img src="${PR.bild(id, true)}" width="540" height="360" loading="lazy" alt="">${n > 1 ? `<span>${n}×</span>` : ''}</button>`; }).join(''); };
 
@@ -280,7 +297,10 @@ state = JSON.parse(JSON.stringify(START));
 const karten = $('paket-karten');
 if (karten) {
   /* pk-a, pk-b, pk-c: Kopf, Liste und Knöpfe. Nur die breite Karte ordnet sie am Computer nebeneinander an (start.css). */
-  karten.innerHTML = PAKETE.map(p => `<article data-paket="${p.id}" class="abo-karte paket${p.tipp ? ' fest' : ''}${p.breit ? ' breit' : ''}"><div class="pk-a"><img src="bilder/${p.bild}.webp" width="1000" height="750" loading="lazy" alt=""><p class="k">${p.k}</p><h3>${p.h}</h3><p class="preis"><b>${chf(p.preis)}</b> mit Einrichtung vor Ort</p><p class="spart">Sie sparen ${chf(p.spart)}</p><p class="wozu">${p.p}</p></div><div class="pk-b"><ul>${paketListe(p)}</ul>${paketWahl(p)}${p.ohne ? `<p class="klein">${p.ohne}</p>` : ''}<p class="klein pk-e"></p><p class="klein pk-h">Diese Geräte sind dabei. Tippen Sie auf ein Bild oder einen Namen, um mehr zu erfahren.</p><div class="pk-bilder">${paketBilder(p)}</div></div><div class="pk-c"><button type="button" class="btn" data-bestellen="${p.id}">Paket anfragen</button><button type="button" class="anpassen" data-anpassen="${p.id}">Paket anpassen</button></div></article>`).join('');
+  const karte = p => `<article data-paket="${p.id}" class="abo-karte paket${p.tipp ? ' fest' : ''}${p.breit ? ' breit' : ''}"><div class="pk-a"><img${p.foto ? ' class="foto"' : ''} src="bilder/${p.bild}.webp" width="1000" height="750" loading="lazy" alt=""><p class="k">${p.k}</p><h3>${p.h}</h3><p class="preis"><b>${chf(p.preis)}</b> mit Einrichtung vor Ort</p><p class="spart">Sie sparen ${chf(p.spart)}</p><p class="wozu">${p.p}</p></div><div class="pk-b"><ul>${paketListe(p)}</ul>${paketWahl(p)}${p.ohne ? `<p class="klein">${p.ohne}</p>` : ''}<p class="klein pk-e"></p><p class="klein pk-h">Diese Geräte sind dabei. Tippen Sie auf ein Bild oder einen Namen, um mehr zu erfahren.</p><div class="pk-bilder">${paketBilder(p)}</div></div><div class="pk-c"><button type="button" class="btn" data-bestellen="${p.id}">Paket anfragen</button><button type="button" class="anpassen" data-anpassen="${p.id}">Paket anpassen</button></div></article>`;
+  const gruppe = (titel, satz, l) => `<h3 class="pk-titel">${titel}</h3><p class="sub">${satz}</p><div class="abos drei">${l.map(karte).join('')}</div>`;
+  karten.innerHTML = gruppe('Einfach und schnell eingerichtet', 'Ohne Bohren und ohne Elektroarbeiten: schrauben, kleben, aufsetzen. Passt in fast jedes Zuhause und lässt sich beim Umzug mitnehmen.', PAKETE.filter(p => p.leicht))
+    + gruppe('Mit mehr Ausstattung', 'Mit eigenem Dashboard, mehr Sensoren und auf Wunsch mit Wandpanel.', PAKETE.filter(p => !p.leicht));
   const karteZeigen = p => {
     const k = karten.querySelector(`[data-paket="${p.id}"]`), q = paketQty(p), u = umbau(p, q);
     k.querySelector('.preis b').textContent = chf(p.preis + u); k.querySelector('.pk-e').textContent = `Einzeln im Konfigurator ab ${chf(p.waren + u + ORT_AB)}.`;
@@ -291,7 +311,7 @@ if (karten) {
   };
   /* Anzahl bleibt: Was dazukommt, geht bei der Art mit den meisten Stücken weg. Was weggeht, kommt bei der nächsten Art dazu. */
   const tauschen = (p, id, d) => {
-    const art = BIRNEN.some(x => x[0] === id) ? BIRNEN : SCHALTER, q = paketQty(p), andere = art.map(x => x[0]).filter(x => x !== id), start = andere.find(x => p.auswahl.qty[x]) || andere[0];
+    const art = BIRNEN.some(x => x[0] === id) ? BIRNEN : schalterVon(p), q = paketQty(p), andere = art.map(x => x[0]).filter(x => x !== id), start = andere.find(x => p.auswahl.qty[x]) || andere[0];
     const ziel = d > 0 ? andere.reduce((a, x) => (q[x] || 0) > (q[a] || 0) ? x : a) : start;
     if (!(q[d > 0 ? ziel : id] || 0)) return;
     p.wahl = { ...p.wahl, [id]: (q[id] || 0) + d, [ziel]: (q[ziel] || 0) - d }; karteZeigen(p);
