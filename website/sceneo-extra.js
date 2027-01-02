@@ -33,7 +33,7 @@ const ART = {
 const aboEl = document.querySelector('[data-abo]'), ABO = aboEl ? +aboEl.dataset.abo : 0;
 /* Mindestvertragsdauer des Abos in Monaten: ebenfalls von dort (data-abo-monate). */
 const ABO_MONATE = aboEl ? +aboEl.dataset.aboMonate || 0 : 0, ABO_DAUER = ABO_MONATE ? `Mindestvertragsdauer ${ABO_MONATE} Monate` : '';
-const COB_SET = 80;   // LED-Streifen: Netzteil und Steuerung zusammen, pro Streifen bis 5 Meter (Dominic, 2.1.2027)
+const COB_SET = 90;   // LED-Streifen: Netzteil und Steuerung zusammen, pro Streifen bis 5 Meter (Dominic, 2.1.2027: erst 80, dann mit «ja» 90, damit 20 % bleiben)
 const ORT = 'CHF 250 bis 800', ORT_AB = 250;   // Einrichtung vor Ort: genauer Preis in der Offerte. ORT_AB = tiefster Betrag, Grundlage für «Einzeln im Konfigurator ab»
 const GROUPS = [
   { id: 'zentrale', title: 'Zentrale', text: 'Die Zentrale ist ein kleiner Computer, der bei Ihnen zu Hause steht. Darauf läuft Home Assistant und steuert alle Geräte – auch wenn das Internet einmal ausfällt.', one: true, opts: [
@@ -74,7 +74,7 @@ const GROUPS = [
     /* Bild, Beschreibung und Eckdaten jedes Geräts stehen in sceneo-produkte.js (gleiche id).
        v = Ausführungen mit eigenem Preis und eigener Anzahl. k = kurzer Name auf der Karte, n = Name im Paket.
        Lampen: Ladenpreis plus CHF 20, gerundet (Stand 1.1.2027). Farbpreise sind Vorschläge.
-       LED-Streifen (Dominic, 2.1.2027): weiss CHF 10 und mit Farbe CHF 20 pro Meter, Netzteil und Steuerung zusammen CHF 80 (COB_SET). Weiss läuft über Zigbee,
+       LED-Streifen (Dominic, 2.1.2027): weiss CHF 10 und mit Farbe CHF 20 pro Meter, Netzteil und Steuerung zusammen CHF 90 (COB_SET). Weiss läuft über Zigbee,
        Farbe über WLAN mit WLED (WLED kann kein Thread). e = Einheit hinter dem Preis, h = Hinweis direkt bei der Ausführung, ok = Bedingung nur für diese Ausführung.
        Lautsprecher: Vorschläge. Ladenpreise am 1.1.2027 ab CHF 169 (Era 100), 329 (Era 300) und 668 (Amp); sie brauchen WLAN, kein Zigbee.
        inkl = Einbinden und Einrichten sind im Preis inklusive (Vorgabe vom 1.1.2027); solche Geräte lösen den Hinweis zur Offerte bei erweiterten Paketen nicht aus. */
