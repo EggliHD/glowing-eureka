@@ -159,13 +159,13 @@ def green():
     platte(104, 104, 12, 10, 13, kunst('Platine', (.05, .36, .22), rau=.35), e); [platte(w, h, .6, 13, 13+t, m, e, .3, x=x, y=y) for w, h, t, m, x, y in ((16, 16, 1.5, SCHWARZ, -6, 6), (13, 11, 1.2, SCHWARZ, 16, 8), (11, 13, 1.2, SCHWARZ, -28, 10), (15, 21, 13, STECK, -36, -40), (14, 18, 7, STECK, -12, -41), (14, 18, 7, STECK, 8, -41), (9, 12, 9, SCHWARZ, 32, -43), (30, 4, 3, HGRAU, 15, 36))]
     platte(112, 112, 15, 10.4, 32, glas('Milchglas', (.99, 1, 1), .22), e, 4); zyl(1.5, 1.5, 32, 32.1, GRUEN, e, x=0, y=-44); [zyl(1.5, 1.5, 32, 32.1, m, e, x=x, y=-44) for x, m in ((-8, WLED), (8, leucht('Gelb', (1, .7, .1), 3)))]
     blick((.05, -.42, .225), (0, 0, .012), 72, 7, (0, -.03, .025))
-def minipc():
-    tisch(1.15); e = halter((0, 0, 0), (0, 0, 24)); platte(126, 112, 13, 3, 44, ANTH, e, 2.4); [zyl(7, 7, 0, 4, TIEF, e, x=x, y=y) for x in (-45, 45) for y in (-40, 40)]; platte(116, 102, 9, 43.8, 44.5, SCHWARZ, e, .3)
-    g = halter((0, -56.1, 23), (90, 0, 0), e); platte(112, 32, 4, -1, .35, KLAVIER, g, .2); dreh([(6.1, .3), (6.1, 1), (7, 1), (7, .3)], WLED, g, x=44); zyl(6, 6, .2, 1.1, ANTH, g, .3, x=44)
-    for x, b in ((-43, True), (-23, True)): usb_a(e, x, -56.6, 23, blau=b)
-    h = halter((-4, -56.6, 23), (90, 0, 0), e); platte(10, 4, 1.9, -1, .4, STECK, h); platte(8.6, 2.6, 1.2, .3, .5, TIEF, h); zyl(3.1, 3.1, -1, .5, STECK, h, .3, x=14); zyl(1.8, 1.8, .4, .6, TIEF, h, x=14)
-    w = halter((63.1, 0, 24), (90, 0, 90), e); [platte(2, 17, 1, -.5, .15, TIEF, w, x=-36+k*4.5) for k in range(17)]
-    blick((.06, -.48, .22), (0, 0, .02), 72, 7, (0, -.05, .025))
+def minipc():   # Lenovo V100q: Masse und Anschlüsse vorne (2 USB-A, Kopfhörer) nach Datenblatt, vereinfacht, ohne Logo
+    tisch(1.3); e = halter((0, 0, 0), (0, 0, 24)); platte(179, 183, 5, 2, 36.5, ANTH, e, 1.4); [zyl(7, 7, 0, 3, TIEF, e, x=x, y=y) for x in (-70, 70) for y in (-70, 70)]
+    g = halter((0, -91.6, 19.5), (90, 0, 0), e); platte(172, 28, 3, -1, .35, SCHWARZ, g, .2); dreh([(4.6, .3), (4.6, .8), (5.2, .8), (5.2, .3)], WLED, g, x=74); zyl(4.5, 4.5, .2, .9, ANTH, g, .3, x=74)
+    for x in (-66, -46): usb_a(e, x, -92.1, 19.5, blau=True)
+    h = halter((-28, -92.1, 19.5), (90, 0, 0), e); zyl(3.1, 3.1, -1, .5, STECK, h, .3); zyl(1.8, 1.8, .4, .6, TIEF, h)
+    w = halter((89.6, 0, 20), (90, 0, 90), e); [platte(2, 15, 1, -.5, .15, TIEF, w, x=-50+k*4.5) for k in range(23)]
+    blick((.08, -.66, .31), (0, 0, .015), 72, 7, (0, -.07, .02))
 def sd():
     tisch(.45); e = halter((-.003, -.002, .0), (0, 0, 24)); p = [(-7.5, -5.5), (-7.5, 5.5), (-3, 5.5), (-2, 4.4), (-.5, 4.4), (.3, 5.5), (7.5, 5.5), (7.5, -5.5)]
     u = halter((7, 4, 0), (0, 0, -42), e); pa = [(-12, -16), (12, -16), (12, 12), (8, 16), (-12, 16)]; prisma(pa, 0, 2.1, SCHWARZ, u, .3); platte(20, 21, .8, 2.05, 2.15, GRAU, u, y=1.5); platte(13, 2, .3, 2.14, 2.2, HGRAU, u, y=8); platte(9, 1.3, .3, 2.14, 2.2, HGRAU, u, x=-2, y=4)

@@ -42,7 +42,7 @@ const GROUPS = [
   { id: 'zentrale', title: 'Zentrale', text: 'Die Zentrale ist ein kleiner Computer, der bei Ihnen zu Hause steht. Darauf läuft Home Assistant und steuert alle Geräte – auch wenn das Internet einmal ausfällt.', one: true, opts: [
     { id: 'pi5', n: 'Raspberry Pi 5', d: 'Kleiner, sparsamer Computer, etwa so gross wie eine Zigarettenschachtel. Sie erhalten ihn als fertiges Gerät: Gehäuse aus unserem 3D-Drucker, Lüfter, Netzteil und der Zusammenbau sind im Preis inbegriffen, den gewählten Speicher bauen wir ein. Den Arbeitsspeicher (4 oder 8 GB) wählen Sie in einem späteren Schritt.', p: 260, ab: true },
     { id: 'green', n: 'Home Assistant Green', d: 'Fertiges Gerät vom Hersteller von Home Assistant: einstecken und loslegen. 4 GB Arbeitsspeicher und 32 GB Speicher sind fest eingebaut und lassen sich nicht erweitern.', p: 250 },
-    { id: 'minipc', n: 'Mini-PC', d: 'Kleiner, vollwertiger Computer mit 8 GB Arbeitsspeicher und eingebauter SSD. Die richtige Wahl für mehrere Kameras mit Aufzeichnung oder sehr viele Geräte.', p: 450 } ] },
+    { id: 'minipc', n: 'Mini-PC', d: 'Lenovo V100q: kleiner, vollwertiger Computer mit 8 GB Arbeitsspeicher und eingebauter SSD mit 512 GB. Die richtige Wahl für mehrere Kameras mit Aufzeichnung oder sehr viele Geräte.', p: 490 } ] },
   { id: 'kam', title: 'Kameras', text: 'Möchten Sie Kameras einbinden? Wir liefern Kameras von Reolink für draussen, mit scharfem Bild bei Tag und Nacht. Die Bilder erscheinen auf Ihrem Dashboard.', one: true, cam: 130, opts: [
     { id: 'nein', art: 'nocam', n: 'Keine Kameras', d: 'Lässt sich später jederzeit nachrüsten.', p: 0 },
     { id: 'live', n: 'Nur Livebild', d: 'Sie sehen jederzeit, was die Kameras gerade zeigen. Gespeichert wird nichts.', p: 0 },
@@ -58,10 +58,9 @@ const GROUPS = [
     { id: 'p256', n: 'SSD 256 GB', d: 'Festplatte ohne bewegliche Teile: schneller und deutlich langlebiger als eine SD-Karte. Unsere Empfehlung.', p: 90, ok: s => isPi(s) && !rec(s) },
     { id: 'p500', n: 'SSD 500 GB', d: 'Platz für die Videos von ein bis zwei Kameras über etwa eine Woche.', p: 120, ok: s => isPi(s) && rec(s) },
     { id: 'p1000', n: 'SSD 1 TB', d: 'Doppelt so viel Platz: für mehr Kameras oder längere Aufbewahrung der Videos.', p: 180, ok: s => isPi(s) && rec(s) },
-    { id: 'm256', n: 'SSD 256 GB', d: 'Festplatte ohne bewegliche Teile, eingebaut und im Preis des Mini-PC enthalten.', p: 0, ok: s => isMini(s) && !rec(s) },
-    { id: 'm500', n: 'SSD 500 GB', d: 'Platz für die Videos von wenigen Kameras über etwa eine Woche.', p: 40, ok: s => isMini(s) && rec(s) },
-    { id: 'm1000', n: 'SSD 1 TB', d: 'Für mehrere Kameras oder längere Aufbewahrung der Videos.', p: 90, ok: s => isMini(s) && rec(s) },
-    { id: 'm2000', n: 'SSD 2 TB', d: 'Für viele Kameras oder mehrere Wochen Aufbewahrung.', p: 240, ok: s => isMini(s) && rec(s) } ],
+    { id: 'm500', n: 'SSD 512 GB', d: 'Im Mini-PC eingebaut und im Preis enthalten. Bei Aufzeichnung ist Platz für die Videos von wenigen Kameras über etwa eine Woche.', p: 0, ok: isMini },
+    { id: 'm1000', n: 'SSD 1 TB', d: 'Für mehrere Kameras oder längere Aufbewahrung der Videos.', p: 130, ok: s => isMini(s) && rec(s) },
+    { id: 'm2000', n: 'SSD 2 TB', d: 'Für viele Kameras oder mehrere Wochen Aufbewahrung.', p: 250, ok: s => isMini(s) && rec(s) } ],
     note: s => isGreen(s) ? 'Der Home Assistant Green hat 32 GB fest eingebaut. Eine SSD lässt sich darin nicht einbauen.' : rec(s) ? 'Für die Videoaufzeichnung zeigen wir nur Speicher, der gross genug ist.' : '' },
   { id: 'funk', title: 'Funkmodule', text: 'Damit die Zentrale mit Ihren Geräten sprechen kann. Wir haben alle vier für Sie ausgewählt: So passt später fast jedes Gerät. Was Sie sicher nicht brauchen, können Sie abwählen.', opts: [
     { id: 'zigbee', n: 'Zigbee', d: 'Für Lampen, Taster und Sensoren.', p: 35 },
@@ -172,7 +171,7 @@ const avail = g => g.opts.filter(o => !o.ok || o.ok(state));
 const needsElektro = id => group(id).opts.some(o => o.elektro && state.qty[o.id]);
 const needsExtern = () => group('geraete').opts.some(o => o.extern && state.qty[o.id]);   // neue Wallbox: Anschluss durch einen Fachbetrieb
 const group = id => GROUPS.find(g => g.id === id);
-const camMax = () => rec(state) && isPi(state) ? 2 : isGreen(state) ? 4 : 8;
+const camMax = () => rec(state) && isPi(state) ? 2 : isGreen(state) ? 4 : rec(state) ? 6 : 8;
 /* Which steps are visible: each one appears once the one before it is answered. */
 const visible = g => ({ zentrale: true, kam: !!state.zentrale, ram: isPi(state) && !!state.kam, speicher: !!state.kam && (!isPi(state) || !!state.ram), funk: !!state.speicher,
   wand: !!state.speicher && state.reached >= 1, geraete: !!state.speicher && state.reached >= 2, extras: !!state.speicher && state.reached >= 3, service: !!state.speicher && state.reached >= 4, betreuung: !!state.speicher && state.reached >= 4 })[g.id];
@@ -435,7 +434,7 @@ if (einzelBox) {
     ['Sensoren', cat('Sensoren')],
     ['Kameras, Türen und Storen', [
       { id: 'kam', n: 'Kamera für draussen', d: 'Von Reolink, scharfes Bild bei Tag und Nacht. Jede Kamera braucht ein Netzwerkkabel. Das Verlegen rechnen wir nach Aufwand ab.', p: KAM.cam, mont: true, max: 8 },
-      { id: 'rec', n: 'Aufzeichnung für die Kameras', d: 'Speichert, wenn eine Person im Bild ist, und meldet es aufs Handy. Braucht einen Raspberry Pi 5 mit 8 GB (bis 2 Kameras) oder einen Mini-PC.', p: KAM.opts.find(o => o.id === 'rec').p, eins: true },
+      { id: 'rec', n: 'Aufzeichnung für die Kameras', d: 'Speichert, wenn eine Person im Bild ist, und meldet es aufs Handy. Braucht einen Raspberry Pi 5 mit 8 GB (bis 2 Kameras) oder einen Mini-PC (bis 6 Kameras).', p: KAM.opts.find(o => o.id === 'rec').p, eins: true },
       ...cat('Storen, Türen und Tore')]],
     ['Heizung', cat('Heizung')],
     ['Licht', cat('Licht')],
@@ -480,7 +479,7 @@ if (einzelBox) {
     if (g.some(x => x.mont)) l.push(['Einbinden, einmal für alle Sensoren und Geräte', BIND]);
     if (g.length && ha === 'nein' && !nurBat()) {
       const sp = id => group('speicher').opts.find(o => o.id === id).p;
-      l.push(!wahl.rec ? ['Zentrale mit Home Assistant (Raspberry Pi 5, SD-Karte)', kon('pi5').p + sp('sd64')] : wahl.kam > 2 ? ['Zentrale mit Home Assistant (Mini-PC, SSD 500 GB)', kon('minipc').p + sp('m500')] : ['Zentrale mit Home Assistant (Raspberry Pi 5 mit 8 GB, SSD 500 GB)', kon('pi5').p + kon('r8').p + sp('p500')]);
+      l.push(!wahl.rec ? ['Zentrale mit Home Assistant (Raspberry Pi 5, SD-Karte)', kon('pi5').p + sp('sd64')] : wahl.kam > 2 ? ['Zentrale mit Home Assistant (Mini-PC, SSD 512 GB)', kon('minipc').p + sp('m500')] : ['Zentrale mit Home Assistant (Raspberry Pi 5 mit 8 GB, SSD 500 GB)', kon('pi5').p + kon('r8').p + sp('p500')]);
       for (const f of funk()) l.push([FUNK[f], kon(f).p]);
       l.push(['Einrichtung vor Ort', ORT]);
     }
@@ -522,6 +521,7 @@ if (einzelBox) {
     if (x.statt && wahl[x.id]) wahl[x.statt] = 0;
     if (x.id === 'rec' && wahl.rec && !wahl.kam) wahl.kam = 1;   // Aufzeichnung gibt es nur mit Kamera
     if (x.id === 'kam' && !wahl.kam) wahl.rec = 0;
+    if (wahl.rec) wahl.kam = Math.min(wahl.kam, 6);   // mehr schafft der Mini-PC mit Aufzeichnung nicht
     zeige();
   });
   einzelBox.addEventListener('change', e => { if (e.target.name === 'ez-ha') { ha = e.target.value; zeige(); } });
