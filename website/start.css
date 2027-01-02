@@ -553,6 +553,10 @@ input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--verweis);ou
 @media(min-width:1000px){.abos.drei{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .paket{padding:clamp(24px,2.4vw,32px)}
 .paket img{width:100%;height:170px;object-fit:contain;margin-bottom:14px}
+.paket img.foto{object-fit:cover;border-radius:22px}
+.pk-titel{margin:clamp(44px,5vw,72px) 0 0;font-size:clamp(24px,2.6vw,34px);line-height:1.2}
+.pk-titel+.sub{margin-top:10px}
+.pk-titel~.abos{margin-top:clamp(22px,2.4vw,32px)}
 .paket .preis b{font-size:clamp(42px,4vw,54px)}
 .paket .spart{align-self:flex-start;margin:14px 0 0;padding:5px 13px;border-radius:999px;background:var(--an);color:#08160e;font-weight:700;font-size:15px}
 .paket .wozu{margin:18px 0 0}
