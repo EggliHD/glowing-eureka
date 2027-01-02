@@ -40,8 +40,8 @@ html.rastet{scroll-snap-type:y mandatory;scroll-padding-top:0}
 [data-halt="1"] .film svg{opacity:1;transition:opacity .5s 1s}
 [data-halt="1"] .film svg .p{animation:funk 1.7s linear infinite}
 @keyframes funk{to{stroke-dashoffset:-97}}
-.halt::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(transparent,var(--bg));opacity:0;transition:opacity .4s;pointer-events:none}
-.halt[data-halt="3"]::after{opacity:1;transition-delay:.7s}
+/* Kein Verlauf als eigene Ebene am unteren Rand: Er lag unter dem Bild und war nie zu sehen, liess Chrome ohne Grafikkarte aber
+   das Tagesbild nach der Landung am letzten Halt neu rechnen. Dabei stand alles 0.3 Sekunden still (gemessen am 2.1.2027). */
 .auftakt,.lampen{transition:opacity .3s,transform .5s var(--weich),visibility 0s .3s}
 .halt[data-halt="0"] :is(.auftakt,.lampen){transition:opacity .5s .7s,transform .8s .7s var(--weich)}
 .halt:not([data-halt="0"]) :is(.auftakt,.lampen){opacity:0;visibility:hidden;transform:translateY(-40px)}
@@ -93,7 +93,7 @@ html.rastet{scroll-snap-type:y mandatory;scroll-padding-top:0}
 .ruhig .lampen{bottom:auto;top:calc(100svh - 82px)}
 .ruhig .auftakt+.lampen~.szene,html:not(.js) .auftakt+.lampen~.szene{position:relative;left:auto;right:auto;bottom:auto;opacity:1;visibility:visible;transform:none;margin:0 auto 16px;width:min(560px,calc(100% - 36px))}
 .ruhig .auftakt,html:not(.js) .auftakt{position:absolute}
-.ruhig .halt,html:not(.js) .halt{padding-top:100svh}.ruhig .film,html:not(.js) .film{inset:0 0 auto}.ruhig .halt::after{display:none}
+.ruhig .halt,html:not(.js) .halt{padding-top:100svh}.ruhig .film,html:not(.js) .film{inset:0 0 auto}
 
 /* ---- Leistungen ---- */
 .kacheln{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin-top:clamp(32px,4vw,56px)}
