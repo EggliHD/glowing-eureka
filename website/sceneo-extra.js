@@ -130,7 +130,7 @@ const GROUPS = [
       { id: 'ls100', k: 'Kompakt: Sonos Era 100', n: 'Lautsprecher Sonos Era 100', p: 220 },
       { id: 'ls300', k: 'Gross: Sonos Era 300', n: 'Lautsprecher Sonos Era 300', p: 430 } ] },
     { id: 'lsamp', inkl: true, cat: 'Musik', n: 'Verstärker für Boxen (Sonos Amp)', d: 'Der Sonos Amp macht gewöhnliche Boxen smart. Daran schliessen Sie passive Boxen (ohne eigenen Stromanschluss) oder Einbau-Lautsprecher mit Lautsprecherkabel an. Danach spielen sie dasselbe wie die Sonos-Lautsprecher, auch zusammen mit ihnen. Boxen und Kabel sind im Preis nicht dabei: Sie nutzen Ihre eigenen, oder wir bestimmen die passenden bei Ihnen vor Ort. <b>Einbinden und Einrichten in Ihrem Smart Home sind im Preis inklusive.</b>', p: 870 },
-    /* Batterien (Dominic, 2.1.2027): bat = Zubehör, kein Gerät. Löst weder das Einbinden (CHF 30) noch eine Zentrale oder den Hinweis zur Offerte aus.
+    /* Batterien (Dominic, 2.1.2027): bat = Zubehör, kein Gerät. Löst weder das Einbinden noch eine Zentrale oder den Hinweis zur Offerte aus.
        Ladenpreise: Patona 4er-Set 17, 4 × CR2450 6.65, 4 × CR2032 5.50. */
     { id: 'akkuaa', bat: true, cat: 'Batterien', n: '4er-Set AA-Akkus mit USB-C', d: 'Zum Aufladen direkt am USB-C-Kabel, ohne Ladegerät. Mit 1,5 V, zum Beispiel für Heizkörperthermostate mit AA-Batterien. Gut zu wissen: Die Batterieanzeige des Geräts warnt mit diesen Akkus oft erst spät. Alte Batterien nehmen wir gratis zurück.', p: 25 },
     { id: 'cr2450', bat: true, cat: 'Batterien', n: '4er-Pack Knopfzellen CR2450', d: 'Ersatz für unseren Bewegungsmelder. Er braucht zwei Stück, die Packung reicht also für zwei Wechsel. Alte Batterien nehmen wir gratis zurück.', p: 9 },
@@ -154,7 +154,8 @@ const GROUPS = [
 const START = { zentrale: null, kam: null, cams: 1, ram: null, speicher: null, betreuung: null, picks: ['zigbee', 'zwave', 'thread', 'bt'], qty: {}, mins: {}, reached: 0 };
 let state = JSON.parse(JSON.stringify(START));
 const $ = id => document.getElementById(id);
-const chf = n => n === null ? 'nach Aufwand' : n < 0 ? '− ' + chf(-n) : n ? 'CHF ' + n.toLocaleString('de-CH') : 'inklusive';
+const geldzahl = n => 'CHF ' + n.toLocaleString('de-CH', n % 1 ? { minimumFractionDigits: 2 } : {});   // Rappen nur, wenn es welche gibt (Anfahrt)
+const chf = n => n === null ? 'nach Aufwand' : n < 0 ? '− ' + chf(-n) : n ? geldzahl(n) : 'inklusive';
 const preis = o => o.m ? 'CHF ' + o.m + ' pro Monat' : o.t || (o.ab ? 'ab ' : '') + chf(o.p);
 const has = id => state.picks.includes(id);
 /* Zählbare Einträge einer Option: die Ausführungen oder die Option selbst. */
@@ -468,11 +469,11 @@ function zumFormular() { const k = $('kontakt'); if (k) k.scrollIntoView({ behav
 
 /* ---- Einzelaufträge (#einzeln): einzelne Sachen wählen, ohne Paket und ohne Konfigurator ----
    kon = Preis und Name aus dem Konfigurator, liste = Preis aus der Liste «Einzeln» in index.html (data-einzel).
-   mont = braucht das Einbinden (BIND): Es kostet nur einmal pro Auftrag, egal wie viele Sensoren und Geräte gewählt sind (Dominic, 1.1.2027), ab = «ab»-Preis, eins = nur einmal wählbar, statt = schliesst den anderen Eintrag aus. */
+   mont = braucht das Einbinden (BIND): Es kostet nur einmal pro Auftrag, egal wie viele Sensoren und Geräte gewählt sind (Dominic, 1.1.2027), ger = Gerät, das man auch ohne Einbinden kaufen kann, arbeit = Arbeit vor Ort, da gehört das Einbinden immer dazu, ab = «ab»-Preis, eins = nur einmal wählbar, statt = schliesst den anderen Eintrag aus. */
 const einzelBox = $('einzeln-wahl');
 if (einzelBox) {
   const liste = k => +document.querySelector(`[data-einzel="${k}"]`).dataset.preis;
-  const kon = id => GROUPS.flatMap(g => g.opts).find(o => o.id === id), BIND = liste('einbinden');
+  const kon = id => GROUPS.flatMap(g => g.opts).find(o => o.id === id), BIND = liste('einbinden'), KM = liste('anfahrt');
   /* Alle Geräte des Konfigurators erscheinen hier von selbst, mit Preis und Ausführungen. KURZ = kürzerer Text (sonst der erste Satz von dort),
      braucht() = nötiges Funkmodul, elektro = Einbau nach Aufwand. Im Preis inbegriffen ist das Einbinden bei inkl und bei der Wallbox. */
   const KURZ = { motion: 'Schaltet das Licht, wenn jemand kommt.', door: 'Meldet offene Fenster und Türen.', temp: 'Zeigt das Raumklima.', water: 'Alarm aufs Handy, wenn Wasser austritt.', smoke: 'Alarm im Raum und auf dem Handy.', luft: 'Misst die Raumluft und erinnert ans Lüften.',
@@ -484,7 +485,7 @@ if (einzelBox) {
     laut: 'Von Sonos. Einbinden ist inklusive.', lsamp: 'Macht gewöhnliche Boxen smart. Einbinden ist inklusive.' };
   const braucht = o => { if (!o.ok) return ''; const alt = state.picks, f = ['zigbee', 'thread'].find(k => { state.picks = [k]; return o.ok(state); }); state.picks = alt; return f || ''; };
   const geraet = o => {
-    const x = { d: (KURZ[o.id] || o.d.split('. ')[0] + '.') + (o.elektro ? ' Einbau nach Aufwand.' : o.extern ? ' Anschluss durch einen Elektrofachbetrieb mit Installationsbewilligung, nach Aufwand.' : ''), mont: !o.inkl && !o.bat && o.id !== 'wallbox', bat: o.bat, funk: braucht(o), elektro: o.elektro, extern: o.extern, max: o.max };
+    const x = { d: (KURZ[o.id] || o.d.split('. ')[0] + '.') + (o.elektro ? ' Einbau nach Aufwand.' : o.extern ? ' Anschluss durch einen Elektrofachbetrieb mit Installationsbewilligung, nach Aufwand.' : ''), mont: !o.inkl && !o.bat && !['wallbox', 'ladekabel'].includes(o.id), ger: !o.bat && !['wallbox', 'ladekabel'].includes(o.id), arbeit: o.id === 'wallbox', bat: o.bat, funk: braucht(o), elektro: o.elektro, extern: o.extern, max: o.max };
     return o.v ? { id: o.id, n: o.n, d: x.d, v: o.v.filter(u => !u.min).map(u => ({ ...x, funk: u.ok ? braucht(u) : x.funk, id: u.id, n: u.n, k: u.k, p: u.p, m: u.m, h: u.h })) } : { ...x, id: o.id, n: o.n, p: o.p };
   };
   const cat = (...c) => group('geraete').opts.filter(o => c.includes(o.cat)).map(geraet);
@@ -492,8 +493,8 @@ if (einzelBox) {
   const GERAETE = [
     ['Sensoren', cat('Sensoren')],
     ['Kameras, Türen und Storen', [
-      { id: 'kam', n: 'Kamera für draussen', d: 'Von Reolink, scharfes Bild bei Tag und Nacht. Jede Kamera braucht ein Netzwerkkabel. Das Verlegen rechnen wir nach Aufwand ab.', p: KAM.cam, mont: true, max: 8 },
-      { id: 'rec', n: 'Aufzeichnung für die Kameras', d: 'Speichert, wenn eine Person im Bild ist, und meldet es aufs Handy. Braucht einen Raspberry Pi 5 mit 8 GB (bis 2 Kameras) oder einen Mini-PC (bis 6 Kameras).', p: KAM.opts.find(o => o.id === 'rec').p, eins: true },
+      { id: 'kam', n: 'Kamera für draussen', d: 'Von Reolink, scharfes Bild bei Tag und Nacht. Jede Kamera braucht ein Netzwerkkabel. Das Verlegen rechnen wir nach Aufwand ab.', p: KAM.cam, mont: true, ger: true, max: 8 },
+      { id: 'rec', n: 'Aufzeichnung für die Kameras', d: 'Speichert, wenn eine Person im Bild ist, und meldet es aufs Handy. Braucht einen Raspberry Pi 5 mit 8 GB (bis 2 Kameras) oder einen Mini-PC (bis 6 Kameras).', p: KAM.opts.find(o => o.id === 'rec').p, eins: true, arbeit: true },
       ...cat('Storen, Türen und Tore')]],
     ['Heizung', cat('Heizung')],
     ['Licht', cat('Licht')],
@@ -504,7 +505,7 @@ if (einzelBox) {
     ['Batterien', cat('Batterien')],
   ];
   const EINZELN = [
-    { h: 'Sensoren und Geräte', p: `Sie wählen die Geräte, wir bringen sie mit. Das Einbinden kostet ${chf(BIND)} und Sie zahlen es <b>nur einmal</b>, egal wie viele Sensoren und Geräte Sie wählen. Tippen Sie auf ein Gerät, um mehr zu erfahren.`, bild: 'bilder/sensoren.webp', gruppen: GERAETE },
+    { h: 'Sensoren und Geräte', p: `Kaufen Sie einzelne Geräte und entscheiden Sie selbst, ob wir sie einbinden. Das Einbinden kostet ${chf(BIND)}, und zwar <b>nur einmal</b>, egal wie viele Geräte Sie wählen. Dazu kommt die Anfahrt: ${chf(KM)} pro Kilometer. Tippen Sie auf ein Gerät, um mehr zu erfahren.`, bild: 'bilder/sensoren.webp', gruppen: GERAETE },
     { h: '3D-Modell Ihres Hauses', p: 'Ihr Haus zum Drehen und Antippen: Licht und Geräte direkt im Modell steuern.', bild: 'bilder/energie-klein.webp', voll: true, probe: !!$('haus3d'), l: [
       { id: 'plan3d', n: '3D-Modell nach Plan', d: 'Sie schicken uns Bilder und Pläne.', p: kon('plan3d').p, eins: true, statt: 'ort3d' },
       { id: 'ort3d', n: '3D-Modell vor Ort', d: 'Wir kommen vorbei und machen Fotos.', p: kon('ort3d').p, eins: true, statt: 'plan3d' } ] },
@@ -513,7 +514,7 @@ if (einzelBox) {
       { id: 'auto', n: 'Neue Automation', d: 'Zum Beispiel für Licht, Heizung oder Storen.', p: liste('automation') },
       { id: 'fern', n: kon('fern').n, d: 'Verschlüsselter Zugang vom Handy aus.', p: kon('fern').p, eins: true } ] },
     { h: 'Einbinden und nachrüsten', p: 'Was Sie schon haben, kommt in Ihr Smart Home.', bild: 'bilder/zentrale.webp', l: [
-      { id: 'bind', n: 'Eigene Geräte einbinden', d: 'Zum Beispiel Sensoren oder Lampen, die Sie schon haben.', p: 0, mont: true, kurz: 'Eigenes Gerät', t: `${chf(BIND)} <small>nur einmal, auch bei mehreren Geräten</small>` },
+      { id: 'bind', n: 'Eigene Geräte einbinden', d: 'Zum Beispiel Sensoren oder Lampen, die Sie schon haben.', p: 0, mont: true, arbeit: true, kurz: 'Eigenes Gerät', t: `${chf(BIND)} <small>nur einmal, auch bei mehreren Geräten</small>` },
       { id: 'smart', n: 'Bestehendes Gerät smart machen', d: 'Zum Beispiel Lichtschalter, Storen oder Garagentor. Material kommt dazu.', p: liste('smart'), ab: true },
       { id: 'heizung', n: kon('heizung').n, d: 'Heizung oder Wärmepumpe mit Netzwerkanschluss oder WLAN.', p: kon('heizung').p, eins: true },
       { id: 'energie', n: 'Solaranlage und Energie-Übersicht', d: 'Wechselrichter mit Netzwerkanschluss oder WLAN.', p: kon('energie').p, eins: true } ] },
@@ -523,30 +524,42 @@ if (einzelBox) {
   const funk = () => Object.keys(FUNK).filter(f => gewaehlt().some(x => x.funk === f));
   const nurBat = () => gewaehlt().length > 0 && gewaehlt().every(x => x.bat);   // Batterien allein brauchen keine Zentrale
   let ha = '', uebergeben = false;
+  /* Einbinden (Dominic, 2.1.2027): einmal BIND plus Anfahrt, KM pro Kilometer für den Hinweg. Ohne Einbinden gibt es nur die Geräte.
+     weg = Antwort von /api/anfahrt (worker/index.js): km, ort (erkannte Adresse), geschaetzt. */
+  let binden = true, weg = null, wegFuer = '';
+  const arbeit = () => gewaehlt().some(x => x.arbeit), geraete = () => gewaehlt().some(x => x.ger);
+  const wirBinden = () => arbeit() || (geraete() && binden), nurKauf = () => geraete() && !wirBinden();
   const geld = x => x.t || (x.ab ? 'ab ' : '') + chf(x.p) + (x.m ? ' pro Meter' : '');
   const knopf = x => x.eins ? `<button type="button" class="ez-eins" data-d="0" aria-pressed="false" aria-label="${x.n} wählen"></button>` : `<span class="ez-zahl"><button type="button" data-d="-1" aria-label="${x.n}: ${x.m ? 'einen Meter' : 'eines'} weniger" hidden>−</button><output hidden>0</output><button type="button" data-d="1" aria-label="${x.n}: ${x.m ? 'einen Meter' : 'eines'} mehr">+</button></span>`;
   const foto = x => PR.hat(x.id) ? `<button type="button" class="ez-bild" data-info="${x.id === 'kam' ? 'live' : x.id}" aria-label="${x.n} ansehen"><img src="${PR.bild(x.id, true)}" width="540" height="360" loading="lazy" alt=""></button>` : '';
   const zeile = x => x.v ? `<li class="ez-mehr mitbild">${foto(x)}<span class="ez-t">${text(x, x.id === 'kam' ? 'live' : x.id)}</span>${x.v.map(u => `<div data-ez="${u.id}"${u.h ? ' class="mith"' : ''}><span class="ez-t">${u.k}<i>${geld(u)}${PR.pfeil(u.id)}</i></span>${knopf(u)}${u.h ? `<small class="ez-h">${u.h}</small>` : ''}</div>`).join('')}</li>` : `<li data-ez="${x.id}"${PR.hat(x.id) ? ' class="mitbild"' : ''}>${foto(x)}<span class="ez-t">${text(x, x.id === 'kam' ? 'live' : x.id)}<i>${geld(x)}${PR.pfeil(x.id)}</i></span>${knopf(x)}</li>`;
   einzelBox.innerHTML = `<div class="ez-wahl"><div class="ez-karten">${EINZELN.map((k, i) => `<article class="ez-karte${k.gruppen ? ' breit' : ''} zeig" style="--i:${i}"><img${k.voll ? ' class="voll"' : ''}${k.probe ? ' data-probe' : ''} src="${k.bild}" width="1000" height="750" loading="lazy" alt=""><div><h3>${k.h}</h3><p>${k.p}</p>${k.probe ? '<button type="button" class="btn ez-probe" data-probe>Beispielhaus ausprobieren</button>' : ''}</div>${k.gruppen ? `<div class="ez-gruppen">${k.gruppen.map(([t, l], j) => `<details${j ? '' : ' open'}><summary><span>${t}<em></em></span></summary><ul>${l.map(zeile).join('')}</ul></details>`).join('')}</div>` : `<ul>${k.l.map(zeile).join('')}</ul>`}</article>`).join('')}</div>
    <div class="ez-leiste" hidden><span><b id="ez-n"></b><span id="ez-s"></span></span><a class="btn" href="#ez-summe">Zur Anfrage</a></div></div>
-   <div class="ez-summe" id="ez-summe"><div><h3>Haben Sie schon Home Assistant?</h3><p>Home Assistant ist das Programm, das alles verbindet. Es läuft auf einer kleinen Zentrale bei Ihnen zu Hause.</p><div class="ez-ha" role="radiogroup" aria-label="Haben Sie schon Home Assistant?">${[['ja', 'Ja'], ['nein', 'Nein'], ['offen', 'Weiss nicht']].map(([v, t]) => `<label><input type="radio" name="ez-ha" value="${v}"><span>${t}</span></label>`).join('')}</div><p class="ez-hinweis" id="ez-hinweis" aria-live="polite"></p></div>
+   <div class="ez-summe" id="ez-summe"><div><h3>Haben Sie schon Home Assistant?</h3><p>Home Assistant ist das Programm, das alles verbindet. Es läuft auf einer kleinen Zentrale bei Ihnen zu Hause.</p><div class="ez-ha" role="radiogroup" aria-label="Haben Sie schon Home Assistant?">${[['ja', 'Ja'], ['nein', 'Nein'], ['offen', 'Weiss nicht']].map(([v, t]) => `<label><input type="radio" name="ez-ha" value="${v}"><span>${t}</span></label>`).join('')}</div><p class="ez-hinweis" id="ez-hinweis" aria-live="polite"></p>
+   <div class="ez-binden" id="ez-binden"><h3 id="ez-bh">Sollen wir die Geräte einbinden?</h3><p id="ez-bt"></p><div class="ez-ha" id="ez-bwahl" role="radiogroup" aria-labelledby="ez-bh"><label><input type="radio" name="ez-binden" value="ja" checked><span>Ja, einbinden</span></label><label><input type="radio" name="ez-binden" value="nein"><span>Nein, nur kaufen</span></label></div>
+   <form class="ez-weg" id="ez-weg" novalidate><p>Geben Sie Ihre Adresse ein, dann rechnen wir die Anfahrt gleich aus.</p><div class="felder"><div><label class="f" for="ez-str">Strasse und Nummer</label><input class="t" id="ez-str" autocomplete="address-line1" maxlength="80"></div><div><label class="f" for="ez-plz">PLZ und Ort</label><input class="t" id="ez-plz" autocomplete="postal-code" maxlength="60"></div></div><button class="btn plain" type="submit">Anfahrt berechnen</button><p id="ez-wegtext" role="status"></p><p class="ez-quelle">Die Adresse geht zum Berechnen an swisstopo, der ungefähre Standort an den Routendienst von FOSSGIS. <a href="datenschutz.html#anfahrt">Datenschutz</a>. Strassendaten: © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>, <a href="https://www.openstreetmap.org/fixthemap" rel="noopener">Kartenfehler melden</a></p></form></div></div>
    <div><h3>Ihre Auswahl</h3><ul class="kitems" id="ez-liste"></ul><div class="ktotal"><span id="ez-wort">Richtpreis</span><b id="ez-total"></b></div><p class="knote">Unverbindlich, in CHF. Arbeiten an der festen 230-V-Installation übernimmt ein Elektrofachbetrieb mit Installationsbewilligung des ESTI, den wir beauftragen. Abgerechnet wird nach Aufwand.</p><p class="knote" id="ez-wb" hidden>${WB_INFO}</p><button type="button" class="btn" id="ez-senden">In die Anfrage übernehmen</button></div></div>`;
   const posten = () => {
     const g = gewaehlt(), l = g.map(x => [(x.eins ? '' : wahl[x.id] + (x.m ? ' m ' : ' × ')) + (x.kurz || x.n), x.kurz ? 'vorhanden' : wahl[x.id] * x.p, x.ab]);
     const sets = Math.ceil((wahl.cobw || 0) / 5) + Math.ceil((wahl.cobc || 0) / 5);
     if (sets) l.push([`${sets} × ${COBSET.n}`, sets * COBSET.p]);
-    if (g.some(x => x.mont)) l.push(['Einbinden, einmal für alle Sensoren und Geräte', BIND]);
+    const kauf = nurKauf(), nicht = kauf ? 'nicht dabei' : 'nach Aufwand';
+    if (wirBinden()) {
+      if (g.some(x => x.mont)) l.push(['Einbinden, einmal für alle Sensoren und Geräte', BIND]);
+      l.push(weg ? [`Anfahrt, ${weg.geschaetzt ? 'rund ' : ''}${weg.km} km × ${chf(KM)}`, weg.km * KM] : ['Anfahrt', chf(KM) + ' pro km']);
+    } else if (kauf) l.push(['Einbinden', 'nicht dabei'], ['Lieferung', 'gemäss Offerte']);
     if (g.length && ha === 'nein' && !nurBat()) {
       const sp = id => group('speicher').opts.find(o => o.id === id).p;
       l.push(!wahl.rec ? ['Zentrale mit Home Assistant (Raspberry Pi 5, SD-Karte)', kon('pi5').p + sp('sd64')] : wahl.kam > 2 ? ['Zentrale mit Home Assistant (Mini-PC, SSD 512 GB)', kon('minipc').p + sp('m500')] : ['Zentrale mit Home Assistant (Raspberry Pi 5 mit 8 GB, SSD 500 GB)', kon('pi5').p + kon('r8').p + sp('p500')]);
       for (const f of funk()) l.push([FUNK[f], kon(f).p]);
-      l.push(['Einrichtung vor Ort', ORT]);
+      if (!kauf) l.push(['Einrichtung vor Ort', ORT]);
     }
-    if (g.some(x => x.elektro)) l.push(['Fester Anschluss und Einbau', 'nach Aufwand']);
-    if (wahl.kam) l.push(['Netzwerkkabel zu den Kameras', 'nach Aufwand']);
-    if (g.some(x => x.extern)) l.push([WB_POSTEN, 'nach Aufwand']);
+    if (g.some(x => x.elektro)) l.push(['Fester Anschluss und Einbau', nicht]);
+    if (wahl.kam) l.push(['Netzwerkkabel zu den Kameras', nicht]);
+    if (g.some(x => x.extern)) l.push([WB_POSTEN, nicht]);
     return l;
   };
+  const adresse = () => [$('ez-str'), $('ez-plz')].map(i => i.value.trim()).filter(Boolean).join(', ');
   const zeige = () => {
     for (const li of einzelBox.querySelectorAll('[data-ez]')) {
       const n = wahl[li.dataset.ez] || 0, eins = li.querySelector('.ez-eins'); li.classList.toggle('an', !!n);
@@ -557,24 +570,31 @@ if (einzelBox) {
     }
     for (const d of einzelBox.querySelectorAll('details')) { const n = d.querySelectorAll('.an').length; d.querySelector('em').textContent = n ? n + ' gewählt' : ''; }
     const l = posten(), sum = l.reduce((a, [, p]) => a + (typeof p === 'number' ? p : 0), 0), stueck = gewaehlt().reduce((a, x) => a + (x.m ? 1 : wahl[x.id]), 0);
-    const total = (l.some(x => x[2]) ? 'ab ' : '') + 'CHF ' + sum.toLocaleString('de-CH');
+    const total = (l.some(x => x[2]) ? 'ab ' : '') + geldzahl(sum);
     einzelBox.querySelector('.ez-leiste').hidden = !stueck;
     $('ez-n').textContent = stueck + ' ausgewählt'; $('ez-s').textContent = total; $('ez-total').textContent = total;
-    const wort = ha === 'nein' && stueck && !nurBat() ? 'Richtpreis ohne Einrichtung' : 'Richtpreis'; $('ez-wort').textContent = wort;
+    const kauf = nurKauf(), ohne = [ha === 'nein' && stueck && !nurBat() && !kauf && 'Einrichtung', wirBinden() && !weg && 'Anfahrt'].filter(Boolean);
+    const wort = 'Richtpreis' + (ohne.length ? ' ohne ' + ohne.join(' und ') : ''); $('ez-wort').textContent = wort;
     $('ez-liste').innerHTML = l.map(([n, p, ab]) => `<li><span>${n}</span><span>${typeof p === 'string' ? p : (ab ? 'ab ' : '') + chf(p)}</span></li>`).join('') || '<li><span>Noch nichts ausgewählt</span><span></span></li>';
     $('ez-senden').disabled = !stueck; $('ez-wb').hidden = !gewaehlt().some(x => x.extern);
+    $('ez-binden').hidden = stueck > 0 && !geraete() && !arbeit(); $('ez-bwahl').hidden = arbeit(); $('ez-weg').hidden = stueck > 0 ? !wirBinden() : !binden;
+    $('ez-bh').textContent = arbeit() ? 'Einbinden und Anfahrt' : 'Sollen wir die Geräte einbinden?';
+    $('ez-bt').textContent = arbeit() ? `Ihre Auswahl enthält Arbeiten bei Ihnen zu Hause. Dazu kommt die Anfahrt: ${chf(KM)} pro Kilometer, nur für den Hinweg.`
+      : binden ? `Wir kommen vorbei und verbinden alles mit Ihrem Home Assistant. Das kostet einmal ${chf(BIND)} plus ${chf(KM)} pro Kilometer Anfahrt, nur für den Hinweg. Bei Lautsprechern von Sonos zahlen Sie nur die Anfahrt.`
+      : 'Sie erhalten nur die Geräte und verbinden sie selbst. Den festen Anschluss ans 230-V-Netz darf nur ein Betrieb mit Installationsbewilligung machen.';
     const start = PAKETE[0];
     $('ez-hinweis').innerHTML = nurBat() ? 'Für dieses Zubehör allein braucht es keine Zentrale.' : ha === 'ja' ? 'Gut, dann braucht es keine neue Zentrale.' + (funk().length ? ` Ihre Auswahl braucht Funk. Falls er bei Ihnen noch fehlt: ${funk().map(f => `${FUNK[f]} ${chf(kon(f).p)}`).join(', ')}.` : '')
+      : ha === 'nein' && kauf ? 'Ohne Zentrale laufen die Geräte nicht im Smart Home, darum ist sie in der Summe dabei. Home Assistant richten Sie selbst ein: <a href="anleitung-erste-schritte.html">Erste Schritte</a>.'
       : ha === 'nein' ? `Dann kommt einmalig eine Zentrale mit Einrichtung dazu. Den genauen Preis der Einrichtung sehen Sie in der Offerte. Oft günstiger: das <a href="#pakete">Paket «${start.h}» für ${chf(start.preis)}</a>, dort ist beides dabei.`
       : ha === 'offen' ? 'Kein Problem, das klären wir mit Ihnen, bevor etwas bestellt wird.' : '';
-    einzelText = !stueck ? '' : 'Einzelauftrag:\n' + l.map(([n, p, ab]) => `- ${n} (${typeof p === 'string' ? p : (ab ? 'ab ' : '') + chf(p)})`).join('\n') + `\nHome Assistant vorhanden: ${{ ja: 'ja', nein: 'nein', offen: 'weiss nicht' }[ha] || 'keine Angabe'}\n${wort}: ${total}`;
+    einzelText = !stueck ? '' : 'Einzelauftrag:\n' + l.map(([n, p, ab]) => `- ${n} (${typeof p === 'string' ? p : (ab ? 'ab ' : '') + chf(p)})`).join('\n') + `\nHome Assistant vorhanden: ${{ ja: 'ja', nein: 'nein', offen: 'weiss nicht' }[ha] || 'keine Angabe'}${geraete() || arbeit() ? `\nEinbinden durch Eggli Sceneo: ${wirBinden() ? 'ja' : 'nein, nur Geräte kaufen'}` : ''}${wirBinden() && adresse() ? `\nAdresse: ${adresse()}` : ''}\n${wort}: ${total}`;
     if (uebergeben) anfrageText();   // spätere Änderungen gelten auch im Formular
   };
   einzelBox.addEventListener('click', e => {
     const b = e.target.closest('button'), li = e.target.closest('[data-ez]'), i = e.target.closest('[data-info]');
     const pr = e.target.closest('[data-probe]'); if (pr) { probe(pr); return; }
     if (i) { info(i.dataset.info); return; }
-    if (b && b.id === 'ez-senden') { uebergeben = true; const w = $('w7'); if (w) w.checked = true; anfrageText(); zumFormular(); return; }
+    if (b && b.id === 'ez-senden') { uebergeben = true; const w = $('w7'); if (w) w.checked = true; const ort = $('ort'); if (ort && !ort.value && wirBinden()) ort.value = $('ez-plz').value.trim(); anfrageText(); zumFormular(); return; }
     if (!b || !li) return;
     const x = alle.find(y => y.id === li.dataset.ez), n = wahl[x.id] || 0;
     wahl[x.id] = x.eins ? +!n : Math.min(x.max || MAX, Math.max(0, n + +b.dataset.d));
@@ -584,7 +604,26 @@ if (einzelBox) {
     if (wahl.rec) wahl.kam = Math.min(wahl.kam, 6);   // mehr schafft der Mini-PC mit Aufzeichnung nicht
     zeige();
   });
-  einzelBox.addEventListener('change', e => { if (e.target.name === 'ez-ha') { ha = e.target.value; zeige(); } });
+  einzelBox.addEventListener('change', e => {
+    if (e.target.name === 'ez-ha') { ha = e.target.value; zeige(); }
+    if (e.target.name === 'ez-binden') { binden = e.target.value === 'ja'; zeige(); }
+    if (['ez-str', 'ez-plz'].includes(e.target.id) && $('ez-str').value.trim() && /\b\d{4}\b/.test($('ez-plz').value)) rechneWeg();   // beide Felder ausgefüllt: gleich rechnen
+  });
+  const wegText = t => { $('ez-wegtext').textContent = t; };
+  async function rechneWeg() {
+    const str = $('ez-str').value.trim(), plz = $('ez-plz').value.trim(), fuer = str + '|' + plz;
+    if (fuer === wegFuer) return;   // läuft schon oder ist schon gerechnet
+    if (!/\b\d{4}\b/.test(plz)) { wegText('Bitte geben Sie Ihre Postleitzahl ein.'); $('ez-plz').focus(); return; }
+    wegFuer = fuer; weg = null; wegText('Die Anfahrt wird berechnet …');
+    let a = null;
+    try { const r = await fetch('/api/anfahrt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ strasse: str, plz }) }); a = r.ok || r.status === 404 ? await r.json() : null; } catch (e) { /* Meldung unten */ }
+    if (wegFuer !== fuer) return;   // inzwischen steht eine andere Adresse da
+    if (a && a.km >= 0) { weg = a; wegText(`${a.ort}: ${a.geschaetzt ? 'geschätzt ' : ''}${a.km} km, Anfahrt ${a.km ? chf(a.km * KM) : 'gratis'}.`); }
+    else { wegFuer = ''; wegText(a && a.fehler === 'adresse' ? 'Diese Adresse finden wir nicht. Bitte prüfen Sie Strasse und Postleitzahl.' : `Das Berechnen klappt gerade nicht. Sie können trotzdem anfragen, die Anfahrt (${chf(KM)} pro km) steht dann in der Offerte.`); }
+    zeige();
+  }
+  $('ez-weg').addEventListener('submit', e => { e.preventDefault(); rechneWeg(); });
+  $('ez-weg').addEventListener('input', () => { wegFuer = ''; wegText(''); weg = null; zeige(); });
   zeige();
 }
 render();
