@@ -616,6 +616,12 @@ input.t:focus-visible,textarea:focus-visible{outline:3px solid var(--verweis);ou
 .ez-ha span{display:grid;place-items:center;min-height:48px;padding:0 20px;border-radius:999px;color:var(--verweis);font-weight:600;box-shadow:inset 0 0 0 1px var(--line)}
 .ez-ha input:checked+span{background:var(--aktion);color:#fff;box-shadow:none}
 .ez-ha input:focus-visible+span{outline:3px solid var(--verweis);outline-offset:2px}
+.ez-binden{margin-top:36px}
+.ez-binden [hidden],.ez-binden[hidden]{display:none}
+.ez-summe .ez-weg .btn{margin-top:16px}
+.ez-summe #ez-wegtext{color:var(--ink);font-weight:600}
+.ez-summe #ez-wegtext:empty{display:none}
+.ez-summe .ez-quelle{font-size:14px;line-height:1.45}
 @media(min-width:860px){.ez-summe{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Karte mit allen Geräten: aufklappbare Gruppen, am Computer in zwei Spalten */
 .ez-mehr{flex-wrap:wrap}
