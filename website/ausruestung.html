@@ -45,7 +45,7 @@
 <main>
 <section class="band">
  <div class="wrap">
-  <p class="ad"><b>Werbung:</b> Die Links auf dieser Seite sind Partnerlinks. Kaufen Sie darüber ein, erhalten wir eine kleine Provision. Am Preis ändert sich für Sie nichts.</p>
+  <p class="ad"><b>Gut zu wissen:</b> Die Links führen zu den Herstellern. Wir erhalten dafür keine Provision. Einige dieser Geräte verkaufen wir auch selbst, Sie finden sie im <a href="index.html#konfigurator">Konfigurator</a>.</p>
   <div id="list"></div>
  </div>
 </section>
@@ -56,11 +56,11 @@
   <p><b>Sceneo</b> ist ein Zweierteam aus der Schweiz für Home Assistant und Smart Home.</p>
   <p><b>Folgen Sie uns:</b> @sceneo.ch auf YouTube, TikTok und Instagram · <a href="https://sceneo.ch">sceneo.ch</a></p>
   <p><a href="ueber-uns.html">Über uns</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="mailto:info@sceneo.ch">info@sceneo.ch</a></p>
-  <p>Angaben ohne Gewähr, Stand Dezember 2026. Preise und Verfügbarkeit der Produkte sehen Sie beim jeweiligen Shop.</p>
+  <p>Preise in CHF, Stand Januar 2027. Verbindlich ist Ihre Offerte.</p>
  </div>
 </footer>
 <script>
-/* Partnerlinks: hier die url-Felder durch Ihre Partnerlinks ersetzen. */
+/* Die Links führen ohne Provision zu den Herstellern. Werden daraus Partnerlinks: Hinweis oben wieder als «Werbung» kennzeichnen, rel="noopener sponsored" setzen und datenschutz.html ergänzen. */
 const cats=[
  {id:'messen',name:'Energie messen',items:[
   {n:'Shelly Pro 3EM',d:'Dreiphasiger Energiezähler für den Verteiler. Er misst Einspeisung und Bezug in Echtzeit und ist die Grundlage für jede Überschusssteuerung.',t:['Hutschiene','Home Assistant'],w:['Einbau durch bewilligte Fachperson'],url:'https://www.shelly.com'},
@@ -84,7 +84,7 @@ const cats=[
   {n:'Sonos Era 100',d:'Kompakter WLAN-Lautsprecher für Spotify, Apple Music und Internetradio. Home Assistant findet ihn von selbst im Netzwerk und steuert Lautstärke, Wiedergabe und Gruppen direkt vom Dashboard aus.',t:['WLAN','Home Assistant'],w:[],url:'https://www.sonos.com'}
  ]}
 ];
-document.getElementById('list').innerHTML=cats.map(c=>`<div class="cat"><h3 class="ch">${c.name}</h3><div class="grid">${c.items.map(i=>`<article class="card"><h4>${i.n}</h4><p>${i.d}</p><div class="tags">${i.t.map(x=>`<span class="tag">${x}</span>`).join('')}${i.w.map(x=>`<span class="tag w">${x}</span>`).join('')}</div><a class="btn" href="${i.url}" target="_blank" rel="noopener sponsored">Ansehen <span aria-hidden="true">→</span></a></article>`).join('')}</div></div>`).join('');
+document.getElementById('list').innerHTML=cats.map(c=>`<div class="cat"><h3 class="ch">${c.name}</h3><div class="grid">${c.items.map(i=>`<article class="card"><h4>${i.n}</h4><p>${i.d}</p><div class="tags">${i.t.map(x=>`<span class="tag">${x}</span>`).join('')}${i.w.map(x=>`<span class="tag w">${x}</span>`).join('')}</div><a class="btn" href="${i.url}" target="_blank" rel="noopener">Ansehen <span aria-hidden="true">→</span></a></article>`).join('')}</div></div>`).join('');
 </script>
 <script src="sceneo-glas.js"></script>
 </body>
