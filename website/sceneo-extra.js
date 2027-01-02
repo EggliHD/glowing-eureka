@@ -39,7 +39,7 @@ const GROUPS = [
     { id: 'pi5', n: 'Raspberry Pi 5', d: 'Kleiner, sparsamer Computer, etwa so gross wie eine Zigarettenschachtel. Sie erhalten ihn als fertiges Gerät: Gehäuse aus unserem 3D-Drucker, Lüfter, Netzteil und der Zusammenbau sind im Preis inbegriffen, den gewählten Speicher bauen wir ein. Den Arbeitsspeicher (4 oder 8 GB) wählen Sie in einem späteren Schritt.', p: 260, ab: true },
     { id: 'green', n: 'Home Assistant Green', d: 'Fertiges Gerät vom Hersteller von Home Assistant: einstecken und loslegen. 4 GB Arbeitsspeicher und 32 GB Speicher sind fest eingebaut und lassen sich nicht erweitern.', p: 240 },
     { id: 'minipc', n: 'Mini-PC', d: 'Kleiner, vollwertiger Computer mit 8 GB Arbeitsspeicher und eingebauter SSD. Die richtige Wahl für mehrere Kameras mit Aufzeichnung oder sehr viele Geräte.', p: 400 } ] },
-  { id: 'kam', title: 'Kameras', text: 'Möchten Sie Kameras einbinden? Wir liefern Kameras von Reolink für draussen, mit scharfem Bild bei Tag und Nacht. Die Bilder erscheinen auf Ihrem Dashboard.', one: true, cam: 100, opts: [
+  { id: 'kam', title: 'Kameras', text: 'Möchten Sie Kameras einbinden? Wir liefern Kameras von Reolink für draussen, mit scharfem Bild bei Tag und Nacht. Die Bilder erscheinen auf Ihrem Dashboard.', one: true, cam: 130, opts: [
     { id: 'nein', art: 'nocam', n: 'Keine Kameras', d: 'Lässt sich später jederzeit nachrüsten.', p: 0 },
     { id: 'live', n: 'Nur Livebild', d: 'Sie sehen jederzeit, was die Kameras gerade zeigen. Gespeichert wird nichts.', p: 0 },
     { id: 'rec', n: 'Mit Aufzeichnung', d: 'Die Zentrale erkennt selbst, ob eine Person im Bild ist, speichert nur diese Momente und meldet sie aufs Handy. Die Videos bleiben bei Ihnen zu Hause.', p: 150, ok: s => !isGreen(s), why: 'Aufzeichnung: braucht einen Raspberry Pi 5 oder Mini-PC.' } ],
@@ -103,7 +103,7 @@ const GROUPS = [
     { id: 'luft', cat: 'Sensoren', n: 'Luftqualitätssensor (CO₂)', d: 'Misst den CO₂-Gehalt der Raumluft und erinnert Sie ans Lüften, zum Beispiel im Schlafzimmer oder Homeoffice. Mit Netzteil für die Steckdose.', p: 50, ok: s => has('thread') },
     { id: 'storen', cat: 'Storen, Türen und Tore', elektro: true, n: 'Storen- und Rollladensteuerung', d: 'Kleines Modul hinter der bestehenden Storentaste. Storen fahren nach Uhrzeit, Sonne oder per Handy, die Taste funktioniert weiterhin. Für Storen und Rollläden mit Elektromotor, ein Modul pro Motor. Einbau durch unseren Elektroinstallateur.', p: 75 },
     { id: 'schloss', cat: 'Storen, Türen und Tore', n: 'Smartes Türschloss', d: 'Von Nuki oder Yale. Wird innen auf den Schliesszylinder montiert und öffnet per Handy; der Schlüssel funktioniert weiterhin. Mit Akku, ohne Kabel. Ob Ihre Tür passt, klären wir vorab.', p: 380 },
-    { id: 'klingel', cat: 'Storen, Türen und Tore', elektro: true, n: 'Video-Türklingel', d: 'Zeigt auf dem Handy und dem Dashboard, wer vor der Tür steht, und Sie können direkt antworten. Mit Gong für drinnen. Anschluss am bestehenden Klingelkabel oder Netzwerkkabel durch unseren Elektroinstallateur.', p: 180 },
+    { id: 'klingel', cat: 'Storen, Türen und Tore', elektro: true, n: 'Video-Türklingel', d: 'Zeigt auf dem Handy und dem Dashboard, wer vor der Tür steht, und Sie können direkt antworten. Von Reolink, mit Gong für drinnen. Anschluss am Netzwerkkabel oder am bestehenden Klingelkabel durch unseren Elektroinstallateur.', p: 180 },
     { id: 'garage', cat: 'Storen, Türen und Tore', elektro: true, n: 'Garagentor-Steuerung', d: 'Öffnet und schliesst das Tor per Handy und zeigt, ob es offen steht. Modul und Torkontakt für Ihren bestehenden Torantrieb mit Tastereingang. Einbau durch unseren Elektroinstallateur.', p: 85 },
     { id: 'taster', cat: 'Bedienen', n: 'Funktaster', d: 'Schalter zum Aufkleben, mit Batterie und ohne Kabel. Jede Taste bedient eine eigene Zone oder startet eine Szene, zum Beispiel «Alles aus» an der Haustür.', ok: s => has('zigbee'), v: [
       { id: 'taster1', k: '1 Taste', n: 'Funktaster mit 1 Taste', p: 35 },
@@ -143,8 +143,10 @@ const has = id => state.picks.includes(id);
 const units = o => o.v || [o];
 /* Option mit Anzahl (zahl: true oder ganzer Schritt mit qty: true) */
 /* Bildfläche einer Karte: 3D-Bild des Produkts oder Zeichnung. mehr() = Knopf zum Produktfenster. */
-const bildfeld = o => PR.hat(o.id) ? `<span class="kfig foto${o.id === 'rec' ? ' rec' : ''}"><img src="${PR.bild(o.id, true)}" alt="" width="540" height="360" decoding="async"></span>` : o.art ? `<span class="kfig">${ART[o.art]}</span>` : '';
+const bildfeld = (o, auf) => PR.hat(o.id) ? `<span class="kfig foto${o.id === 'rec' ? ' rec' : ''}"${auf ? ` data-info="${o.id}"` : ''}><img src="${PR.bild(o.id, true)}" alt="" width="540" height="360" decoding="async"></span>` : o.art ? `<span class="kfig">${ART[o.art]}</span>` : '';
 const mehr = o => PR.hat(o.id) ? `<button type="button" class="kmehr" id="i-${o.id}" data-info="${o.id}">Mehr zum Produkt</button>` : '';
+/* Name und Beschreibung öffnen dasselbe Fenster wie das Bild. */
+const text = (o, id = o.id) => { const t = `<b>${o.n}</b><small>${o.d}</small>`; return PR.hat(id) ? `<span class="ktext" data-info="${id}">${t}</span>` : t; };
 const mitZahl = (g, o) => !!(g.qty || o.zahl), zaehlbar = GROUPS.flatMap(g => g.opts.filter(o => mitZahl(g, o)).map(o => [g, o]));
 const avail = g => g.opts.filter(o => !o.ok || o.ok(state));
 /* Options with "elektro: true" need a fixed connection: they add the line «Elektroarbeiten – nach Aufwand». */
@@ -164,16 +166,16 @@ const WAND_STROM = '<small>Nicht im Paketpreis: der feste Stromanschluss (230 V
 const PAKET_IMMER = ['Einrichtung vor Ort, Einführung und automatische Backups', 'Weitere Geräte können Sie jederzeit hinzufügen'];
 const PAKETE = [
   { id: 'start', k: 'Für einen Raum', h: 'Start', preis: 649, bild: 'licht', p: 'Klein anfangen: Das Licht geht an, wenn jemand kommt, und lässt sich mit Schalter oder Handy dimmen.',
-    l: ['Zentrale mit Home Assistant', '3 Birnen von Philips Hue, warm bis kalt', '1 Bewegungsmelder und 1 Dimmschalter', '1 Dashboard fürs Handy'],
+    l: ['[Zentrale mit Home Assistant|pi5]', '3 [Birnen|e27] von Philips Hue, warm bis kalt', '1 [Bewegungsmelder|motion] und 1 [Dimmschalter|dimmer]', '1 Dashboard fürs Handy'],
     auswahl: { speicher: 'sd64', picks: ['zigbee'], qty: { e27w: 3, motion: 1, dimmer: 1, dash: 1 } } },
   { id: 'wohnung', k: 'Unser Tipp', h: 'Wohnung', preis: 1219, bild: 'sensoren', tipp: true, p: 'Licht, Fenster und Raumklima in der ganzen Wohnung: bedient am Wandpanel und von unterwegs am Handy.',
-    l: ['Zentrale mit Home Assistant und SSD', '1 Wandpanel Shelly Wall Display X2i' + WAND_STROM, '4 Birnen von Philips Hue, warm bis kalt', '2 Bewegungsmelder und 3 Fensterkontakte', '1 Temperatursensor', '1 Funktaster mit 4 Tasten und 1 Dimmschalter', '1 Dashboard für Wandpanel und Handy, Zugriff von unterwegs'],
+    l: ['[Zentrale mit Home Assistant|pi5] und [SSD|p256]', '1 Wandpanel [Shelly Wall Display X2i|shelly]' + WAND_STROM, '4 [Birnen|e27] von Philips Hue, warm bis kalt', '2 [Bewegungsmelder|motion] und 3 [Fensterkontakte|door]', '1 [Temperatursensor|temp]', '1 [Funktaster|taster] mit 4 Tasten und 1 [Dimmschalter|dimmer]', '1 Dashboard für Wandpanel und Handy, Zugriff von unterwegs'],
     auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { shelly: 1, e27w: 4, motion: 2, door: 3, temp: 1, taster4: 1, dimmer: 1, dash: 1 } } },
   { id: 'haus', k: 'Mit zwei Wandpanels', h: 'Haus', preis: 1819, bild: 'wandpanel', p: 'Mehr Räume, mehr Sensoren und zwei Wandpanels, die alle im Haushalt bedienen können: zum Beispiel eines pro Stockwerk.',
-    l: ['Zentrale mit Home Assistant und SSD', '2 Wandpanels Shelly Wall Display X2i' + WAND_STROM, '6 Birnen von Philips Hue, warm bis kalt', '3 Bewegungsmelder und 6 Fensterkontakte', '2 Temperatursensoren', '2 Funktaster und 2 Zwischenstecker', '2 verschiedene Dashboards, eines pro Wandpanel, und Zugriff von unterwegs'],
+    l: ['[Zentrale mit Home Assistant|pi5] und [SSD|p256]', '2 Wandpanels [Shelly Wall Display X2i|shelly]' + WAND_STROM, '6 [Birnen|e27] von Philips Hue, warm bis kalt', '3 [Bewegungsmelder|motion] und 6 [Fensterkontakte|door]', '2 [Temperatursensoren|temp]', '2 [Funktaster|taster] und 2 [Zwischenstecker|plug]', '2 verschiedene Dashboards, eines pro Wandpanel, und Zugriff von unterwegs'],
     auswahl: { speicher: 'p256', picks: ['zigbee', 'fern'], qty: { shelly: 2, e27w: 6, motion: 3, door: 6, temp: 2, taster4: 2, plug: 2, dash: 2 } } },
-  { id: 'ultra', k: 'Alles drin', h: 'Ultra', preis: 4149, bild: 'ultra', breit: true, p: 'Sicherheit, Licht, Heizung und Energie in einem Paket: mit Kameras, Türschloss, Video-Türklingel und Ihrem Haus als 3D-Modell auf dem iPad an der Wand.',
-    l: ['Zentrale mit Home Assistant, 8 GB Arbeitsspeicher und SSD mit 500 GB', '2 Kameras von Reolink für draussen, mit Aufzeichnung', 'Smartes Türschloss und Video-Türklingel<small>Ob Ihre Tür passt, klären wir vorab.</small>', 'iPad mit Wandhalterung und 2 Wandpanels Shelly Wall Display X2i', 'Ihr Haus als 3D-Modell nach Plan und 3 Dashboards, eines pro Bildschirm', '10 Birnen von Philips Hue, warm bis kalt', '5 Bewegungsmelder und 6 Fensterkontakte', '3 Temperatursensoren und 2 Zwischenstecker', '4 Funktaster mit je 4 Tasten', 'Ihre Heizung und Ihre Solaranlage eingebunden, mit Energie-Übersicht<small>Voraussetzung sind Anlagen mit Schnittstelle. Ob Ihre passen, klären wir vorab.</small>', 'Zugriff von unterwegs und Funk für Zigbee, Thread und Matter'],
+  { id: 'ultra', k: 'Alles drin', h: 'Ultra', preis: 4209, bild: 'ultra', breit: true, p: 'Sicherheit, Licht, Heizung und Energie in einem Paket: mit Kameras, Türschloss, Video-Türklingel und Ihrem Haus als 3D-Modell auf dem iPad an der Wand.',
+    l: ['[Zentrale mit Home Assistant|pi5], 8 GB Arbeitsspeicher und [SSD mit 500 GB|p500]', '2 [Kameras von Reolink|live] für draussen, mit Aufzeichnung', 'Smartes [Türschloss|schloss] und [Video-Türklingel|klingel]<small>Ob Ihre Tür passt, klären wir vorab.</small>', '[iPad mit Wandhalterung|ipadneu] und 2 Wandpanels [Shelly Wall Display X2i|shelly]', 'Ihr Haus als 3D-Modell nach Plan und 3 Dashboards, eines pro Bildschirm', '10 [Birnen|e27] von Philips Hue, warm bis kalt', '5 [Bewegungsmelder|motion] und 6 [Fensterkontakte|door]', '3 [Temperatursensoren|temp] und 2 [Zwischenstecker|plug]', '4 [Funktaster|taster] mit je 4 Tasten', 'Ihre Heizung und Ihre Solaranlage eingebunden, mit Energie-Übersicht<small>Voraussetzung sind Anlagen mit Schnittstelle. Ob Ihre passen, klären wir vorab.</small>', 'Zugriff von unterwegs und Funk für Zigbee, Thread und Matter'],
     ohne: 'Nicht im Paketpreis: Elektroarbeiten wie der feste Stromanschluss der Wandpanels (230 V), der Anschluss der Video-Türklingel und die Netzwerkkabel zu den Kameras. Sie übernimmt unser eigener Elektroinstallateur, abgerechnet nach Aufwand.',
     auswahl: { kam: 'rec', cams: 2, ram: 'r8', speicher: 'p500', picks: ['zigbee', 'thread', 'fern', 'energie', 'heizung', 'plan3d'], qty: { ipadneu: 1, shelly: 2, e27w: 10, motion: 5, door: 6, temp: 3, plug: 2, taster4: 4, schloss: 1, klingel: 1, dash: 3 } } },
 ];
@@ -221,6 +223,8 @@ function info(id) {
   PR.zeige(id, o.n, o.v ? o.v.map(u => [u.k, chf(u.p) + (u.m ? ' pro Meter' : u.min ? ' pro Set' : '')]) : [['', preis(o)]]);
 }
 /* Kleine Produktbilder eines Pakets, zum Antippen */
+/* In den Listen der Pakete: [Name|id] öffnet das Produktfenster. */
+const namen = x => x.replace(/\[([^|\]]+)\|(\w+)\]/g, (_, t, id) => `<a href="#pakete" class="pk-name" data-info="${id}">${t}</a>`);
 const paketBilder = p => { const a = p.auswahl, zahl = {}; for (const [id, n] of Object.entries(a.qty)) { const o = zaehlbar.map(([, o]) => o).find(o => units(o).some(u => u.id === id)); if (PR.hat(o.id)) zahl[o.id] = (zahl[o.id] || 0) + n; }
   return [['pi5', 1], ...(a.cams ? [['kam', a.cams]] : []), ...Object.entries(zahl)].map(([id, n]) => { const name = id === 'kam' ? 'Kamera von Reolink' : GROUPS.flatMap(g => g.opts).find(o => o.id === id).n; return `<button type="button" data-info="${id === 'kam' ? 'live' : id}" aria-label="${name} ansehen"><img src="${PR.bild(id, true)}" width="540" height="360" loading="lazy" alt="">${n > 1 ? `<span>${n}×</span>` : ''}</button>`; }).join(''); };
 
@@ -235,10 +239,10 @@ state = JSON.parse(JSON.stringify(START));
 const karten = $('paket-karten');
 if (karten) {
   /* pk-a, pk-b, pk-c: Kopf, Liste und Knöpfe. Nur die breite Karte ordnet sie am Computer nebeneinander an (start.css). */
-  karten.innerHTML = PAKETE.map(p => `<article class="abo-karte paket${p.tipp ? ' fest' : ''}${p.breit ? ' breit' : ''}"><div class="pk-a"><img src="bilder/${p.bild}.webp" width="1000" height="750" loading="lazy" alt=""><p class="k">${p.k}</p><h3>${p.h}</h3><p class="preis"><b>${chf(p.preis)}</b> mit Einrichtung vor Ort</p><p class="spart">Sie sparen ${chf(p.spart)}</p><p class="wozu">${p.p}</p></div><div class="pk-b"><ul>${p.l.concat(PAKET_IMMER).map((x, i, a) => `<li${i === a.length - 1 ? ' class="plus"' : ''}>${x}</li>`).join('')}</ul>${p.ohne ? `<p class="klein">${p.ohne}</p>` : ''}<p class="klein">Einzeln im Konfigurator ab ${chf(p.waren + ORT_AB)}.</p><p class="klein pk-h">Diese Geräte sind dabei. Tippen Sie auf ein Bild, um mehr zu erfahren.</p><div class="pk-bilder">${paketBilder(p)}</div></div><div class="pk-c"><button type="button" class="btn" data-bestellen="${p.id}">Paket bestellen</button><button type="button" class="anpassen" data-anpassen="${p.id}">Paket anpassen</button></div></article>`).join('');
+  karten.innerHTML = PAKETE.map(p => `<article class="abo-karte paket${p.tipp ? ' fest' : ''}${p.breit ? ' breit' : ''}"><div class="pk-a"><img src="bilder/${p.bild}.webp" width="1000" height="750" loading="lazy" alt=""><p class="k">${p.k}</p><h3>${p.h}</h3><p class="preis"><b>${chf(p.preis)}</b> mit Einrichtung vor Ort</p><p class="spart">Sie sparen ${chf(p.spart)}</p><p class="wozu">${p.p}</p></div><div class="pk-b"><ul>${p.l.concat(PAKET_IMMER).map((x, i, a) => `<li${i === a.length - 1 ? ' class="plus"' : ''}>${namen(x)}</li>`).join('')}</ul>${p.ohne ? `<p class="klein">${p.ohne}</p>` : ''}<p class="klein">Einzeln im Konfigurator ab ${chf(p.waren + ORT_AB)}.</p><p class="klein pk-h">Diese Geräte sind dabei. Tippen Sie auf ein Bild oder einen Namen, um mehr zu erfahren.</p><div class="pk-bilder">${paketBilder(p)}</div></div><div class="pk-c"><button type="button" class="btn" data-bestellen="${p.id}">Paket bestellen</button><button type="button" class="anpassen" data-anpassen="${p.id}">Paket anpassen</button></div></article>`).join('');
   karten.addEventListener('click', e => {
+    const i = e.target.closest('[data-info]'); if (i) { e.preventDefault(); info(i.dataset.info); return; }
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.info) { info(b.dataset.info); return; }
     const id = b.dataset.bestellen || b.dataset.anpassen; ladePaket(id); shown = new Set(); render();
     if (b.dataset.bestellen) uebernehmen(); else root.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
@@ -286,7 +290,7 @@ function render(scrollTo) {
   $('ksteps').innerHTML = vis.map((g, i) => {
     const a = avail(g), hidden = g.opts.filter(o => !a.includes(o) && o.why);
     const zahl = (u, o) => { const n = state.qty[u.id] || 0, min = u.min ? u.min(state) : 0, was = u.m ? 'einen Meter' : 'eines'; return `<button type="button" id="q-${u.id}-m" data-q="${u.id}" data-d="-1" aria-label="${u.n}: ${was} weniger"${n > min ? '' : ' disabled'}>−</button><output>${n}</output><button type="button" id="q-${u.id}-p" data-q="${u.id}" data-d="1" aria-label="${u.n}: ${was} mehr"${n >= (o.max || g.max || 6) || (u.min && !min) ? ' disabled' : ''}>+</button>`; };
-    const opts = a.map((o, j) => mitZahl(g, o) ? `${o.cat && (!j || a[j - 1].cat !== o.cat) ? `<h4 class="kcat">${o.cat}</h4>` : ''}<div class="kopt fig q${units(o).some(u => state.qty[u.id]) ? ' on' : ''}">${bildfeld(o)}<span class="kbody"><b>${o.n}</b><small>${o.d}</small>${mehr(o)}${o.v ? o.v.map(u => `<span class="kv"><span>${u.k}<i>${chf(u.p)}${u.m ? ' pro Meter' : ''}</i></span><span class="kq">${zahl(u, o)}</span></span>`).join('') : `<i>${chf(o.p)}</i><span class="kq">${zahl(o, o)}<em>Stück</em></span>`}</span></div>` : `<label class="kopt${g.one ? '' : ' multi'}${o.art || PR.hat(o.id) ? ' fig' : ''}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}>${bildfeld(o)}<span class="kbody"><b>${o.n}</b><small>${o.d}</small>${mehr(o)}<i>${o.id === 'install' && paketGilt() ? 'im Paketpreis enthalten' : preis(o)}</i></span></label>`).join('');
+    const opts = a.map((o, j) => mitZahl(g, o) ? `${o.cat && (!j || a[j - 1].cat !== o.cat) ? `<h4 class="kcat">${o.cat}</h4>` : ''}<div class="kopt fig q${units(o).some(u => state.qty[u.id]) ? ' on' : ''}">${bildfeld(o, true)}<span class="kbody">${text(o)}${mehr(o)}${o.v ? o.v.map(u => `<span class="kv"><span>${u.k}<i>${chf(u.p)}${u.m ? ' pro Meter' : ''}</i></span><span class="kq">${zahl(u, o)}</span></span>`).join('') : `<i>${chf(o.p)}</i><span class="kq">${zahl(o, o)}<em>Stück</em></span>`}</span></div>` : `<label class="kopt${g.one ? '' : ' multi'}${o.art || PR.hat(o.id) ? ' fig' : ''}"><input type="${g.one ? 'radio' : 'checkbox'}" name="k-${g.id}" id="k-${o.id}" value="${o.id}"${(g.one ? state[g.id] === o.id : has(o.id)) ? ' checked' : ''}>${bildfeld(o)}<span class="kbody">${text(o)}${mehr(o)}<i>${o.id === 'install' && paketGilt() ? 'im Paketpreis enthalten' : preis(o)}</i></span></label>`).join('');
     const cams = g.cam && kamAn(state) ? `<div class="kstep"><button type="button" id="kminus" aria-label="Eine Kamera weniger"${state.cams <= 1 ? ' disabled' : ''}>−</button><output id="kcount">${state.cams}</output><button type="button" id="kplus" aria-label="Eine Kamera mehr"${state.cams >= camMax() ? ' disabled' : ''}>+</button><span>Kameras von Reolink, je CHF ${g.cam}</span></div>` : '';
     const note = [g.note ? g.note(state) : '', ...hidden.map(o => 'Nicht verfügbar – ' + o.why)].filter(Boolean).map(t => `<p class="kinfo">${t}</p>`).join('');
     const step = { funk: 1, wand: 2, geraete: 3, extras: 4 }[g.id];
@@ -323,8 +327,8 @@ $('ksteps').addEventListener('change', e => {
   render(true);
 });
 $('ksteps').addEventListener('click', e => {
+  const i = e.target.closest('[data-info]'); if (i) { e.preventDefault(); info(i.dataset.info); return; }
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.info) { e.preventDefault(); info(b.dataset.info); return; }
   if (b.id === 'kminus') state.cams--; else if (b.id === 'kplus') state.cams++;
   else if (b.dataset.q) state.qty[b.dataset.q] = Math.min(maxVon(b.dataset.q), Math.max(0, (state.qty[b.dataset.q] || 0) + +b.dataset.d));
   else if (b.dataset.next) state.reached = +b.dataset.next; else return;
@@ -380,7 +384,7 @@ if (einzelBox) {
     ['Musik', cat('Musik')],
   ];
   const EINZELN = [
-    { h: 'Sensoren und Geräte', p: `Sie wählen die Geräte, wir bringen sie mit. Das Einbinden kostet ${chf(BIND)} und Sie zahlen es <b>nur einmal</b>, egal wie viele Sensoren und Geräte Sie wählen. Tippen Sie auf ein Bild, um mehr über ein Gerät zu erfahren.`, bild: 'bilder/sensoren.webp', gruppen: GERAETE },
+    { h: 'Sensoren und Geräte', p: `Sie wählen die Geräte, wir bringen sie mit. Das Einbinden kostet ${chf(BIND)} und Sie zahlen es <b>nur einmal</b>, egal wie viele Sensoren und Geräte Sie wählen. Tippen Sie auf ein Gerät, um mehr zu erfahren.`, bild: 'bilder/sensoren.webp', gruppen: GERAETE },
     { h: '3D-Modell Ihres Hauses', p: 'Ihr Haus zum Drehen und Antippen: Licht und Geräte direkt im Modell steuern.', bild: 'bilder/energie-klein.webp', voll: true, l: [
       { id: 'plan3d', n: '3D-Modell nach Plan', d: 'Sie schicken uns Bilder und Pläne.', p: kon('plan3d').p, eins: true, statt: 'ort3d' },
       { id: 'ort3d', n: '3D-Modell vor Ort', d: 'Wir kommen vorbei und machen Fotos.', p: kon('ort3d').p, eins: true, statt: 'plan3d' } ] },
@@ -401,7 +405,7 @@ if (einzelBox) {
   const geld = x => x.t || (x.ab ? 'ab ' : '') + chf(x.p) + (x.m ? ' pro Meter' : '');
   const knopf = x => x.eins ? `<button type="button" class="ez-eins" data-d="0" aria-pressed="false" aria-label="${x.n} wählen"></button>` : `<span class="ez-zahl"><button type="button" data-d="-1" aria-label="${x.n}: ${x.m ? 'einen Meter' : 'eines'} weniger" hidden>−</button><output hidden>0</output><button type="button" data-d="1" aria-label="${x.n}: ${x.m ? 'einen Meter' : 'eines'} mehr">+</button></span>`;
   const foto = x => PR.hat(x.id) ? `<button type="button" class="ez-bild" data-info="${x.id === 'kam' ? 'live' : x.id}" aria-label="${x.n} ansehen"><img src="${PR.bild(x.id, true)}" width="540" height="360" loading="lazy" alt=""></button>` : '';
-  const zeile = x => x.v ? `<li class="ez-mehr mitbild">${foto(x)}<span class="ez-t"><b>${x.n}</b><small>${x.d}</small></span>${x.v.map(u => `<div data-ez="${u.id}"><span class="ez-t">${u.k}<i>${geld(u)}</i></span>${knopf(u)}</div>`).join('')}</li>` : `<li data-ez="${x.id}"${PR.hat(x.id) ? ' class="mitbild"' : ''}>${foto(x)}<span class="ez-t"><b>${x.n}</b><small>${x.d}</small><i>${geld(x)}</i></span>${knopf(x)}</li>`;
+  const zeile = x => x.v ? `<li class="ez-mehr mitbild">${foto(x)}<span class="ez-t">${text(x, x.id === 'kam' ? 'live' : x.id)}</span>${x.v.map(u => `<div data-ez="${u.id}"><span class="ez-t">${u.k}<i>${geld(u)}</i></span>${knopf(u)}</div>`).join('')}</li>` : `<li data-ez="${x.id}"${PR.hat(x.id) ? ' class="mitbild"' : ''}>${foto(x)}<span class="ez-t">${text(x, x.id === 'kam' ? 'live' : x.id)}<i>${geld(x)}</i></span>${knopf(x)}</li>`;
   einzelBox.innerHTML = `<div class="ez-wahl"><div class="ez-karten">${EINZELN.map((k, i) => `<article class="ez-karte${k.gruppen ? ' breit' : ''} zeig" style="--i:${i}"><img${k.voll ? ' class="voll"' : ''} src="${k.bild}" width="1000" height="750" loading="lazy" alt=""><div><h3>${k.h}</h3><p>${k.p}</p></div>${k.gruppen ? `<div class="ez-gruppen">${k.gruppen.map(([t, l], j) => `<details${j ? '' : ' open'}><summary><span>${t}<em></em></span></summary><ul>${l.map(zeile).join('')}</ul></details>`).join('')}</div>` : `<ul>${k.l.map(zeile).join('')}</ul>`}</article>`).join('')}</div>
    <div class="ez-leiste" hidden><span><b id="ez-n"></b><span id="ez-s"></span></span><a class="btn" href="#ez-summe">Zur Anfrage</a></div></div>
    <div class="ez-summe" id="ez-summe"><div><h3>Haben Sie schon Home Assistant?</h3><p>Home Assistant ist das Programm, das alles verbindet. Es läuft auf einer kleinen Zentrale bei Ihnen zu Hause.</p><div class="ez-ha" role="radiogroup" aria-label="Haben Sie schon Home Assistant?">${[['ja', 'Ja'], ['nein', 'Nein'], ['offen', 'Weiss nicht']].map(([v, t]) => `<label><input type="radio" name="ez-ha" value="${v}"><span>${t}</span></label>`).join('')}</div><p class="ez-hinweis" id="ez-hinweis" aria-live="polite"></p></div>
@@ -445,8 +449,8 @@ if (einzelBox) {
     if (uebergeben) anfrageText();   // spätere Änderungen gelten auch im Formular
   };
   einzelBox.addEventListener('click', e => {
-    const b = e.target.closest('button'), li = e.target.closest('[data-ez]');
-    if (b && b.dataset.info) { info(b.dataset.info); return; }
+    const b = e.target.closest('button'), li = e.target.closest('[data-ez]'), i = e.target.closest('[data-info]');
+    if (i) { info(i.dataset.info); return; }
     if (b && b.id === 'ez-senden') { uebergeben = true; const w = $('w7'); if (w) w.checked = true; anfrageText(); zumFormular(); return; }
     if (!b || !li) return;
     const x = alle.find(y => y.id === li.dataset.ez), n = wahl[x.id] || 0;
