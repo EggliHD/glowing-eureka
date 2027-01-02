@@ -134,3 +134,15 @@
 .pf-x{position:absolute;z-index:1;top:14px;right:14px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgb(11 14 20/.72);color:#fff;font:400 27px/1 Inter,system-ui,sans-serif;cursor:pointer}
 @media(min-width:820px){.pf-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr}.pf img{grid-area:1/1}.pf-d{grid-area:2/1}.pf-t{grid-area:1/2/3/3;padding:clamp(56px,6vw,72px) 40px 34px 36px}.pf-d .btn{display:none}}
 @media(prefers-reduced-motion:no-preference){.pf[open]{animation:kin .35s var(--weich) both}}
+/* Name und Beschreibung öffnen das Produktfenster. In den Karten liegen sie über dem unsichtbaren Auswahlfeld. */
+.ktext{display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.kbody .ktext{position:relative;z-index:1;flex:1}
+.kfig[data-info]{cursor:pointer}
+.ktext:hover b{text-decoration:underline;text-underline-offset:3px}
+.ez-t .ktext b{color:var(--verweis)}
+.pk-name{padding:8px 0;color:var(--verweis);font-weight:600;text-decoration:none}
+.pk-name:hover{text-decoration:underline;text-underline-offset:3px}
+/* Die hervorgehobene Karte hat den umgekehrten Grund, darum dort das jeweils andere Blau. */
+.fest .pk-name{color:#8ab8ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fest .pk-name{color:#0b57d6}}
+:root[data-theme=dark] .fest .pk-name{color:#0b57d6}
