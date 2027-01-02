@@ -44,6 +44,10 @@ export async function kasse(request, env) {
     'shipping_options[0][shipping_rate_data][display_name]': 'Versand in der Schweiz',
     'shipping_options[0][shipping_rate_data][fixed_amount][amount]': rappen(VERSAND),
     'shipping_options[0][shipping_rate_data][fixed_amount][currency]': 'chf',
+    'shipping_options[0][shipping_rate_data][delivery_estimate][minimum][unit]': 'business_day',   // gleiche Lieferzeit wie in sceneo-extra.js und bestellt.html
+    'shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]': 3,
+    'shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]': 'business_day',
+    'shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]': 5,
     'custom_text[submit][message]': `Mit der Zahlung kaufen Sie die Geräte bei Eggli Sceneo, ohne Einbinden. Es gelten unsere [AGB](${basis}/agb) mit 14 Tagen Rückgabe.`,
   });
   wahl.forEach(([id, n], i) => {

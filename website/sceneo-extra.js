@@ -582,7 +582,7 @@ if (einzelBox) {
     const direkt = gewaehlt().every(x => x.kauf) && ha !== 'nein';
     $('ez-kasse').hidden = !(kasseOffen && perPost()); $('ez-kaufen').hidden = !direkt; $('ez-senden').classList.toggle('plain', !$('ez-kasse').hidden && direkt);
     const zurKasse = !$('ez-kasse').hidden && direkt; $('ez-note').hidden = zurKasse; if (zurKasse) $('ez-wort').textContent = 'Total';   // fester Preis statt Richtpreis
-    $('ez-ktext').textContent = direkt ? 'Sie bezahlen sicher über Stripe, zum Beispiel mit Apple Pay oder Karte. Wir liefern nur in der Schweiz.' : ha === 'nein' ? 'Eine neue Zentrale stellen wir für Sie zusammen. Bitte senden Sie uns dafür eine Anfrage.' : `Direkt kaufen geht hier nicht, weil wir zuerst etwas mit Ihnen klären: ${gewaehlt().filter(x => !x.kauf).map(x => x.n).join(', ')}. Bitte senden Sie uns eine Anfrage.`;
+    $('ez-ktext').textContent = direkt ? 'Sie bezahlen sicher über Stripe, zum Beispiel mit Apple Pay oder Karte. Lieferung in der Regel in 3 bis 5 Arbeitstagen, nur in der Schweiz.' : ha === 'nein' ? 'Eine neue Zentrale stellen wir für Sie zusammen. Bitte senden Sie uns dafür eine Anfrage.' : `Direkt kaufen geht hier nicht, weil wir zuerst etwas mit Ihnen klären: ${gewaehlt().filter(x => !x.kauf).map(x => x.n).join(', ')}. Bitte senden Sie uns eine Anfrage.`;
     $('ez-senden').disabled = !stueck; $('ez-wb').hidden = !gewaehlt().some(x => x.extern);
     $('ez-binden').hidden = stueck > 0 && !geraete() && !arbeit(); $('ez-bwahl').hidden = arbeit(); $('ez-weg').hidden = stueck > 0 ? !wirBinden() : !binden;
     $('ez-bh').textContent = arbeit() ? 'Einbinden und Anfahrt' : 'Sollen wir die Geräte einbinden?';
