@@ -14,7 +14,7 @@ export function offen(request, env) {
 async function stripe(env, pfad, daten) {
   const r = await fetch('https://api.stripe.com/v1/' + pfad, {
     method: daten ? 'POST' : 'GET', signal: AbortSignal.timeout(10000), body: daten,
-    headers: { authorization: 'Bearer ' + env.STRIPE_SECRET_KEY },
+    headers: { authorization: 'Bearer ' + env.STRIPE_SECRET_KEY, 'stripe-version': '2026-12-16.endive' },   // feste Version, damit Stripe die Antworten nicht unbemerkt ändert
   });
   const a = await r.json();
   if (!r.ok) throw new Error(`Stripe ${r.status} ${(a.error && (a.error.code || a.error.type)) || ''}`);
@@ -37,6 +37,8 @@ export async function kasse(request, env) {
 
   const f = new URLSearchParams({
     mode: 'payment', locale: 'de', success_url: basis + '/bestellt', cancel_url: basis + '/?kasse=zurueck#einzeln',
+    integration_identifier: 'hosted_web_0001', origin_context: 'web',   // aus dem Integrationsplan von Stripe
+    'adaptive_pricing[enabled]': 'false',   // immer in CHF, wir liefern nur in der Schweiz
     'shipping_address_collection[allowed_countries][0]': 'CH',
     'shipping_options[0][shipping_rate_data][type]': 'fixed_amount',
     'shipping_options[0][shipping_rate_data][display_name]': 'Versand in der Schweiz',
@@ -75,10 +77,14 @@ export async function zahlung(request, env, mail) {
   if (!offen(request, env)) return new Response('Kasse geschlossen', { status: 503 });
   const text = await request.text();
   if (!await echt(text, request.headers.get('stripe-signature'), env.STRIPE_WEBHOOK_SECRET)) return new Response('Unterschrift ungültig', { status: 400 });
-  const ev = JSON.parse(text), s = ev.data && ev.data.object;
-  if (!['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(ev.type) || s.payment_status !== 'paid') return new Response('ok');
+  const ev = JSON.parse(text), id = ev.data && ev.data.object && ev.data.object.id;
+  if (!['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(ev.type)) return new Response('ok');
   try {
-    const l = await stripe(env, `checkout/sessions/${encodeURIComponent(s.id)}/line_items?limit=100`);
+    /* Den aktuellen Stand holen statt der Meldung zu glauben: Meldungen können doppelt oder verspätet kommen.
+       Nach der E-Mail merken wir uns an der Bestellung bei Stripe, dass sie gemeldet ist. */
+    const pfad = 'checkout/sessions/' + encodeURIComponent(id), s = await stripe(env, pfad);
+    if (s.payment_status !== 'paid' || (s.metadata && s.metadata.gemeldet)) return new Response('ok');
+    const l = await stripe(env, pfad + '/line_items?limit=100');
     const k = s.customer_details || {}, lief = (s.collected_information && s.collected_information.shipping_details) || s.shipping_details || {}, a = lief.address || {};
     const nr = s.id.slice(-8).toUpperCase();
     await mail({
@@ -89,6 +95,7 @@ export async function zahlung(request, env, mail) {
         `E-Mail: ${k.email || '-'}`, 'Ohne Einbinden gekauft. Zahlung und Rückzahlung: https://dashboard.stripe.com/payments',
         'Kommt diese E-Mail mit derselben Nummer zweimal, ist es dieselbe Bestellung.'].filter(x => x !== undefined && x !== null).join('\n'),
     });
+    await stripe(env, pfad, new URLSearchParams({ 'metadata[gemeldet]': new Date().toISOString() })).catch(e => console.error('Bestellung nicht markiert:', e.message));   // die E-Mail ist draussen, darum kein Fehler an Stripe
   } catch (e) {
     console.error('Bestellung nicht gemeldet:', e.message);
     return new Response('Später nochmals', { status: 500 });   // Stripe versucht es bis zu drei Tage lang wieder
